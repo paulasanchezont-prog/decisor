@@ -209,6 +209,7 @@ const r=(n,m,t,a,p,ex)=>({c:'comer',n,ex:!!ex,t:{momento:sp(m),tipo:sp(t),ambien
 const pl=(n,l,e,p,ex)=>({c:'plan',n,ex:!!ex,t:{lugar:sp(l),energia:sp(e),precio:sp(p)}});
 const es=(n,t,s,ex)=>({c:'escapada',n,ex:!!ex,t:{tiempo:sp(t),estilo:sp(s)}});
 const MIN={"Bendito bocado": 15, "Burger King": 5, "Dak": 30, "Five Guys": 10, "Foster's Hollywood": 10, "McDonalds": 5, "X pecado": 15, "Alveograma": 20, "El panaro": 5, "La mafia": 15, "La piazza": 15, "Tiki": 10, "Tutto benne": 20, "Koi": 15, "Sushi Carlos Haya": 15, "Sushisom": 15, "Toyo": 20, "Astorga": 20, "Casa Lola": 20, "Cobos": 5, "La casita 33": 15, "La sartén de la abuela": 10, "La tasquita de en medio": 20, "Lo de Carmen": 15, "Morrofino": 5, "Niccia": 20, "Somtres": 5, "Taberna Mari Pili": 15, "Uvedoble": 25, "Verum": 20, "Los mellizos": 15, "Shamba": 5, "Eladio": 15, "La Pepa y sus pepitos": 15, "Mya": 25, "Kebab": 15, "Kudamm": 20};
+const REMOVED=['Marbella','Museo'];
 const DEF=()=>[
  r('Uvedoble',AL,'espanola','calma','medio'),r('Alveograma',AL,'italiana','calma','medio'),r('McDonalds',AL,'burger','rapido','eco'),r('Burger King',AL,'burger','rapido','eco'),
  r('Cobos',AL,'espanola','calma','medio'),r('Morrofino',AL,'espanola','calma','medio'),r('Mya','cena','camperos','calma','eco'),r('Lo de Carmen',AL,'espanola','calma','medio'),
@@ -227,7 +228,7 @@ const DEF=()=>[
  r('Tejeringos','desayuno,merienda','cafe','','eco'),r('Golden Stack','desayuno,merienda','cafe','','medio'),r('Starbucks','desayuno,merienda','cafe','','medio'),
  r('La Pepa y sus pepitos',AL,'camperos','','eco'),r('Eladio',AL,'camperos','','eco'),
  es('Conil','dia,finde','playa,pueblo')
-].map((x,i)=>{if(x.c==='comer')x.t.distancia=MIN[x.n]?[String(MIN[x.n])]:[];return {...x,id:'d'+i}});
+].map((x,i)=>{if(x.c==='comer')x.t.distancia=MIN[x.n]?[String(MIN[x.n])]:[];return {...x,id:'d'+i}}).filter(x=>!REMOVED.includes(x.n));
 
 let S={col:{a:'#FFA5C5',bg:null},n:3,cats:DEFCATS(),items:DEF()};
 try{
@@ -248,6 +249,8 @@ if(S.dv<11){const aq=S.cats.comer?.qs.find(q=>q.k==='ambiente');const ro=aq&&aq.
 if(S.dv<12){const tq=S.cats.comer?.qs.find(q=>q.k==='tipo');const L={italiana:'Italiana',asiatica:'Sushi',espanola:'Tapas'};if(tq)for(const o of tq.o)if(L[o[0]])o[1]=L[o[0]];S.dv=12}
 if(S.dv<13){const nw=DEF().find(i=>i.n==='Conil');if(!S.items.some(i=>i.n===nw.n))S.items.push(nw);S.dv=13}
 if(S.dv<14){for(const i of S.items)if(i.c==='escapada'&&i.n==='Conil'&&String(i.id).startsWith('d'))i.t.tiempo=['dia','finde'];S.dv=14}
+if(S.dv<15){S.items=S.items.filter(i=>!(String(i.id).startsWith('d')&&REMOVED.includes(i.n)));S.dv=15}
+if(S.dv<16){S.items=S.items.filter(i=>!(String(i.id).startsWith('d')&&REMOVED.includes(i.n)));S.dv=16}
 if(!S.col){S.col={a:OLD[S.pal]||'#FFA5C5',bg:null};delete S.pal}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -387,7 +390,7 @@ veil.addEventListener('click',e=>{
   else if(d.addo){const inp=document.getElementById('no'+d.addo),v=inp.value.trim();if(!v){inp.focus();return}const q=C.qs[+d.addo];if(q.type==='max'){const n=Math.round(+v);if(!(n>0)||q.o.some(o=>+o[0]===n)){inp.focus();return}q.o.push([String(n),'Hasta '+n+' '+(q.unit||'')]);q.o.sort((a,b)=>a[0]-b[0])}else q.o.push([uid('o'),v])}
   else if(b.id==='addq'){const inp=document.getElementById('nq'),v=inp.value.trim();if(!v){inp.focus();return}C.qs.push({k:uid('q'),q:v,o:[]})}
   else if(b.id==='delcat'){S.items=S.items.filter(i=>i.c!==tab);delete S.cats[tab];tab=Object.keys(S.cats)[0];sub='items'}
-  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:14,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
+  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:16,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
   else return;
   save();renderSet();
   if(d.addo)document.getElementById('no'+d.addo)?.focus();
