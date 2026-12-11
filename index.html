@@ -6,7 +6,7 @@
 <title>Decisor</title>
 <meta name="claude:search" content="Una app minimalista en colores pastel que te ayuda a decidir qué hacer hoy: comer fuera, hacer un plan o irte de escapada. Te hace preguntas paso a paso, filtra las opciones según tus respuestas y te da una o varias propuestas al azar. Se puede personalizar el color, el número de respuestas y las listas de sitios y planes.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#FFA5C5">
+<meta name="theme-color" content="#BCD8EC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Decisor">
@@ -230,12 +230,13 @@ const DEF=()=>[
  es('Conil','dia,finde','playa,pueblo')
 ].map((x,i)=>{if(x.c==='comer')x.t.distancia=MIN[x.n]?[String(MIN[x.n])]:[];return {...x,id:'d'+i}}).filter(x=>!REMOVED.includes(x.n));
 
-let S={col:{a:'#FFA5C5',bg:null},n:3,cats:DEFCATS(),items:DEF()};
+let S={col:{a:'#BCD8EC',bg:null},n:3,cats:DEFCATS(),items:DEF()};
 try{
   const s=JSON.parse(localStorage.getItem(K));
   if(s&&s.cats&&Array.isArray(s.items))S=s;
-  else{const o=JSON.parse(localStorage.getItem('decisor.v1'));if(o){S.pal=o.pal;S.n=o.n||S.n;if(Array.isArray(o.items))S.items=S.items.concat(o.items.filter(i=>String(i.id).startsWith('u')))}}
+  else{const o=JSON.parse(localStorage.getItem('decisor.v1'));if(o){if(OLD[o.pal])S.col={a:OLD[o.pal],bg:null};S.n=o.n||S.n;if(Array.isArray(o.items))S.items=S.items.concat(o.items.filter(i=>String(i.id).startsWith('u')))}}
 }catch(e){}
+if(!S.col){S.col={a:OLD[S.pal]||'#BCD8EC',bg:null};delete S.pal}
 /* one-off: apply the corrected prices to lists saved before this change */
 if((S.dv||0)<3){const P={'Mya':'eco','La colina beach':'eco','Sushi Carlos Haya':'eco','La piazza':'eco','Taberna Mari Pili':'medio','Bendito bocado':'medio','Kudamm':'capricho','Los mellizos':'capricho'};for(const i of S.items)if(i.c==='comer'&&String(i.id).startsWith('d')&&P[i.n])i.t.precio=[P[i.n]];S.dv=3}
 if(S.dv<4){for(const i of S.items)if(i.c==='comer'&&String(i.id).startsWith('d')&&i.n==='Niccia')i.t.tipo=['espanola'];S.dv=4}
@@ -251,7 +252,7 @@ if(S.dv<13){const nw=DEF().find(i=>i.n==='Conil');if(!S.items.some(i=>i.n===nw.n
 if(S.dv<14){for(const i of S.items)if(i.c==='escapada'&&i.n==='Conil'&&String(i.id).startsWith('d'))i.t.tiempo=['dia','finde'];S.dv=14}
 if(S.dv<15){S.items=S.items.filter(i=>!(String(i.id).startsWith('d')&&REMOVED.includes(i.n)));S.dv=15}
 if(S.dv<16){S.items=S.items.filter(i=>!(String(i.id).startsWith('d')&&REMOVED.includes(i.n)));S.dv=16}
-if(!S.col){S.col={a:OLD[S.pal]||'#FFA5C5',bg:null};delete S.pal}
+if(S.dv<17){if(S.col.a==='#FFA5C5'&&!S.col.bg)S.col.a='#BCD8EC';S.dv=17}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=p=>p+Date.now().toString(36)+Math.floor(Math.random()*1e3);
@@ -390,7 +391,7 @@ veil.addEventListener('click',e=>{
   else if(d.addo){const inp=document.getElementById('no'+d.addo),v=inp.value.trim();if(!v){inp.focus();return}const q=C.qs[+d.addo];if(q.type==='max'){const n=Math.round(+v);if(!(n>0)||q.o.some(o=>+o[0]===n)){inp.focus();return}q.o.push([String(n),'Hasta '+n+' '+(q.unit||'')]);q.o.sort((a,b)=>a[0]-b[0])}else q.o.push([uid('o'),v])}
   else if(b.id==='addq'){const inp=document.getElementById('nq'),v=inp.value.trim();if(!v){inp.focus();return}C.qs.push({k:uid('q'),q:v,o:[]})}
   else if(b.id==='delcat'){S.items=S.items.filter(i=>i.c!==tab);delete S.cats[tab];tab=Object.keys(S.cats)[0];sub='items'}
-  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:16,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
+  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:17,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
   else return;
   save();renderSet();
   if(d.addo)document.getElementById('no'+d.addo)?.focus();
