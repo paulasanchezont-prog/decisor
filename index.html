@@ -432,6 +432,9 @@ const countdown=x=>{const n=diff(x);return n<0?(n===-1?'Fue ayer':'Fue hace '+(-
 const calshow=c=>{const d=pd(c.date);if(c.time){const [h,m]=c.time.split(':').map(Number);d.setHours(h,m)}else d.setHours(10,0);return 'calshow:'+Math.round(d.getTime()/1000-978307200)};
 const calText=c=>{let n=c.n.replace(/^(un|una|unos|unas)\s+/i,'');n=n.charAt(0).toUpperCase()+n.slice(1);return n+(c.place?' en '+c.place:'')};
 function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:20;max-width:calc(100% - 32px);text-align:center';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,4500)}
+const atajo=()=>{try{return localStorage.getItem('decisor.atajo')==='1'}catch(e){return false}};
+const shortcut=c=>{const d=pd(c.date);if(c.time){const [h,m]=c.time.split(':').map(Number);d.setHours(h,m)}else d.setHours(10,0);const e=new Date(d.getTime()+2*36e5);const f=x=>ymdS(x)+' '+p2(x.getHours())+':'+p2(x.getMinutes());
+  return 'shortcuts://run-shortcut?name='+encodeURIComponent('Vale al calendario')+'&input=text&text='+encodeURIComponent([calText(c),f(d),f(e),c.note||' '].join('\n'))};
 const gcal=c=>{const d=pd(c.date);let dates;
   if(c.time){const [h,m]=c.time.split(':').map(Number);const a=new Date(d);a.setHours(h,m);const b=new Date(a.getTime()+2*36e5);const f=x=>ymdS(x).replace(/-/g,'')+'T'+p2(x.getHours())+p2(x.getMinutes())+'00';dates=f(a)+'/'+f(b)}
   else{const b=new Date(d);b.setDate(b.getDate()+1);dates=ymdS(d).replace(/-/g,'')+'/'+ymdS(b).replace(/-/g,'')}
@@ -461,7 +464,7 @@ function upCard(c){
     <h3>Vale por ${esc(c.n.toLowerCase())}</h3>
     <p>${esc(fmt(c.date))}${c.time?' · '+esc(c.time):''}${c.place?' · '+esc(c.place):''}</p>
     <p class="cd">${countdown(c.date)}</p>${c.note?`<p class="nt">${esc(c.note)}</p>`:''}
-    <div class="acts">${past||diff(c.date)===0?`<button class="solid" data-done="${c.id}">Hecho</button>`:''}<a class="ghost" href="${wa(c)}" target="_blank" rel="noopener">Avisar por WhatsApp</a><a class="ghost" href="${calshow(c)}" data-calcopy="${c.id}">Abrir Calendario</a>${past||diff(c.date)===0?'':`<button class="link" data-done="${c.id}">Hecho</button>`}<button class="link" data-editc="${c.id}">Cambiar</button><button class="link" data-cancelc="${c.id}">${sure===c.id?'¿Seguro? Toca otra vez':'Anular'}</button></div></div></div>`;
+    <div class="acts">${past||diff(c.date)===0?`<button class="solid" data-done="${c.id}">Hecho</button>`:''}<a class="ghost" href="${wa(c)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>${atajo()?`<a class="ghost" href="${shortcut(c)}">Al calendario</a>`:`<a class="ghost" href="${calshow(c)}" data-calcopy="${c.id}">Abrir Calendario</a>`}${past||diff(c.date)===0?'':`<button class="link" data-done="${c.id}">Hecho</button>`}<button class="link" data-editc="${c.id}">Cambiar</button><button class="link" data-cancelc="${c.id}">${sure===c.id?'¿Seguro? Toca otra vez':'Anular'}</button></div></div></div>`;
 }
 
 function renderVales(){
@@ -579,6 +582,8 @@ function renderSet(){
    <div class="form"><p style="margin:0 0 8px;font-weight:700">Nuevo vale</p><div class="add2"><input type="text" id="vnew" placeholder="Vale por… (p. ej. un masaje)" data-enter="vadd"></div>
    <div class="grp"><p>¿Con qué categoría del Decisor se elige?</p><div class="tags">${['',...Object.keys(S.cats)].map(k=>`<label><input type="radio" name="vlink" value="${k}" ${k===''?'checked':''}>${k?esc(S.cats[k].label):'Cualquiera'}</label>`).join('')}</div></div>
    <div class="row"><button class="solid" id="vadd">Añadir vale</button></div></div>
+   <h3>Calendario</h3>
+   <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="atajo" ${atajo()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Tengo el atajo «Vale al calendario»</b><br><span class="hint" style="margin:0">Así el botón crea el evento solo, con su hora. Es solo para este móvil.</span></span></label>
    <h3>Compartir con otra persona</h3><div id="share"></div>
    <h3>Copia de seguridad</h3>
    <p class="hint" style="margin-top:0">Guarda todo (tus listas, preguntas, colores, vales y recuerdos) por si cambias de móvil o borras la app.</p>
@@ -651,6 +656,7 @@ veil.addEventListener('click',e=>{
 function bkMsg(m){const x=document.getElementById('bkmsg');if(x)x.textContent=m}
 function restore(txt){try{const o=JSON.parse(txt);if(!o||!o.cats||!Array.isArray(o.items))throw 0;S=o;if(!Array.isArray(S.vales))S.vales=DEFVALES();if(!Array.isArray(S.canjes))S.canjes=[];if(!S.col)S.col={a:'#BCD8EC',bg:null};save();applyCol();cat=null;draft=null;renderSet();bkMsg('¡Copia restaurada!');view==='vales'?renderVales():render()}catch(err){bkMsg('Ese texto no es una copia válida del Decisor.')}}
 veil.addEventListener('change',e=>{
+  if(e.target.id==='atajo'){try{localStorage.setItem('decisor.atajo',e.target.checked?'1':'0')}catch(err){}return}
   if(e.target.id==='bkfile'){const f=e.target.files[0];if(f)f.text().then(restore);return}
   const t=e.target,C=S.cats[tab];if(!C)return;
   const v=t.value.trim();
