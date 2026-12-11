@@ -93,7 +93,7 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .nav button{flex:1;border:0;background:none;border-radius:99px;min-height:44px;font-weight:700}
 .nav button.on{background:var(--card);box-shadow:0 1px 4px #0002}
 </style>
-<nav class="nav"><div id="nav"><button data-view="decidir" class="on">Decidir</button><button data-view="vales">Canjear vale</button></div></nav>
+<nav class="nav"><div id="nav"><button data-view="decidir" class="on">Decidir</button><button data-view="vales">Canjear vale</button><button data-view="recuerdos">Recuerdos</button></div></nav>
 <main><section class="card" id="app" aria-live="polite"></section><section class="card" id="vales" hidden></section></main>
 
 <style>
@@ -172,6 +172,19 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 </style>
 <style>
 .h2{font-size:20px;margin:28px 0 12px}
+.go{display:inline-flex;align-items:center;min-height:36px;margin-top:6px;font-weight:700;font-size:14px;color:inherit;text-decoration:none;border-bottom:2px solid var(--a)}
+.solo .go{margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+.st{background:var(--soft);border-radius:18px;padding:14px 16px}
+.st b{display:block;font:700 clamp(24px,6vw,32px)/1.1 Quicksand,sans-serif;overflow-wrap:anywhere}
+.st span{font-size:13px;font-weight:600;color:var(--mut)}
+.st.wide{grid-column:1/-1;display:flex;gap:14px;align-items:center}
+.st.wide img{width:96px;height:96px;object-fit:cover;border-radius:14px;flex:none}
+.wrap{background:var(--a);color:var(--fix);border-radius:22px;padding:20px 22px;margin-bottom:12px}
+.wrap h2{margin:0;font-size:clamp(24px,6vw,30px);line-height:1.1}
+.wrap p{margin:4px 0 0;font-weight:600;opacity:.8}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.lb figcaption{position:absolute;left:16px;right:16px;bottom:18px;color:#fff;text-align:center;font-weight:700}
 .phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin-top:10px}
 .ph{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--soft);border:0;padding:0}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -397,7 +410,7 @@ function showResults(chips){
   app.innerHTML=forBanner()+`<div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>${chips}
   <h1 class="q">${picks.length?(one?'Po ha tocao…':'Elige bro'):'No hay nada con eso'}</h1>
   ${picks.length?'':'<p class="sub">Añade opciones a esta categoría desde Personalizar.</p>'}
-  <div class="res ${one?'solo':''}">${picks.map((i,x)=>`<div class="pick">${one?'':`<span class="num">${x+1}</span>`}<div><h3>${esc(i.n)}</h3><p>${tagline(cat,i,'momento')}</p></div>${forVale?`<button class="solid use" data-use="${esc(i.n)}">Elegir este</button>`:''}</div>`).join('')}</div>
+  <div class="res ${one?'solo':''}">${picks.map((i,x)=>`<div class="pick">${one?'':`<span class="num">${x+1}</span>`}<div><h3>${esc(i.n)}</h3><p>${tagline(cat,i,'momento')}</p>${cat!=='plan'&&!forVale?`<a class="go" href="${maps(i.n)}" target="_blank" rel="noopener">Llévame →</a>`:''}</div>${forVale?`<button class="solid use" data-use="${esc(i.n)}">Elegir este</button>`:''}</div>`).join('')}</div>
   <div class="row">${p.length>S.n?'<button class="solid" id="again">Dale otra que no me ha gustado</button>':''}<button class="ghost" id="back">Espera que me equivocao</button><button class="link" id="home">Empezar de nuevo</button></div>`;
 }
 
@@ -419,7 +432,7 @@ app.addEventListener('click',e=>{
 
 /* ---------- Vales ---------- */
 const V=document.getElementById('vales');
-let memPh=[],memDraft=null,phBusy=false,histSort='fecha',editV=false,editingV=null,addingV=false,view='decidir',draft=null,forVale=false,flash=null,doneId=null,sure=null;
+let flashRec=false,memPh=[],memDraft=null,phBusy=false,histSort='fecha',editV=false,editingV=null,addingV=false,view='decidir',draft=null,forVale=false,flash=null,doneId=null,sure=null;
 const p2=n=>String(n).padStart(2,'0');
 const ymdS=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const today=()=>ymdS(new Date());
@@ -429,6 +442,7 @@ const fmt=x=>pd(x).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',mont
 const addD=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return ymdS(d)};
 const nextDow=w=>{const d=new Date();let k=(w-d.getDay()+7)%7;return addD(k)};
 const countdown=x=>{const n=diff(x);return n<0?(n===-1?'Fue ayer':'Fue hace '+(-n)+' días')+'. ¿Qué tal fue?':n===0?'¡Es hoy!':n===1?'Es mañana':'Faltan '+n+' días'};
+const maps=n=>'https://maps.apple.com/?daddr='+encodeURIComponent(n)+'&dirflg=d';
 const calshow=c=>{const d=pd(c.date);if(c.time){const [h,m]=c.time.split(':').map(Number);d.setHours(h,m)}else d.setHours(10,0);return 'calshow:'+Math.round(d.getTime()/1000-978307200)};
 const calText=c=>{let n=c.n.replace(/^(un|una|unos|unas)\s+/i,'');n=n.charAt(0).toUpperCase()+n.slice(1);return n+(c.place?' en '+c.place:'')};
 function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:20;max-width:calc(100% - 32px);text-align:center';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,4500)}
@@ -445,9 +459,9 @@ const times=id=>S.canjes.filter(c=>c.valeId===id&&c.status==='hecho').length;
 
 function go(v){
   view=v;
-  document.getElementById('app').hidden=v!=='decidir';V.hidden=v!=='vales';
+  document.getElementById('app').hidden=v!=='decidir';V.hidden=v==='decidir';
   for(const b of document.querySelectorAll('#nav button'))b.classList.toggle('on',b.dataset.view===v);
-  v==='vales'?renderVales():render();
+  v==='decidir'?render():renderVales();
   window.scrollTo(0,0);
 }
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(forVale){forVale=false;cat=null}go(b.dataset.view)});
@@ -464,15 +478,17 @@ function upCard(c){
     <h3>Vale por ${esc(c.n.toLowerCase())}</h3>
     <p>${esc(fmt(c.date))}${c.time?' · '+esc(c.time):''}${c.place?' · '+esc(c.place):''}</p>
     <p class="cd">${countdown(c.date)}</p>${c.note?`<p class="nt">${esc(c.note)}</p>`:''}
-    <div class="acts">${past||diff(c.date)===0?`<button class="solid" data-done="${c.id}">Hecho</button>`:''}<a class="ghost" href="${wa(c)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>${atajo()?`<a class="ghost" href="${shortcut(c)}">Al calendario</a>`:`<a class="ghost" href="${calshow(c)}" data-calcopy="${c.id}">Abrir Calendario</a>`}${past||diff(c.date)===0?'':`<button class="link" data-done="${c.id}">Hecho</button>`}<button class="link" data-editc="${c.id}">Cambiar</button><button class="link" data-cancelc="${c.id}">${sure===c.id?'¿Seguro? Toca otra vez':'Anular'}</button></div></div></div>`;
+    <div class="acts">${past||diff(c.date)===0?`<button class="solid" data-done="${c.id}">Hecho</button>`:''}<a class="ghost" href="${wa(c)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>${c.place?`<a class="ghost" href="${maps(c.place)}" target="_blank" rel="noopener">Llévame</a>`:''}${atajo()?`<a class="ghost" href="${shortcut(c)}">Al calendario</a>`:`<a class="ghost" href="${calshow(c)}" data-calcopy="${c.id}">Abrir Calendario</a>`}${past||diff(c.date)===0?'':`<button class="link" data-done="${c.id}">Hecho</button>`}<button class="link" data-editc="${c.id}">Cambiar</button><button class="link" data-cancelc="${c.id}">${sure===c.id?'¿Seguro? Toca otra vez':'Anular'}</button></div></div></div>`;
 }
 
 function renderVales(){
+  if(view==='recuerdos'){renderRec();return}
   if(draft){renderForm();return}
   const up=S.canjes.filter(c=>c.status==='pendiente').sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
   const hist=S.canjes.filter(c=>c.status==='hecho').sort((a,b)=>histSort==='nota'?((b.rating||0)-(a.rating||0)||b.date.localeCompare(a.date)):b.date.localeCompare(a.date));
-  V.innerHTML=`${flash?'<div class="okmsg">¡Vale canjeado! Ya está en próximos planes.</div>':''}
+  V.innerHTML=`${flash?'<div class="okmsg">¡Vale canjeado! Ya está en próximos planes.</div>':''}${flashRec?'<div class="okmsg">Recuerdo guardado en la pestaña Recuerdos.</div>':''}
   <h1 class="q">Canjear un vale</h1><p class="sub">Elige el vale y ponle fecha. Los vales no caducan, se pueden usar las veces que quieras.</p>
+  ${hist.length?`<p class="sub" style="margin:-8px 0 0">Tenéis ${hist.length} ${hist.length>1?'recuerdos':'recuerdo'} guardados en la pestaña Recuerdos.</p>`:''}
   ${up.length?`<h2 class="h2">Próximos planes</h2>${up.map(upCard).join('')}`:''}
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 class="h2">Tus vales</h2><button class="link" id="vedit">${editV?'Listo':'Editar vales'}</button></div>
   ${editV?'<p class="sub" style="margin-top:-6px">Toca un vale para cambiarlo o borrarlo.</p>':''}
@@ -482,12 +498,43 @@ function renderVales(){
    <div class="row"><button class="solid" id="vesave">Guardar</button><button class="ghost" id="vecancel">Cancelar</button><button class="link danger" id="vedel">${sure==='v:'+v.id?'¿Seguro? Toca otra vez':'Borrar vale'}</button></div></div>`})():''}
   ${addingV?`<div class="form" style="background:var(--bg)"><p style="margin:0 0 8px;font-weight:700">Nuevo vale</p><label class="fl" for="vn2" style="margin-top:0">Vale por…</label><input class="vin" id="vn2" placeholder="Por ejemplo: Un masaje" data-enter="vnewsave">
    <p class="fl">¿Con qué se elige el plan?</p><div class="quick" id="vn2link">${['',...Object.keys(S.cats)].map(k=>`<button data-vl="${k}" class="${k===''?'on':''}">${k?esc(S.cats[k].label):'Con el Decisor completo'}</button>`).join('')}</div>
-   <div class="row"><button class="solid" id="vnewsave">Añadir vale</button><button class="link" id="vnewcancel">Cancelar</button></div></div>`:''}
-  ${hist.length?`<details class="hist" open><summary>Recuerdos (${hist.length})</summary>
-  <div class="quick" style="margin-bottom:12px"><button data-hs="fecha" class="${histSort==='fecha'?'on':''}">Por fecha</button><button data-hs="nota" class="${histSort==='nota'?'on':''}">Por puntuación</button></div>
-  ${hist.map(c=>doneId===c.id?upCard(c):`<div class="up"><div class="cal" style="opacity:.75"><b>${pd(c.date).getDate()}</b><span>${pd(c.date).toLocaleDateString('es-ES',{month:'short',year:'2-digit'})}</span></div><div style="flex:1;min-width:0"><h3>Vale por ${esc(c.n.toLowerCase())}</h3><p>${esc(fmt(c.date))}${c.place?' · '+esc(c.place):''}</p>${c.rating?`<p class="cd" aria-label="${c.rating} de 5">${stars(c.rating)}</p>`:''}${c.memory?`<p class="nt">${esc(c.memory)}</p>`:''}${(c.photos||[]).length?`<div class="phs">${c.photos.map(id=>`<button class="ph" data-big="${esc(id)}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:''}<div class="acts"><button class="link" data-done="${c.id}">Editar recuerdo</button><button class="link danger" data-delmem="${c.id}">${sure==='r:'+c.id?'¿Seguro? Toca otra vez':'Borrar recuerdo'}</button></div></div></div>`).join('')}</details>`:''}`;
-  flash=null;
+   <div class="row"><button class="solid" id="vnewsave">Añadir vale</button><button class="link" id="vnewcancel">Cancelar</button></div></div>`:''}`;
+  flash=null;flashRec=false;
   hydrate();
+}
+
+let recYear='todo';
+const memCard=c=>doneId===c.id?upCard(c):`<div class="up"><div class="cal" style="opacity:.75"><b>${pd(c.date).getDate()}</b><span>${pd(c.date).toLocaleDateString('es-ES',{month:'short',year:'2-digit'})}</span></div><div style="flex:1;min-width:0"><h3>Vale por ${esc(c.n.toLowerCase())}</h3><p>${esc(fmt(c.date))}${c.place?' · '+esc(c.place):''}</p>${c.rating?`<p class="cd" aria-label="${c.rating} de 5">${stars(c.rating)}</p>`:''}${c.memory?`<p class="nt">${esc(c.memory)}</p>`:''}${(c.photos||[]).length?`<div class="phs">${c.photos.map(id=>`<button class="ph" data-big="${esc(id)}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:''}<div class="acts"><button class="link" data-done="${c.id}">Editar recuerdo</button><button class="link danger" data-delmem="${c.id}">${sure==='r:'+c.id?'¿Seguro? Toca otra vez':'Borrar recuerdo'}</button></div></div></div>`;
+function renderRec(){
+  const all=S.canjes.filter(c=>c.status==='hecho');
+  const years=[...new Set(all.map(c=>c.date.slice(0,4)))].sort().reverse();
+  if(recYear!=='todo'&&!years.includes(recYear))recYear='todo';
+  const list=all.filter(c=>recYear==='todo'||c.date.startsWith(recYear));
+  const hist=list.slice().sort((a,b)=>histSort==='nota'?((b.rating||0)-(a.rating||0)||b.date.localeCompare(a.date)):b.date.localeCompare(a.date));
+  const top=arr=>{const m={};for(const x of arr)if(x)m[x]=(m[x]||0)+1;const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);return e[0]||null};
+  const rated=list.filter(c=>c.rating);const avg=rated.length?(rated.reduce((a,c)=>a+c.rating,0)/rated.length):0;
+  const favV=top(list.map(c=>c.n)),favP=top(list.map(c=>c.place));
+  const photos=list.flatMap(c=>(c.photos||[]).map(id=>({id,c})));
+  const best=list.filter(c=>c.rating).sort((a,b)=>b.rating-a.rating||((b.photos||[]).length-(a.photos||[]).length))[0];
+  const label=recYear==='todo'?'desde siempre':'en '+recYear;
+  V.innerHTML=`<h1 class="q">Recuerdos</h1>
+  ${all.length?`${years.length>1?`<div class="quick" style="margin-bottom:14px"><button data-ry="todo" class="${recYear==='todo'?'on':''}">Todo</button>${years.map(y=>`<button data-ry="${y}" class="${recYear===y?'on':''}">${y}</button>`).join('')}</div>`:''}
+  <div class="wrap"><h2>Vuestro ${recYear==='todo'?'resumen':recYear} en planes</h2><p>Todo lo que habéis canjeado ${label}</p></div>
+  <div class="stats">
+    <div class="st"><b>${list.length}</b><span>${list.length===1?'vale canjeado':'vales canjeados'}</span></div>
+    <div class="st"><b>${avg?avg.toFixed(1).replace('.',',')+' ★':'—'}</b><span>media de estrellas</span></div>
+    <div class="st"><b>${photos.length}</b><span>${photos.length===1?'foto':'fotos'}</span></div>
+    ${favV?`<div class="st"><b style="font-size:20px">${esc(favV[0])}</b><span>el vale favorito · ${favV[1]} ${favV[1]>1?'veces':'vez'}</span></div>`:''}
+    ${favP?`<div class="st"><b style="font-size:20px">${esc(favP[0])}</b><span>el sitio más repetido · ${favP[1]} ${favP[1]>1?'veces':'vez'}</span></div>`:''}
+    ${best?`<div class="st wide">${(best.photos||[])[0]?`<img data-ph="${esc(best.photos[0])}" alt="">`:''}<div><span>El mejor plan</span><b style="font-size:20px">${esc(best.n)}${best.place?' en '+esc(best.place):''}</b><span>${stars(best.rating)} · ${esc(fmt(best.date))}</span></div></div>`:''}
+  </div>
+  <h2 class="h2">Galería</h2>
+  ${photos.length?`<div class="gal">${photos.map(({id,c})=>`<button class="ph" data-big="${esc(id)}" data-cap="${esc(c.n+' · '+fmt(c.date))}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:'<p class="sub">Aún no hay fotos. Añádelas al guardar un recuerdo.</p>'}
+  <h2 class="h2">Todos los recuerdos</h2>
+  <div class="quick" style="margin-bottom:12px"><button data-hs="fecha" class="${histSort==='fecha'?'on':''}">Por fecha</button><button data-hs="nota" class="${histSort==='nota'?'on':''}">Por puntuación</button></div>
+  ${hist.map(memCard).join('')}`
+  :'<p class="sub">Aquí se guardan los vales que vayáis disfrutando, con sus estrellas, su reseñita y sus fotos. Canjea uno y, cuando lo hayáis hecho, pulsa «Hecho».</p><div class="row"><button class="solid" id="tovales">Ir a canjear un vale</button></div>'}`;
+  flashRec=false;hydrate();
 }
 
 function renderForm(){
@@ -513,6 +560,8 @@ V.addEventListener('click',e=>{
   if(cl){const c=S.canjes.find(x=>x.id===cl.dataset.calcopy);try{navigator.clipboard.writeText(calText(c)).then(()=>toast('Datos copiados. En Calendario pulsa + y pégalos.'),()=>{})}catch(err){}return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.hs){histSort=d.hs;renderVales();return}
+  if(d.ry){recYear=d.ry;renderVales();return}
+  if(b.id==='tovales'){go('vales');return}
   if(d.delmem){if(sure==='r:'+d.delmem){for(const id of (S.canjes.find(c=>c.id===d.delmem).photos||[]))phDel(id);S.canjes=S.canjes.filter(c=>c.id!==d.delmem);sure=null;save()}else sure='r:'+d.delmem;renderVales();return}
   if(b.id==='vedit'){editV=!editV;editingV=null;addingV=false;sure=null;renderVales();return}
   if(d.ev){editingV=d.ev;sure=null;addingV=false;renderVales();document.getElementById('ve2').focus();return}
@@ -540,9 +589,9 @@ V.addEventListener('click',e=>{
   else if(d.done){doneId=d.done;const c=S.canjes.find(x=>x.id===d.done);memPh=[...(c.photos||[])];memDraft=null}
   else if(d.canceldone!==undefined){const c=S.canjes.find(x=>x.id===doneId);for(const id of memPh)if(!(c.photos||[]).includes(id))phDel(id);doneId=null;memDraft=null}
   else if(d.rmph){memDraft=document.getElementById('mem').value;memPh=memPh.filter(x=>x!==d.rmph)}
-  else if(d.big){const im=V.querySelector(`img[data-ph="${CSS.escape(d.big)}"]`);if(im&&im.src){const lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img alt=""><button aria-label="Cerrar">✕</button>';lb.querySelector('img').src=im.src;lb.onclick=()=>lb.remove();document.body.appendChild(lb)}return}
+  else if(d.big){const im=V.querySelector(`img[data-ph="${CSS.escape(d.big)}"]`);if(im&&im.src){const lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img alt=""><button aria-label="Cerrar">✕</button>'+(d.cap?'<figcaption></figcaption>':'');if(d.cap)lb.querySelector('figcaption').textContent=d.cap;lb.querySelector('img').src=im.src;lb.onclick=()=>lb.remove();document.body.appendChild(lb)}return}
   else if(d.rate){const c=S.canjes.find(x=>x.id===doneId);c.rating=+d.rate;for(const x of document.querySelectorAll('#rate button'))x.classList.toggle('on',+x.dataset.rate<=c.rating);return}
-  else if(d.savedone){const c=S.canjes.find(x=>x.id===d.savedone);c.memory=document.getElementById('mem').value.trim();for(const id of (c.photos||[]))if(!memPh.includes(id))phDel(id);c.photos=[...memPh];memDraft=null;c.status='hecho';doneId=null;save()}
+  else if(d.savedone){flashRec=true;const c=S.canjes.find(x=>x.id===d.savedone);c.memory=document.getElementById('mem').value.trim();for(const id of (c.photos||[]))if(!memPh.includes(id))phDel(id);c.photos=[...memPh];memDraft=null;c.status='hecho';doneId=null;save()}
   else return;
   renderVales();
 });
