@@ -172,6 +172,29 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 </style>
 <style>
 .h2{font-size:20px;margin:28px 0 12px}
+.opt.jt{position:relative}
+.opt.jt .new{position:absolute;top:10px;right:10px;margin:0}
+.swipe{background:var(--soft);border-radius:26px;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;margin:10px 0 18px;touch-action:pan-y;user-select:none;transition:transform .25s;border:3px solid transparent;cursor:grab}
+.swipe h2{margin:0;font-size:clamp(30px,8vw,42px);line-height:1.1}
+.swipe p{margin:8px 0 0;color:var(--mut);font-size:14px}
+.swipe.lyes{border-color:var(--a)}
+.swipe.lno{border-color:#e7a7a0}
+.vbtn{width:68px;height:68px;border-radius:50%;border:0;font-size:28px;font-weight:700}
+.vbtn.no{background:var(--soft)}
+.vbtn.yes{background:var(--a);color:var(--fix)}
+.cal2{background:var(--bg);border-radius:20px;padding:12px}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.calh b{font:700 18px Quicksand,sans-serif}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.calg .dw{font-size:12px;font-weight:700;color:var(--mut);padding:2px 0}
+.cd2{position:relative;aspect-ratio:1;border:0;border-radius:12px;background:transparent;font:600 14px Nunito,sans-serif;color:var(--ink);padding:0}
+.cd2[disabled]{opacity:.55;cursor:default}
+.cd2.today{outline:2px solid var(--mut);outline-offset:-2px}
+.cd2.done{background:var(--a);color:var(--fix);opacity:1}
+.cd2.pend{box-shadow:inset 0 0 0 2px var(--a);opacity:1}
+.cd2 i{position:absolute;top:1px;right:4px;font-size:10px;font-style:normal}
+.dot2{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 8px;vertical-align:middle}
+.dot2.done{background:var(--a)}.dot2.pend{box-shadow:inset 0 0 0 2px var(--a)}
 .ulist{list-style:none;margin:0;padding:0}
 .li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}
 .li b{font-size:16px}
@@ -427,6 +450,105 @@ function nextQ(){
 }
 
 const forBanner=()=>forVale&&draft?`<div class="forv"><span>Eligiendo para tu vale por ${esc(draft.n)}</span><button class="ghost" id="fvback">Volver al vale</button></div>`:'';
+/* ---------- Decidir juntos: Match y Votación (cada móvil escribe solo su campo) ---------- */
+let jv=null,jSel={cat:null,m:null},jOpts=[];
+const JL=()=>(window.SY&&SY.live)||{};
+const jParse=x=>{try{return JSON.parse(x)}catch(e){return null}};
+const jSess=k=>jParse(JL()[k]);
+const jMine=p=>jParse(JL()[p+dev]);
+const jOther=p=>Object.entries(JL()).filter(([k])=>k.startsWith(p)&&k!==p+dev).map(([,v])=>jParse(v)).filter(Boolean);
+function jWrite(k,o){const v=JSON.stringify(o);(SY.live=SY.live||{})[k]=v;if(SY.ref)SY.ref.update({[k]:v}).catch(()=>toast('No se pudo enviar. Revisa la conexión.'))}
+const jOn=()=>!!(window.SY&&SY.ref);
+const jFresh=s=>s&&Date.now()-s.ts<36*36e5;
+function jPending(){
+  const m=jSess('jm'),v=jSess('jv');
+  const mv=jMine('jmv_');const mPend=jFresh(m)&&(!mv||mv.sid!==m.id||Object.keys(mv.v||{}).length<m.items.length);
+  const vv=jMine('jvv_');const vPend=jFresh(v)&&(!vv||vv.sid!==v.id);
+  return {m:mPend,v:vPend};
+}
+function juntosHome(){
+  const p=jOn()?jPending():{};
+  return `<h2 class="h2">Decidir juntos</h2>
+  ${jOn()?'':'<p class="sub" style="margin-top:-6px">Para usar esto, conectad vuestros móviles en Personalizar → Compartir con otra persona.</p>'}
+  <div class="opts">
+    <button class="opt jt" data-j="match" ${jOn()?'':'disabled'}><b>Match</b><small>Cada uno desliza sitios en su móvil y veis en cuáles coincidís</small>${p.m?'<span class="new">Te toca votar</span>':''}</button>
+    <button class="opt jt" data-j="vote" ${jOn()?'':'disabled'}><b>Votación rápida</b><small>3 opciones, votáis los dos y gana la más votada</small>${p.v?'<span class="new">Te toca votar</span>':''}</button>
+  </div>`;
+}
+function jPicker(kind){
+  const cats=Object.entries(S.cats);
+  const mq=jSel.cat&&S.cats[jSel.cat]?.qs.find(q=>q.k==='momento');
+  return `<p class="fl">¿De qué?</p><div class="quick">${cats.map(([k,c])=>`<button data-jc="${k}" class="${jSel.cat===k?'on':''}">${esc(c.label)}</button>`).join('')}</div>
+  ${mq?`<p class="fl">¿Cuándo?</p><div class="quick">${mq.o.map(o=>`<button data-jm="${esc(o[0])}" class="${jSel.m===o[0]?'on':''}">${esc(o[1])}</button>`).join('')}</div>`:''}`;
+}
+const jPool=()=>{if(!jSel.cat)return[];const a={};if(jSel.m)a.momento=jSel.m;return pool0(jSel.cat,a)};
+function renderJuntos(){
+  const back='<button class="link" id="jback">← Volver</button>';
+  if(jv==='match-new'){
+    const n=jPool().length;
+    app.innerHTML=`${back}<h1 class="q">Nuevo Match</h1><p class="sub">Os saldrán los mismos sitios a los dos. Al final veréis en cuáles habéis coincidido.</p>${jPicker()}
+    <div class="row"><button class="solid" id="jmgo" ${n?'':'disabled'}>Empezar${n?' con '+Math.min(n,15)+' sitios':''}</button></div>`;return}
+  if(jv==='vote-new'){
+    app.innerHTML=`${back}<h1 class="q">Votación rápida</h1><p class="sub">Elige de qué y el Ninot saca 3 opciones. Luego votáis los dos.</p>${jPicker()}
+    ${jOpts.length?`<ul class="ulist" style="margin-top:14px">${jOpts.map((n,i)=>`<li class="li"><span class="num" style="width:34px;height:34px;font-size:15px">${i+1}</span><b style="flex:1">${esc(n)}</b></li>`).join('')}</ul>
+    <div class="row"><button class="solid" id="jvgo">Enviar votación</button><button class="ghost" id="jvre">Otras 3</button></div>`:''}`;return}
+  if(jv==='match'){
+    const s=jSess('jm');if(!s){jv='match-new';return renderJuntos()}
+    let my=jMine('jmv_');if(!my||my.sid!==s.id)my={sid:s.id,v:{}};
+    const next=s.items.find(n=>!(n in my.v));
+    const head=`${back}<h1 class="q">Match · ${esc(s.label)}</h1>`;
+    if(next){const it=S.items.find(i=>i.n===next);const k=Object.keys(my.v).length;
+      app.innerHTML=`${head}<p class="sub">${k+1} de ${s.items.length}</p>
+      <div class="swipe" id="swc"><h2>${esc(next)}</h2>${it?`<p>${tagline(it.c,it,'momento')}</p>`:''}</div>
+      <div class="row" style="justify-content:center;gap:18px"><button class="vbtn no" data-jvote="0" aria-label="No">✕</button><button class="vbtn yes" data-jvote="1" aria-label="Sí">♥</button></div>
+      <p class="hint" style="text-align:center">Desliza a la derecha si te apetece y a la izquierda si no.</p>`;
+      swipeInit();return}
+    const ot=jOther('jmv_').find(o=>o.sid===s.id);const od=ot?Object.keys(ot.v).length:0;
+    const both=s.items.filter(n=>my.v[n]===1&&ot&&ot.v[n]===1);
+    const done=od>=s.items.length;
+    app.innerHTML=`${head}
+    ${done?(both.length?`<p class="sub">¡Habéis coincidido en ${both.length}!</p>`:'<p class="sub">No habéis coincidido en ninguno. ¿Otra ronda?</p>'):`<p class="sub">Tú ya has terminado. La otra persona va por ${od} de ${s.items.length}.</p>`}
+    ${both.length?`<div class="res">${both.map(n=>`<div class="pick"><div><h3>${esc(n)}</h3>${s.cat!=='plan'?`<a class="go" href="${maps(n)}" target="_blank" rel="noopener">Llévame →</a>`:''}</div></div>`).join('')}</div>`:''}
+    ${!done&&both.length?'<p class="hint">Van saliendo los matches según vota.</p>':''}
+    <div class="row"><button class="ghost" id="jmnew">Otra ronda</button></div>`;return}
+  if(jv==='vote'){
+    const s=jSess('jv');if(!s){jv='vote-new';return renderJuntos()}
+    const my=jMine('jvv_'),mv=my&&my.sid===s.id?my.i:null;
+    const ot=jOther('jvv_').find(o=>o.sid===s.id),ov=ot?ot.i:null;
+    const head=`${back}<h1 class="q">Votación rápida</h1>`;
+    if(mv===null){app.innerHTML=`${head}<p class="sub">¿Cuál te apetece más?</p><div class="opts">${s.opts.map((n,i)=>`<button class="opt" data-jpick="${i}"><b>${esc(n)}</b></button>`).join('')}</div>`;return}
+    if(ov===null){app.innerHTML=`${head}<p class="sub">Has votado <b>${esc(s.opts[mv])}</b>. Esperando el voto de la otra persona…</p><div class="row"><button class="ghost" id="jvnew">Nueva votación</button></div>`;return}
+    let win=mv;const tie=mv!==ov;if(tie){let h=0;for(const ch of s.id)h=(h*31+ch.charCodeAt(0))>>>0;win=[mv,ov].sort((x,y)=>x-y)[h%2]}
+    const wn=s.opts[win];
+    app.innerHTML=`${head}<p class="sub">${tie?'Empate: habéis votado distinto, así que lo ha decidido el Ninot.':'¡Habéis votado lo mismo!'}</p>
+    <div class="res solo"><div class="pick"><div><h3>${esc(wn)}</h3>${s.cat!=='plan'?`<a class="go" href="${maps(wn)}" target="_blank" rel="noopener">Llévame →</a>`:''}</div></div></div>
+    <div class="row"><button class="ghost" id="jvnew">Nueva votación</button></div>`;return}
+}
+function jVote(val){const s=jSess('jm');let my=jMine('jmv_');if(!my||my.sid!==s.id)my={sid:s.id,v:{}};const next=s.items.find(n=>!(n in my.v));if(!next)return;my.v[next]=+val;jWrite('jmv_'+dev,my);renderJuntos()}
+function swipeInit(){const c=document.getElementById('swc');if(!c)return;let x0=null,dx=0;
+  c.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;c.setPointerCapture(e.pointerId);c.style.transition='none'});
+  c.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;c.classList.toggle('lyes',dx>40);c.classList.toggle('lno',dx<-40)});
+  const end=()=>{if(x0===null)return;x0=null;c.style.transition='';if(Math.abs(dx)>90){c.style.transform=`translateX(${dx>0?600:-600}px) rotate(${dx/8}deg)`;setTimeout(()=>jVote(dx>0?1:0),180)}else{c.style.transform='';c.classList.remove('lyes','lno')}};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)}
+function jClick(b){
+  const d=b.dataset;
+  if(d.j){if(!jOn())return true;jSel={cat:null,m:null};jOpts=[];const p=jPending();
+    if(d.j==='match')jv=(p.m||jFresh(jSess('jm'))&&jMine('jmv_')?.sid===jSess('jm').id)?'match':'match-new';
+    else jv=(p.v||jFresh(jSess('jv'))&&jMine('jvv_')?.sid===jSess('jv').id)?'vote':'vote-new';
+    renderJuntos();window.scrollTo(0,0);return true}
+  if(b.id==='jback'){jv=null;render();return true}
+  if(d.jc){jSel.cat=d.jc;jSel.m=null;if(jv==='vote-new')jOpts=shuffle(jPool()).slice(0,3).map(i=>i.n);renderJuntos();return true}
+  if(d.jm!==undefined){jSel.m=d.jm;if(jv==='vote-new')jOpts=shuffle(jPool()).slice(0,3).map(i=>i.n);renderJuntos();return true}
+  if(b.id==='jvre'){jOpts=shuffle(jPool()).slice(0,3).map(i=>i.n);renderJuntos();return true}
+  if(b.id==='jmgo'){const items=shuffle(jPool()).slice(0,15).map(i=>i.n);const s={id:uid('m'),cat:jSel.cat,label:S.cats[jSel.cat].label,items,by:dev,ts:Date.now()};jWrite('jm',s);jWrite('jmv_'+dev,{sid:s.id,v:{}});jv='match';renderJuntos();toast('Match enviado. Avisa a tu pareja para que entre a votar.');return true}
+  if(b.id==='jvgo'){const s={id:uid('v'),cat:jSel.cat,opts:jOpts,by:dev,ts:Date.now()};jWrite('jv',s);jv='vote';renderJuntos();toast('Votación enviada');return true}
+  if(d.jvote!==undefined){jVote(d.jvote);return true}
+  if(d.jpick!==undefined){const s=jSess('jv');jWrite('jvv_'+dev,{sid:s.id,i:+d.jpick});renderJuntos();return true}
+  if(b.id==='jmnew'){jv='match-new';jSel={cat:null,m:null};renderJuntos();return true}
+  if(b.id==='jvnew'){jv='vote-new';jSel={cat:null,m:null};jOpts=[];renderJuntos();return true}
+  return false;
+}
+
 let listCat=null;
 function renderList(){
   if(!S.cats[listCat])listCat=Object.keys(S.cats)[0];
@@ -442,13 +564,15 @@ function renderList(){
 }
 function render(){
   if(listCat!==null){renderList();return}
+  if(jv){renderJuntos();return}
   if(cat&&!S.cats[cat])cat=null;
   if(!cat){
     app.innerHTML=forBanner()+`<div class="steps"><i class="on"></i><i></i><i></i></div>
     <h1 class="q">¿Qué hacemos hoy?</h1><p class="sub">Elige que no te oigo.</p>
     <div class="opts">${Object.entries(S.cats).map(([k,c])=>`<button class="opt big" data-cat="${k}">${ICONS[k]||ICONS.otra}<b>${esc(c.label)}</b><small>${esc(c.sub||'')}</small></button>`).join('')}</div>
     <label class="tog"><input type="checkbox" id="onlynew" ${onlyNew?'checked':''}><span>Solo sitios que no hemos probado</span></label>
-    <div class="row"><button class="ghost" id="seelist">Ver la lista de todos</button></div>`;
+    <div class="row"><button class="ghost" id="seelist">Ver la lista de todos</button></div>
+    ${juntosHome()}`;
     return;
   }
   const C=S.cats[cat],q=nextQ();
@@ -495,6 +619,7 @@ app.addEventListener('change',e=>{if(e.target.id==='onlynew'){onlyNew=e.target.c
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   clearTimeout(spinT);
+  if(jClick(b))return;
   if(b.id==='seelist'){listCat=Object.keys(S.cats)[0];render();window.scrollTo(0,0);return}
   if(b.id==='listback'){listCat=null;render();return}
   if(b.dataset.lc){listCat=b.dataset.lc;render();return}
@@ -546,7 +671,7 @@ function go(v){
   v==='decidir'?render():renderVales();
   window.scrollTo(0,0);
 }
-document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;listCat=null;if(forVale){forVale=false;cat=null}go(b.dataset.view)});
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;listCat=null;jv=null;if(forVale){forVale=false;cat=null}go(b.dataset.view)});
 
 function upCard(c){
   const d=pd(c.date),past=diff(c.date)<0;
@@ -614,6 +739,7 @@ function renderRec(){
     ${best?`<div class="st wide">${(best.photos||[])[0]?`<img data-ph="${esc(best.photos[0])}" alt="">`:''}<div><span>El mejor plan</span><b style="font-size:20px">${esc(best.n)}${best.place?' en '+esc(best.place):''}</b><span>${stars(best.rating)} · ${esc(fmt(best.date))}</span></div></div>`:''}
   </div></details>
   ${logrosHTML()}
+  ${calHTML()}
   <div id="mapbox"></div>
   <h2 class="h2">Todos los recuerdos</h2>
   <div class="quick" style="margin-bottom:12px"><button data-hs="fecha" class="${histSort==='fecha'?'on':''}">Por fecha</button><button data-hs="nota" class="${histSort==='nota'?'on':''}">Por puntuación</button></div>
@@ -714,6 +840,27 @@ function logrosHTML(){
   <div class="row" style="margin-top:10px"><button class="ghost sm" id="alllog">${allLog?'Ver solo los conseguidos':'Ver los '+(L.length-ok)+' que faltan'}</button></div>`;
 }
 
+/* ---------- Calendario de planes ---------- */
+let calM=null;
+function calHTML(){
+  const now=new Date();if(!calM)calM=now.getFullYear()+'-'+p2(now.getMonth()+1);
+  const [y,m]=calM.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate();
+  const off=(first.getDay()+6)%7;
+  const by={};for(const c of S.canjes){if(c.date.slice(0,7)!==calM)continue;(by[+c.date.slice(8)]=by[+c.date.slice(8)]||[]).push(c)}
+  const td=today();
+  let cells='';for(let i=0;i<off;i++)cells+='<span></span>';
+  for(let d=1;d<=days;d++){const ds=calM+'-'+p2(d),L=by[d]||[],done=L.some(c=>c.status==='hecho'),pend=L.some(c=>c.status==='pendiente');
+    cells+=`<button class="cd2 ${done?'done':''} ${pend?'pend':''} ${ds===td?'today':''}" ${L.length?`data-cday="${ds}"`:'disabled'} aria-label="${d}${L.length?', '+L.length+' plan':''}">${d}${L.length>1?`<i>${L.length}</i>`:''}</button>`}
+  const title=first.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+  const sel=calDay&&calDay.startsWith(calM)?S.canjes.filter(c=>c.date===calDay):[];
+  return `<h2 class="h2">Calendario</h2>
+  <div class="cal2"><div class="calh"><button class="ghost sm" data-cnav="-1" aria-label="Mes anterior">‹</button><b>${esc(title.charAt(0).toUpperCase()+title.slice(1))}</b><button class="ghost sm" data-cnav="1" aria-label="Mes siguiente">›</button></div>
+  <div class="calg">${['L','M','X','J','V','S','D'].map(x=>`<span class="dw">${x}</span>`).join('')}${cells}</div>
+  <p class="hint" style="margin:8px 0 0"><span class="dot2 done"></span> Disfrutado <span class="dot2 pend"></span> Próximo</p></div>
+  ${sel.length?`<div style="margin-top:10px">${sel.map(c=>`<div class="li"><div style="flex:1"><b>Vale por ${esc(c.n.toLowerCase())}</b><small>${esc(fmt(c.date))}${c.time?' · '+esc(c.time):''}${c.place?' · '+esc(c.place):''}${c.rating?' · '+stars(c.rating):''}${c.status==='pendiente'?' · próximo':''}</small></div></div>`).join('')}</div>`:''}`;
+}
+let calDay=null;
+
 function renderForm(){
   const v=S.vales.find(x=>x.id===draft.valeId)||{};
   const all=S.items.filter(i=>S.cats[i.c]).map(i=>i.n).sort((a,b)=>a.localeCompare(b,'es'));
@@ -743,6 +890,8 @@ V.addEventListener('click',e=>{
   if(b.id==='wishadd'){const inp=document.getElementById('wishin'),v=inp.value.trim();if(!v){inp.focus();return}(S.deseos=S.deseos||[]).push({id:uid('w'),t:v});save();renderVales();document.getElementById('wishin').focus();return}
   if(d.delwish){if(sure==='w:'+d.delwish){S.deseos=S.deseos.filter(x=>x.id!==d.delwish);sure=null;save()}else sure='w:'+d.delwish;renderVales();return}
   if(d.mkvale){const w=S.deseos.find(x=>x.id===d.mkvale);let n=w.t.replace(/^vale por\s+/i,'');n=n.charAt(0).toUpperCase()+n.slice(1);S.vales.push({id:uid('v'),n});S.deseos=S.deseos.filter(x=>x.id!==w.id);save();renderVales();toast('Ya tenéis el vale por «'+n+'»');return}
+  if(d.cnav){const [y,m]=calM.split('-').map(Number);const dt=new Date(y,m-1+(+d.cnav),1);calM=dt.getFullYear()+'-'+p2(dt.getMonth()+1);calDay=null;renderVales();return}
+  if(d.cday){calDay=calDay===d.cday?null:d.cday;renderVales();return}
   if(b.id==='alllog'){allLog=!allLog;renderVales();return}
   if(d.logro){(S.logros=S.logros||{})[d.logro]=today();save();renderVales();toast('¡Logro conseguido!');return}
   if(d.unlogro){if(sure==='l:'+d.unlogro){delete S.logros[d.unlogro];sure=null;save()}else sure='l:'+d.unlogro;renderVales();return}
@@ -942,11 +1091,14 @@ function connect(code,isNew){
   SY.unsub=SY.ref.onSnapshot(snap=>{
     if(!snap.exists){if(!isNew){shareMsg('Ese código no existe. Revisa que esté bien escrito.');disconnect(true)}return}
     const r=snap.data();
-    if(snap.metadata.hasPendingWrites||r.writer===dev&&r.ts===SY.last){shareMsg('Sincronizado');return}
+    SY.live=Object.assign({},r);
+    if(view==='decidir'&&listCat===null&&(jv||!cat))render();
+    if(snap.metadata.hasPendingWrites||r.writer===dev&&r.ts===SY.last||r.ts===SY.applied){shareMsg('Sincronizado');return}
+    SY.applied=r.ts;
     try{const o=JSON.parse(r.json);for(const k of SHARED)if(o[k]!==undefined)S[k]=o[k];try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}shareMsg('Sincronizado');rerender();if(view==='vales')hydrate()}catch(e){shareMsg('No se pudieron leer los datos compartidos.')}
   },err=>shareMsg('No se puede conectar ahora. Lo intentaré cuando vuelva internet.'));
 }
-function push(){if(!SY.ref)return;const o={};for(const k of SHARED)o[k]=S[k];SY.last=Date.now();SY.ref.set({json:JSON.stringify(o),ts:SY.last,writer:dev}).then(()=>shareMsg('Sincronizado'),()=>shareMsg('No se pudo guardar en la nube. Se reintentará al cambiar algo con internet.'))}
+function push(){if(!SY.ref)return;const o={};for(const k of SHARED)o[k]=S[k];SY.last=Date.now();SY.ref.set({json:JSON.stringify(o),ts:SY.last,writer:dev},{merge:true}).then(()=>shareMsg('Sincronizado'),()=>shareMsg('No se pudo guardar en la nube. Se reintentará al cambiar algo con internet.'))}
 function disconnect(keep){if(SY.unsub)SY.unsub();SY.unsub=null;SY.ref=null;SY.code=null;ls('decisor.code',null);if(!keep)SY.state='';renderShare()}
 syncPush=()=>{if(!SY.ref)return;clearTimeout(SY.timer);SY.timer=setTimeout(push,500)};
 veil.addEventListener('click',e=>{
