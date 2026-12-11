@@ -232,6 +232,9 @@ details.hist summary{cursor:pointer;font-weight:700;min-height:44px;display:flex
   </aside>
 </div>
 
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 {
 const K='decisor.v2';
@@ -292,7 +295,7 @@ const DEFVALES=()=>[
  {id:'v1',n:'Una cena',link:{cat:'comer',ans:{momento:'cena'}}},{id:'v2',n:'Un día en la nieve'},{id:'v3',n:'Un día en la playa'},
  {id:'v4',n:'Una tarde de bolos'},{id:'v5',n:'Una tarde de cine'},{id:'v6',n:'Una quedada de emergencia',urgent:1},
  {id:'v7',n:'Un día de sí a todo'},{id:'v8',n:'Un tardeo'},{id:'v9',n:'Un día de compras'},
- {id:'v10',n:'Un desayuno especial',ex:1,link:{cat:'comer',ans:{momento:'desayuno'}}},{id:'v11',n:'Una escapada',ex:1,link:{cat:'escapada',ans:{}}}];
+ {id:'v10',n:'Un desayuno',link:{cat:'comer',ans:{momento:'desayuno'}}},{id:'v11',n:'Una escapada',ex:1,link:{cat:'escapada',ans:{}}},{id:'v12',n:'Un tatuaje juntos'},{id:'v13',n:'Una ruta'},{id:'v14',n:'Ver el atardecer juntos'}];
 let S={vales:DEFVALES(),canjes:[],col:{a:'#BCD8EC',bg:null},n:3,cats:DEFCATS(),items:DEF()};
 try{
   const s=JSON.parse(localStorage.getItem(K));
@@ -319,7 +322,10 @@ if(S.dv<17){if(S.col.a==='#FFA5C5'&&!S.col.bg)S.col.a='#BCD8EC';S.dv=17}
 if(S.dv<18){if(!Array.isArray(S.vales))S.vales=DEFVALES();if(!Array.isArray(S.canjes))S.canjes=[];for(const nw of DEF().filter(i=>['Día de playa','Sierra Nevada (nieve)'].includes(i.n)))if(!S.items.some(i=>i.n===nw.n))S.items.push(nw);S.dv=18}
 if(S.dv<19){const D=DEFCATS();for(const k of ['comer','plan','escapada']){const c=S.cats[k],dc=D[k];if(!c)continue;c.label=dc.label;c.sub=dc.sub;for(const q of c.qs){const dq=dc.qs.find(x=>x.k===q.k);if(!dq)continue;q.q=dq.q;if(dq.sub)q.sub=dq.sub;for(const o of q.o){const dop=dq.o.find(x=>x[0]===o[0]);if(dop)o[1]=dop[1]}}}S.dv=19}
 if(S.dv<20){const q=S.cats.plan?.qs.find(x=>x.k==='energia');if(q&&q.q==='¿Con cuánta energía vamos?')q.q='¿Cuánta energía tenemos?';S.dv=20}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+if(S.dv<21){const v10=S.vales.find(v=>v.n==='Un desayuno especial');if(v10){v10.n='Un desayuno';v10.ex=false}for(const nv of DEFVALES().filter(v=>['Un tatuaje juntos','Una ruta'].includes(v.n)))if(!S.vales.some(v=>v.n===nv.n))S.vales.push({...nv,id:uid('v')});S.dv=21}
+if(S.dv<22){if(!S.vales.some(v=>v.n==='Ver el atardecer juntos'))S.vales.push({id:uid('v'),n:'Ver el atardecer juntos'});S.dv=22}
+let syncPush=null;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(syncPush)syncPush()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=p=>p+Date.now().toString(36)+Math.floor(Math.random()*1e3);
 const lab=(c,k,v)=>(S.cats[c]?.qs.find(q=>q.k===k)?.o.find(o=>o[0]===v)||[,v])[1];
@@ -532,12 +538,14 @@ function renderSet(){
    <div class="form"><p style="margin:0 0 8px;font-weight:700">Nuevo vale</p><div class="add2"><input type="text" id="vnew" placeholder="Vale por… (p. ej. un masaje)" data-enter="vadd"></div>
    <div class="grp"><p>¿Con qué categoría del Decisor se elige?</p><div class="tags">${['',...Object.keys(S.cats)].map(k=>`<label><input type="radio" name="vlink" value="${k}" ${k===''?'checked':''}>${k?esc(S.cats[k].label):'Cualquiera'}</label>`).join('')}</div></div>
    <div class="row"><button class="solid" id="vadd">Añadir vale</button></div></div>
+   <h3>Compartir con otra persona</h3><div id="share"></div>
    <h3>Copia de seguridad</h3>
    <p class="hint" style="margin-top:0">Guarda todo (tus listas, preguntas, colores, vales y recuerdos) por si cambias de móvil o borras la app.</p>
    <div class="row" style="margin-top:10px"><button class="solid" id="bkdl">Descargar copia</button><button class="ghost" id="bkcp">Copiar al portapapeles</button>
    <label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">Restaurar desde archivo<input type="file" id="bkfile" accept=".json,application/json" hidden></label></div>
    <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Restaurar pegando el texto</summary><textarea class="vin" id="bktxt" placeholder="Pega aquí la copia" style="margin-top:8px"></textarea><div class="row"><button class="ghost" id="bkpaste">Restaurar</button></div></details>
    <p class="hint" id="bkmsg" role="status"></p>`;
+  renderShare();
   if(!tab){sbody.innerHTML='';return}
   const C=S.cats[tab];
   if(sub==='items'){
@@ -593,7 +601,7 @@ veil.addEventListener('click',e=>{
   else if(b.id==='bkdl'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='decisor-copia-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();bkMsg('Copia descargada. Si no ves el archivo, usa «Copiar al portapapeles».');return}
   else if(b.id==='bkcp'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>bkMsg('Copiada. Pégala en una nota o mándatela por WhatsApp para guardarla.'),()=>bkMsg('No se pudo copiar en este navegador. Prueba con «Descargar copia».'));return}
   else if(b.id==='bkpaste'){restore(document.getElementById('bktxt').value);return}
-  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:20,vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
+  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:22,vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
   else return;
   save();renderSet();
   if(d.addo)document.getElementById('no'+d.addo)?.focus();
@@ -613,6 +621,53 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.dataset?.enter){e.preventDefault();document.getElementById(e.target.dataset.enter)?.click()}
   if(e.key==='Escape'&&veil.classList.contains('on'))close();
 });
+
+/* ---------- Sincronizar entre dos móviles (Firebase) ---------- */
+const SHARED=['cats','items','vales','canjes','dv'];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+const dev=ls('decisor.dev')||(()=>{const x=uid('d');ls('decisor.dev',x);return x})();
+const SY={db:null,ref:null,unsub:null,code:ls('decisor.code'),state:'',timer:null,last:0,pending:false};
+const syncOn=()=>!!SY.db;
+function shareMsg(m){SY.state=m;const x=document.getElementById('shst');if(x)x.textContent=m}
+function renderShare(){
+  const el=document.getElementById('share');if(!el)return;
+  if(!syncOn()){el.innerHTML='<p class="hint" style="margin-top:0">Esto funciona en la app instalada desde GitHub, una vez conectada a Firebase.</p>';return}
+  if(SY.code){el.innerHTML=`<p class="hint" style="margin-top:0">Estáis conectados. Lo que cambie uno (vales, planes, recuerdos, listas) le sale al otro. Los colores son de cada uno.</p>
+    <div class="form" style="margin-top:8px"><p style="margin:0;font-weight:700">Código del espacio</p><p style="font:700 22px Quicksand,sans-serif;margin:4px 0 0;letter-spacing:.04em;overflow-wrap:anywhere">${esc(SY.code)}</p>
+    <div class="row" style="margin-top:10px"><button class="ghost" id="shcopy">Copiar código</button><a class="ghost" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Únete a nuestro Decisor: abre la app, ve a Personalizar → Compartir con otra persona y pon este código: '+SY.code)}">Mandar por WhatsApp</a></div>
+    <p class="hint" id="shst" role="status">${esc(SY.state)}</p><button class="link danger" id="shoff">Desconectar este móvil</button></div>`;return}
+  el.innerHTML=`<p class="hint" style="margin-top:0">Para tener la app a medias con alguien: uno crea el espacio y le pasa el código al otro.</p>
+   <div class="row" style="margin-top:8px"><button class="solid" id="shnew">Crear espacio compartido</button></div>
+   <div class="form"><p style="margin:0 0 8px;font-weight:700">¿Te han pasado un código?</p><div class="add2"><input type="text" id="shcode" placeholder="Pega el código" autocapitalize="off" autocomplete="off" data-enter="shjoin"><button class="ghost" id="shjoin">Unirme</button></div>
+   <p class="hint">Al unirte, tus listas y vales se cambian por los del espacio compartido. Si quieres, haz antes una copia de seguridad.</p></div><p class="hint" id="shst" role="status">${esc(SY.state)}</p>`;
+}
+function rerender(){if(veil.classList.contains('on')){renderSet();return}if(view==='vales'){if(!draft&&!doneId&&!editingV&&!addingV)renderVales()}else if(!forVale)render()}
+function connect(code,isNew){
+  if(SY.unsub)SY.unsub();SY.code=code;ls('decisor.code',code);
+  SY.ref=SY.db.collection('espacios').doc(code);
+  if(isNew)push();
+  shareMsg('Conectando…');
+  SY.unsub=SY.ref.onSnapshot(snap=>{
+    if(!snap.exists){if(!isNew){shareMsg('Ese código no existe. Revisa que esté bien escrito.');disconnect(true)}return}
+    const r=snap.data();
+    if(snap.metadata.hasPendingWrites||r.writer===dev&&r.ts===SY.last){shareMsg('Sincronizado');return}
+    try{const o=JSON.parse(r.json);for(const k of SHARED)if(o[k]!==undefined)S[k]=o[k];try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}shareMsg('Sincronizado');rerender()}catch(e){shareMsg('No se pudieron leer los datos compartidos.')}
+  },err=>shareMsg('No se puede conectar ahora. Lo intentaré cuando vuelva internet.'));
+}
+function push(){if(!SY.ref)return;const o={};for(const k of SHARED)o[k]=S[k];SY.last=Date.now();SY.ref.set({json:JSON.stringify(o),ts:SY.last,writer:dev}).then(()=>shareMsg('Sincronizado'),()=>shareMsg('No se pudo guardar en la nube. Se reintentará al cambiar algo con internet.'))}
+function disconnect(keep){if(SY.unsub)SY.unsub();SY.unsub=null;SY.ref=null;SY.code=null;ls('decisor.code',null);if(!keep)SY.state='';renderShare()}
+syncPush=()=>{if(!SY.ref)return;clearTimeout(SY.timer);SY.timer=setTimeout(push,500)};
+veil.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='shnew'){const A='abcdefghjkmnpqrstuvwxyz23456789';let c='';const r=new Uint32Array(12);crypto.getRandomValues(r);for(let i=0;i<12;i++){c+=A[r[i]%A.length];if(i===3||i===7)c+='-'}connect(c,true);renderShare()}
+  else if(b.id==='shjoin'){const v=(document.getElementById('shcode').value||'').trim().toLowerCase().replace(/\s+/g,'');if(v.length<12){shareMsg('El código tiene 14 caracteres, con guiones.');return}connect(v,false);renderShare()}
+  else if(b.id==='shcopy'){navigator.clipboard.writeText(SY.code).then(()=>shareMsg('Código copiado'),()=>shareMsg('Cópialo a mano: '+SY.code))}
+  else if(b.id==='shoff'){if(SY.sure){SY.sure=false;disconnect()}else{SY.sure=true;b.textContent='¿Seguro? Toca otra vez'}}
+});
+try{
+  const C=window.FB_CONFIG;
+  if(window.firebase&&C&&C.apiKey&&C.projectId){firebase.initializeApp(C);SY.db=firebase.firestore();if(SY.code)connect(SY.code,false)}
+}catch(e){SY.db=null}
 
 applyCol();render();
 }
