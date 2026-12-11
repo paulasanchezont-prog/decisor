@@ -199,7 +199,10 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .st span{font-size:13px;font-weight:600;color:var(--mut)}
 .st.wide{grid-column:1/-1;display:flex;gap:14px;align-items:center}
 .st.wide img{width:96px;height:96px;object-fit:cover;border-radius:14px;flex:none}
-.wrap{background:var(--a);color:var(--fix);border-radius:22px;padding:20px 22px;margin-bottom:12px}
+.wrap{background:var(--a);color:var(--fix);border-radius:22px;padding:20px 22px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+.wrap::-webkit-details-marker{display:none}
+.chev{width:28px;height:28px;flex:none;transition:transform .2s}
+.sumd[open] .chev{transform:rotate(180deg)}
 .wrap h2{margin:0;font-size:clamp(24px,6vw,30px);line-height:1.1}
 .wrap p{margin:4px 0 0;font-weight:600;opacity:.8}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
@@ -551,7 +554,7 @@ function renderVales(){
   hydrate();
 }
 
-let recYear='todo';
+let recYear='todo',sumOpen=false;
 const memCard=c=>doneId===c.id?upCard(c):`<div class="up"><div class="cal" style="opacity:.75"><b>${pd(c.date).getDate()}</b><span>${pd(c.date).toLocaleDateString('es-ES',{month:'short',year:'2-digit'})}</span></div><div style="flex:1;min-width:0"><h3>Vale por ${esc(c.n.toLowerCase())}</h3><p>${esc(fmt(c.date))}${c.place?' · '+esc(c.place):''}</p>${c.rating?`<p class="cd" aria-label="${c.rating} de 5">${stars(c.rating)}</p>`:''}${c.memory?`<p class="nt">${esc(c.memory)}</p>`:''}${(c.photos||[]).length?`<div class="phs">${c.photos.map(id=>`<button class="ph" data-big="${esc(id)}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:''}<div class="acts"><button class="link" data-done="${c.id}">Editar recuerdo</button><button class="link danger" data-delmem="${c.id}">${sure==='r:'+c.id?'¿Seguro? Cuidadito no la líes':'Borrar recuerdo'}</button></div></div></div>`;
 function renderRec(){
   const all=S.canjes.filter(c=>c.status==='hecho');
@@ -567,7 +570,7 @@ function renderRec(){
   const label=recYear==='todo'?'desde siempre':'en '+recYear;
   V.innerHTML=`<h1 class="q">Recuerdos</h1>
   ${all.length?`${years.length>1?`<div class="quick" style="margin-bottom:14px"><button data-ry="todo" class="${recYear==='todo'?'on':''}">Todo</button>${years.map(y=>`<button data-ry="${y}" class="${recYear===y?'on':''}">${y}</button>`).join('')}</div>`:''}
-  <div class="wrap"><h2>Nuestro ${recYear==='todo'?'resumen':recYear} en planes</h2><p>Todo lo que hemos canjeado${recYear==='todo'?'':' en '+recYear}</p></div>
+  <details class="sumd" ${sumOpen?'open':''}><summary class="wrap"><div><h2>Nuestro ${recYear==='todo'?'resumen':recYear} en planes</h2><p>Todo lo que hemos canjeado${recYear==='todo'?'':' en '+recYear}</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
   <div class="stats">
     <div class="st"><b>${list.length}</b><span>${list.length===1?'Vale canjeado':'Vales canjeados'}</span></div>
     <div class="st"><b>${avg?avg.toFixed(1).replace('.',',')+' ★':'—'}</b><span>Media de estrellas</span></div>
@@ -575,7 +578,7 @@ function renderRec(){
     ${favV?`<div class="st"><b style="font-size:20px">${esc(favV[0])}</b><span>El vale favorito · ${favV[1]} ${favV[1]>1?'veces':'vez'}</span></div>`:''}
     ${favP?`<div class="st"><b style="font-size:20px">${esc(favP[0])}</b><span>El sitio más repetido · ${favP[1]} ${favP[1]>1?'veces':'vez'}</span></div>`:''}
     ${best?`<div class="st wide">${(best.photos||[])[0]?`<img data-ph="${esc(best.photos[0])}" alt="">`:''}<div><span>El mejor plan</span><b style="font-size:20px">${esc(best.n)}${best.place?' en '+esc(best.place):''}</b><span>${stars(best.rating)} · ${esc(fmt(best.date))}</span></div></div>`:''}
-  </div>
+  </div></details>
   ${logrosHTML()}
   <div id="mapbox"></div>
   <h2 class="h2">Galería</h2>
@@ -585,6 +588,7 @@ function renderRec(){
   ${hist.map(memCard).join('')}`
   :'<p class="sub">Aquí se guardan los vales que vayamos disfrutando, con sus estrellas, su reseñita y sus fotos. Canjea uno y, cuando lo hayáis hecho, pulsa «Hecho».</p><div class="row"><button class="solid" id="tovales">Ir a canjear un vale</button></div>'+logrosHTML()}`;
   flashRec=false;hydrate();drawMap(list);
+  const sd=V.querySelector('.sumd');if(sd)sd.addEventListener('toggle',()=>{sumOpen=sd.open});
 }
 
 /* ---------- Mapa de recuerdos (Leaflet + OpenStreetMap) ---------- */
