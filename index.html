@@ -172,6 +172,14 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 </style>
 <style>
 .h2{font-size:20px;margin:28px 0 12px}
+.phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin-top:10px}
+.ph{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--soft);border:0;padding:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .rm{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:16px;line-height:1}
+.addph{display:grid;place-items:center;aspect-ratio:1;border-radius:12px;border:2px dashed var(--a);font-weight:700;font-size:13px;text-align:center;cursor:pointer;padding:4px}
+.lb{position:fixed;inset:0;background:#000d;z-index:9;display:grid;place-items:center;padding:16px}
+.lb img{max-width:100%;max-height:100%;border-radius:12px}
+.lb button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#222;font-size:20px}
 .tix{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:10px}
 .tk{position:relative;border:0;background:var(--soft);border-radius:18px;padding:16px 16px 14px 22px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:112px;transition:transform .15s,background .2s;overflow:hidden}
 .tk::before,.tk::after{content:"";position:absolute;left:-9px;width:18px;height:18px;border-radius:50%;background:var(--card)}
@@ -191,6 +199,11 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .fl{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
 .vin{width:100%;font:16px Nunito,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--soft);background:var(--bg);color:var(--ink)}
 textarea.vin{min-height:76px;resize:vertical}
+.vin{display:block;max-width:100%;min-width:0}
+input.vin[type=date],input.vin[type=time]{-webkit-appearance:none;appearance:none;min-height:50px;width:100%;line-height:1.2}
+input.vin::-webkit-date-and-time-value{text-align:left;margin:0}
+input.vin::-webkit-datetime-edit{padding:0}
+.two>div{min-width:0}
 .quick{display:flex;flex-wrap:wrap;gap:6px}
 .quick button{border:0;background:var(--soft);border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px;min-height:40px}
 .quick button.on{background:var(--a);color:var(--fix)}
@@ -406,7 +419,7 @@ app.addEventListener('click',e=>{
 
 /* ---------- Vales ---------- */
 const V=document.getElementById('vales');
-let histSort='fecha',editV=false,editingV=null,addingV=false,view='decidir',draft=null,forVale=false,flash=null,doneId=null,sure=null;
+let memPh=[],memDraft=null,phBusy=false,histSort='fecha',editV=false,editingV=null,addingV=false,view='decidir',draft=null,forVale=false,flash=null,doneId=null,sure=null;
 const p2=n=>String(n).padStart(2,'0');
 const ymdS=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const today=()=>ymdS(new Date());
@@ -420,7 +433,7 @@ const gcal=c=>{const d=pd(c.date);let dates;
   if(c.time){const [h,m]=c.time.split(':').map(Number);const a=new Date(d);a.setHours(h,m);const b=new Date(a.getTime()+2*36e5);const f=x=>ymdS(x).replace(/-/g,'')+'T'+p2(x.getHours())+p2(x.getMinutes())+'00';dates=f(a)+'/'+f(b)}
   else{const b=new Date(d);b.setDate(b.getDate()+1);dates=ymdS(d).replace(/-/g,'')+'/'+ymdS(b).replace(/-/g,'')}
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Vale por '+c.n.toLowerCase())+'&dates='+dates+'&ctz=Europe/Madrid&details='+encodeURIComponent([c.place?'Plan: '+c.place:'',c.note].filter(Boolean).join('\n'))};
-const wa=c=>'https://wa.me/?text='+encodeURIComponent('¡Canjeo mi vale por '+c.n.toLowerCase()+'! '+fmt(c.date)+(c.time?' a las '+c.time:'')+(c.place?', '+c.place:'')+'.'+(c.note?' '+c.note:''));
+const wa=c=>'https://wa.me/?text='+encodeURIComponent('Holi voy a canjear mi vale por '+c.n.toLowerCase()+' el día '+pd(c.date).toLocaleDateString('es-ES',{day:'numeric',month:'long'})+(c.time?' a las '+c.time+'H':'')+(c.place?', '+c.place:'')+'.'+(c.note?' '+c.note:''));
 const stars=n=>'★'.repeat(n||0)+'☆'.repeat(5-(n||0));
 const times=id=>S.canjes.filter(c=>c.valeId===id&&c.status==='hecho').length;
 
@@ -438,7 +451,8 @@ function upCard(c){
   if(doneId===c.id)return `<div class="up"><div style="flex:1"><h3>¿Qué tal fue «${esc(c.n)}»?</h3>
     <p>Puntúalo y guarda un recuerdo.</p>
     <div class="quick" style="margin-top:10px" id="rate">${[1,2,3,4,5].map(n=>`<button data-rate="${n}" class="${(c.rating||0)>=n?'on':''}" aria-label="${n} de 5">★</button>`).join('')}</div>
-    <label class="fl" for="mem">Recuerdo</label><textarea class="vin" id="mem" placeholder="Reseñita">${esc(c.memory||'')}</textarea>
+    <label class="fl" for="mem">Recuerdo</label><textarea class="vin" id="mem" placeholder="Reseñita">${esc(memDraft!==null?memDraft:(c.memory||''))}</textarea>
+    <p class="fl">Fotos</p><div class="phs">${memPh.map(id=>`<div class="ph"><img data-ph="${esc(id)}" alt=""><button class="rm" data-rmph="${esc(id)}" aria-label="Quitar foto">×</button></div>`).join('')}<label class="addph">${phBusy?'Subiendo…':'+ Añadir fotos'}<input type="file" id="phin" accept="image/*" multiple hidden></label></div>
     <div class="acts"><button class="solid" data-savedone="${c.id}">Guardar recuerdo</button><button class="link" data-canceldone>Cancelar</button></div></div></div>`;
   return `<div class="up ${flash===c.id?'new':''}"><div class="cal"><b>${d.getDate()}</b><span>${d.toLocaleDateString('es-ES',{month:'short'})}</span></div><div style="flex:1;min-width:0">
     <h3>Vale por ${esc(c.n.toLowerCase())}</h3>
@@ -465,8 +479,9 @@ function renderVales(){
    <div class="row"><button class="solid" id="vnewsave">Añadir vale</button><button class="link" id="vnewcancel">Cancelar</button></div></div>`:''}
   ${hist.length?`<details class="hist" open><summary>Recuerdos (${hist.length})</summary>
   <div class="quick" style="margin-bottom:12px"><button data-hs="fecha" class="${histSort==='fecha'?'on':''}">Por fecha</button><button data-hs="nota" class="${histSort==='nota'?'on':''}">Por puntuación</button></div>
-  ${hist.map(c=>doneId===c.id?upCard(c):`<div class="up"><div class="cal" style="opacity:.75"><b>${pd(c.date).getDate()}</b><span>${pd(c.date).toLocaleDateString('es-ES',{month:'short',year:'2-digit'})}</span></div><div style="flex:1;min-width:0"><h3>Vale por ${esc(c.n.toLowerCase())}</h3><p>${esc(fmt(c.date))}${c.place?' · '+esc(c.place):''}</p>${c.rating?`<p class="cd" aria-label="${c.rating} de 5">${stars(c.rating)}</p>`:''}${c.memory?`<p class="nt">${esc(c.memory)}</p>`:''}<div class="acts"><button class="link" data-done="${c.id}">Editar recuerdo</button><button class="link danger" data-delmem="${c.id}">${sure==='r:'+c.id?'¿Seguro? Toca otra vez':'Borrar recuerdo'}</button></div></div></div>`).join('')}</details>`:''}`;
+  ${hist.map(c=>doneId===c.id?upCard(c):`<div class="up"><div class="cal" style="opacity:.75"><b>${pd(c.date).getDate()}</b><span>${pd(c.date).toLocaleDateString('es-ES',{month:'short',year:'2-digit'})}</span></div><div style="flex:1;min-width:0"><h3>Vale por ${esc(c.n.toLowerCase())}</h3><p>${esc(fmt(c.date))}${c.place?' · '+esc(c.place):''}</p>${c.rating?`<p class="cd" aria-label="${c.rating} de 5">${stars(c.rating)}</p>`:''}${c.memory?`<p class="nt">${esc(c.memory)}</p>`:''}${(c.photos||[]).length?`<div class="phs">${c.photos.map(id=>`<button class="ph" data-big="${esc(id)}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:''}<div class="acts"><button class="link" data-done="${c.id}">Editar recuerdo</button><button class="link danger" data-delmem="${c.id}">${sure==='r:'+c.id?'¿Seguro? Toca otra vez':'Borrar recuerdo'}</button></div></div></div>`).join('')}</details>`:''}`;
   flash=null;
+  hydrate();
 }
 
 function renderForm(){
@@ -490,7 +505,7 @@ const syncDraft=()=>{if(!draft)return;const g=id=>document.getElementById(id);if
 V.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.hs){histSort=d.hs;renderVales();return}
-  if(d.delmem){if(sure==='r:'+d.delmem){S.canjes=S.canjes.filter(c=>c.id!==d.delmem);sure=null;save()}else sure='r:'+d.delmem;renderVales();return}
+  if(d.delmem){if(sure==='r:'+d.delmem){for(const id of (S.canjes.find(c=>c.id===d.delmem).photos||[]))phDel(id);S.canjes=S.canjes.filter(c=>c.id!==d.delmem);sure=null;save()}else sure='r:'+d.delmem;renderVales();return}
   if(b.id==='vedit'){editV=!editV;editingV=null;addingV=false;sure=null;renderVales();return}
   if(d.ev){editingV=d.ev;sure=null;addingV=false;renderVales();document.getElementById('ve2').focus();return}
   if(d.vl2!==undefined){for(const x of document.querySelectorAll('#ve2link button'))x.classList.toggle('on',x===b);return}
@@ -514,12 +529,33 @@ V.addEventListener('click',e=>{
     draft=null;save()}
   else if(d.editc){const c=S.canjes.find(x=>x.id===d.editc);draft={valeId:c.valeId,n:c.n,date:c.date,time:c.time,place:c.place,note:c.note,edit:c.id}}
   else if(d.cancelc){if(sure===d.cancelc){S.canjes=S.canjes.filter(c=>c.id!==d.cancelc);sure=null;save()}else sure=d.cancelc}
-  else if(d.done){doneId=d.done}
-  else if(d.canceldone!==undefined){doneId=null}
+  else if(d.done){doneId=d.done;const c=S.canjes.find(x=>x.id===d.done);memPh=[...(c.photos||[])];memDraft=null}
+  else if(d.canceldone!==undefined){const c=S.canjes.find(x=>x.id===doneId);for(const id of memPh)if(!(c.photos||[]).includes(id))phDel(id);doneId=null;memDraft=null}
+  else if(d.rmph){memDraft=document.getElementById('mem').value;memPh=memPh.filter(x=>x!==d.rmph)}
+  else if(d.big){const im=V.querySelector(`img[data-ph="${CSS.escape(d.big)}"]`);if(im&&im.src){const lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img alt=""><button aria-label="Cerrar">✕</button>';lb.querySelector('img').src=im.src;lb.onclick=()=>lb.remove();document.body.appendChild(lb)}return}
   else if(d.rate){const c=S.canjes.find(x=>x.id===doneId);c.rating=+d.rate;for(const x of document.querySelectorAll('#rate button'))x.classList.toggle('on',+x.dataset.rate<=c.rating);return}
-  else if(d.savedone){const c=S.canjes.find(x=>x.id===d.savedone);c.memory=document.getElementById('mem').value.trim();c.status='hecho';doneId=null;save()}
+  else if(d.savedone){const c=S.canjes.find(x=>x.id===d.savedone);c.memory=document.getElementById('mem').value.trim();for(const id of (c.photos||[]))if(!memPh.includes(id))phDel(id);c.photos=[...memPh];memDraft=null;c.status='hecho';doneId=null;save()}
   else return;
   renderVales();
+});
+
+/* ---------- Fotos: se guardan en el móvil (IndexedDB) y, si estáis conectados, en Firestore ---------- */
+let idbP=null;
+const idb=()=>idbP||(idbP=new Promise((ok,ko)=>{try{const r=indexedDB.open('decisor-fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}));
+const idbDo=(mode,fn)=>idb().then(db=>new Promise((ok,ko)=>{const t=db.transaction('f',mode);const r=fn(t.objectStore('f'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)}));
+const phGetLocal=id=>idbDo('readonly',st=>st.get(id)).catch(()=>null);
+const phPutLocal=(id,d)=>idbDo('readwrite',st=>st.put(d,id)).catch(()=>null);
+const phRef=id=>window.SY&&SY.ref?SY.ref.collection('fotos').doc(id):null;
+function phUp(id,d){const r=phRef(id);if(r)r.set({d}).catch(()=>{})}
+function phDel(id){idbDo('readwrite',st=>st.delete(id)).catch(()=>{});const r=phRef(id);if(r)r.delete().catch(()=>{})}
+async function phGet(id){let d=await phGetLocal(id);if(d)return d;const r=phRef(id);if(!r)return null;try{const sn=await r.get();if(sn.exists){d=sn.data().d;phPutLocal(id,d);return d}}catch(e){}return null}
+function hydrate(){for(const im of V.querySelectorAll('img[data-ph]'))if(!im.src)phGet(im.dataset.ph).then(d=>{if(d)im.src=d})}
+function shrink(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const M=1100,k=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>700000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);ko()};im.src=u})}
+V.addEventListener('change',async e=>{
+  if(e.target.id!=='phin')return;const fs=[...e.target.files];if(!fs.length)return;
+  memDraft=document.getElementById('mem').value;phBusy=true;renderVales();
+  for(const f of fs){try{const d=await shrink(f),id=uid('f');await phPutLocal(id,d);phUp(id,d);memPh.push(id)}catch(err){}}
+  phBusy=false;renderVales();
 });
 
 /* ---------- Personalizar ---------- */
@@ -626,7 +662,7 @@ document.addEventListener('keydown',e=>{
 const SHARED=['cats','items','vales','canjes','dv'];
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 const dev=ls('decisor.dev')||(()=>{const x=uid('d');ls('decisor.dev',x);return x})();
-const SY={db:null,ref:null,unsub:null,code:ls('decisor.code'),state:'',timer:null,last:0,pending:false};
+const SY=window.SY={db:null,ref:null,unsub:null,code:ls('decisor.code'),state:'',timer:null,last:0,pending:false};
 const syncOn=()=>!!SY.db;
 function shareMsg(m){SY.state=m;const x=document.getElementById('shst');if(x)x.textContent=m}
 function renderShare(){
@@ -645,13 +681,13 @@ function rerender(){if(veil.classList.contains('on')){renderSet();return}if(view
 function connect(code,isNew){
   if(SY.unsub)SY.unsub();SY.code=code;ls('decisor.code',code);
   SY.ref=SY.db.collection('espacios').doc(code);
-  if(isNew)push();
+  if(isNew){push();for(const c of S.canjes)for(const id of (c.photos||[]))phGetLocal(id).then(d=>{if(d)phUp(id,d)})}
   shareMsg('Conectando…');
   SY.unsub=SY.ref.onSnapshot(snap=>{
     if(!snap.exists){if(!isNew){shareMsg('Ese código no existe. Revisa que esté bien escrito.');disconnect(true)}return}
     const r=snap.data();
     if(snap.metadata.hasPendingWrites||r.writer===dev&&r.ts===SY.last){shareMsg('Sincronizado');return}
-    try{const o=JSON.parse(r.json);for(const k of SHARED)if(o[k]!==undefined)S[k]=o[k];try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}shareMsg('Sincronizado');rerender()}catch(e){shareMsg('No se pudieron leer los datos compartidos.')}
+    try{const o=JSON.parse(r.json);for(const k of SHARED)if(o[k]!==undefined)S[k]=o[k];try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}shareMsg('Sincronizado');rerender();if(view==='vales')hydrate()}catch(e){shareMsg('No se pudieron leer los datos compartidos.')}
   },err=>shareMsg('No se puede conectar ahora. Lo intentaré cuando vuelva internet.'));
 }
 function push(){if(!SY.ref)return;const o={};for(const k of SHARED)o[k]=S[k];SY.last=Date.now();SY.ref.set({json:JSON.stringify(o),ts:SY.last,writer:dev}).then(()=>shareMsg('Sincronizado'),()=>shareMsg('No se pudo guardar en la nube. Se reintentará al cambiar algo con internet.'))}
