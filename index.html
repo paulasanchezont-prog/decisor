@@ -271,7 +271,7 @@ function applyCol(){const st=document.body.style,c=S.col;st.setProperty('--a',c.
 const DEFCATS=()=>({
  comer:{label:'Comidita',sub:'',qs:[
   {k:'momento',q:'¿Cuándo?',noAny:true,o:[['desayuno','Desayuno'],['almuerzo','Almuerzo'],['merienda','Merienda'],['cena','Cena']]},
-  {k:'tipo',q:'Tipo de comida',o:[['burger','Hamburguesas'],['italiana','Italiana'],['asiatica','Sushi'],['espanola','Tapas'],['chiringuito','Chiringuito'],['camperos','Camperos'],['otra','Otra cosa'],['cafe','Café y dulce']]},
+  {k:'tipo',q:'Tipo de comida',o:[['burger','Hamburguesas'],['italiana','Italiana'],['asiatica','Sushi'],['espanola','Tapas'],['chiringuito','Chiringuito'],['camperos','Camperos'],['otra','Otros'],['cafe','Café']]},
   {k:'distancia',q:'¿Cómo de lejos?',sub:'Que la gasolina está cara',type:'max',unit:'min',when:{momento:['almuerzo','cena']},o:[['10','Hasta 10 min'],['20','Hasta 20 min'],['30','Hasta 30 min']]},
   {k:'ambiente',q:'¿Cochecito o full sentados?',sub:'Pa saber si arreglarme o no',o:[['rapido','Cochecito'],['calma','Full sentados']]},
   {k:'precio',q:'¿Cómo de tiesos estamos?',o:[['eco','Muy tiesos'],['medio','Normal'],['capricho','Tiramos la casa por la ventana']]}]},
@@ -294,8 +294,10 @@ const sp=s=>s?s.split(','):[];
 const r=(n,m,t,a,p,ex)=>({c:'comer',n,ex:!!ex,t:{momento:sp(m),tipo:sp(t),ambiente:sp(a),precio:sp(p)}});
 const pl=(n,l,e,p,ex)=>({c:'plan',n,ex:!!ex,t:{lugar:sp(l),energia:sp(e),precio:sp(p)}});
 const es=(n,t,s,ex)=>({c:'escapada',n,ex:!!ex,t:{tiempo:sp(t),estilo:sp(s)}});
-const MIN={"Bendito bocado": 15, "Burger King": 5, "Dak": 30, "Five Guys": 10, "Foster's Hollywood": 10, "McDonalds": 5, "X pecado": 15, "Alveograma": 20, "El panaro": 5, "La mafia": 15, "La piazza": 15, "Tiki": 10, "Tutto benne": 20, "Koi": 15, "Sushi Carlos Haya": 15, "Sushisom": 15, "Toyo": 20, "Astorga": 20, "Casa Lola": 20, "Cobos": 5, "La casita 33": 15, "La sartén de la abuela": 10, "La tasquita de en medio": 20, "Lo de Carmen": 15, "Morrofino": 5, "Niccia": 20, "Somtres": 5, "Taberna Mari Pili": 15, "Uvedoble": 25, "Verum": 20, "Los mellizos": 15, "Shamba": 5, "Eladio": 15, "La Pepa y sus pepitos": 15, "Mya": 25, "Kebab": 15, "Kudamm": 20};
+const MIN={"Bendito bocado": 15, "Burger King": 5, "Dak": 30, "Five Guys": 10, "Foster's Hollywood": 10, "McDonalds": 5, "X pecado": 15, "Alveograma": 20, "El panaro": 5, "La mafia": 15, "La piazza": 15, "Tiki": 10, "Tutto benne": 20, "Koi": 15, "Sushi Carlos Haya": 15, "Sushisom": 15, "Toyo": 20, "Astorga": 20, "Casa Lola": 20, "Cobos": 5, "La casita 33": 15, "La sartén de la abuela": 10, "La tasquita de en medio": 20, "Lo de Carmen": 15, "Morrofino": 5, "Niccia": 20, "Somtres": 5, "Taberna Mari Pili": 15, "Uvedoble": 25, "Verum": 20, "Los mellizos": 15, "Shamba": 5, "Eladio": 15, "La Pepa y sus pepitos": 15, "Mya": 25, "Kebab": 15, "Kudamm": 20,"Goiko":10,"Sushita":20,"Gusto":20,"La Paqa":15};
 const REMOVED=['Marbella','Museo'];
+const RENAME={'Sushi Carlos Haya':'Sushi Haya','Tiki':'Tiki Pinseria'};
+const LINKS={"Alveograma": "https://maps.app.goo.gl/NYcjbhmXLJiTLEnR8", "Astorga": "https://maps.app.goo.gl/2VdMPYzYjqqezx5H6", "Bendito bocado": "https://maps.app.goo.gl/G4DELoFkZqspHE3M9", "Burger King": "https://maps.app.goo.gl/57LBjrnLkBCsGzep6", "Casa Lola": "https://maps.app.goo.gl/kg4xuqVfedvFsgvt5", "Cobos": "https://maps.app.goo.gl/yBk6eXm5seNbaqQ66", "Dak": "https://maps.app.goo.gl/xLwQPYq2FNd99MTD8", "El panaro": "https://maps.app.goo.gl/nsYFRYQRCPxx9teKA", "Eladio": "https://maps.app.goo.gl/tKtgMdzRGPtViDKe9", "Five Guys": "https://maps.app.goo.gl/v6y8Kp6SYeuvt73j6", "Foster's Hollywood": "https://maps.app.goo.gl/7Yv3VKvqMcw8gqpK9", "Golden Stack": "https://maps.app.goo.gl/iM4oYMbYyZAb2GuS8", "Kebab": "https://maps.app.goo.gl/CfcQRmdx8zMQmQTp9", "Koi": "https://maps.app.goo.gl/m9McFbGtYYRULVGJ8", "Kudamm": "https://maps.app.goo.gl/rkmfe28aCQe4BjLd8", "La casita 33": "https://maps.app.goo.gl/3cUcQZQ4R8YAQZej6", "La colina beach": "https://maps.app.goo.gl/FKpqKpjbCz7zRKfFA", "La mafia": "https://maps.app.goo.gl/J7oD229D3NrfY4iG8", "La Pepa y sus pepitos": "https://maps.app.goo.gl/JxNVWKjAm83yAe7L7", "La piazza": "https://maps.app.goo.gl/q6DsMbLMtdTfsopcA", "La sartén de la abuela": "https://maps.app.goo.gl/G3mZ3i1gqXUADLXs5", "La tasquita de en medio": "https://maps.app.goo.gl/RAYVh3GrsSbitBRf6", "Lo de Carmen": "https://maps.app.goo.gl/dPbM9yeLQtCEem6a8", "Los mellizos": "https://maps.app.goo.gl/y7qy7unZtMnprPVe8", "McDonalds": "https://maps.app.goo.gl/zeVhAHJ4rmyeFkWc8", "Morrofino": "https://maps.app.goo.gl/282nNUKXHEqGgEhj7", "Munch": "https://maps.app.goo.gl/vaRPDUgcphch3A5Q7", "Mya": "https://maps.app.goo.gl/y6pA8TqWecpLHnYHA", "Niccia": "https://maps.app.goo.gl/Q2JYpa9kWptv9AH7A", "Shamba": "https://maps.app.goo.gl/weDyxcQYPRjGUiZYA", "Somtres": "https://maps.app.goo.gl/gimPDkRci8nuuLhdA", "Starbucks": "https://maps.app.goo.gl/3CeYLRu5noNczWRq8", "Sushi Haya": "https://maps.app.goo.gl/JFqsiZZX65ETczmk8", "Sushisom": "https://maps.app.goo.gl/UWLYTtPjat2Kh1MB7", "Taberna Mari Pili": "https://maps.app.goo.gl/AfBE87Lj4kYJAxDJ7", "Tejeringos": "https://maps.app.goo.gl/wESZvC5bGS3kqubP7", "Tiki Pinseria": "https://maps.app.goo.gl/g49HU1zG6gbmTZDZA", "Toyo": "https://maps.app.goo.gl/n1hRKnzFSxfK88EA8", "Tutto benne": "https://maps.app.goo.gl/kEKcYo8yfBcYZVP46", "Uvedoble": "https://maps.app.goo.gl/J2vE2sDT9Jd57mjC9", "Verum": "https://maps.app.goo.gl/zpngdHaq6crZFqtC6", "X pecado": "https://maps.app.goo.gl/GPqXMVMnVMrFgtbi6", "Goiko": "https://maps.app.goo.gl/HMRp5jpvth8eGmDc9", "Sushita": "https://maps.app.goo.gl/GsUq4cxCj2MA4mW77", "Gusto": "https://maps.app.goo.gl/b4V5FLjCuwcky27U6", "La Paqa": "https://maps.app.goo.gl/PaxGmRdTxk5RAALq9"};
 const DEF=()=>[
  r('Uvedoble',AL,'espanola','calma','medio'),r('Alveograma',AL,'italiana','calma','medio'),r('McDonalds',AL,'burger','rapido','eco'),r('Burger King',AL,'burger','rapido','eco'),
  r('Cobos',AL,'espanola','calma','medio'),r('Morrofino',AL,'espanola','calma','medio'),r('Mya','cena','camperos','calma','eco'),r('Lo de Carmen',AL,'espanola','calma','medio'),
@@ -314,8 +316,9 @@ const DEF=()=>[
  r('Tejeringos','desayuno,merienda','cafe','','eco'),r('Golden Stack','desayuno,merienda','cafe','','medio'),r('Starbucks','desayuno,merienda','cafe','','medio'),
  r('La Pepa y sus pepitos',AL,'camperos','','eco'),r('Eladio',AL,'camperos','','eco'),
  es('Conil','dia,finde','playa,pueblo'),
- pl('Día de playa','fuera','tranqui','gratis'),es('Sierra Nevada (nieve)','dia,finde','naturaleza')
-].map((x,i)=>{if(x.c==='comer')x.t.distancia=MIN[x.n]?[String(MIN[x.n])]:[];return {...x,id:'d'+i}}).filter(x=>!REMOVED.includes(x.n));
+ pl('Día de playa','fuera','tranqui','gratis'),es('Sierra Nevada (nieve)','dia,finde','naturaleza'),
+ r('Goiko',AL,'burger','calma','medio'),r('Sushita',AL,'asiatica','calma','capricho'),r('Gusto',AL,'italiana','calma','medio'),r('La Paqa',AL,'burger','rapido','medio')
+].map((x,i)=>{if(x.c==='comer')x.t.distancia=MIN[x.n]?[String(MIN[x.n])]:[];if(RENAME[x.n])x.n=RENAME[x.n];if(LINKS[x.n])x.url=LINKS[x.n];return {...x,id:'d'+i}}).filter(x=>!REMOVED.includes(x.n));
 
 const DEFVALES=()=>[
  {id:'v1',n:'Una cena',link:{cat:'comer',ans:{momento:'cena'}}},{id:'v2',n:'Un día en la nieve'},{id:'v3',n:'Un día en la playa'},
@@ -350,6 +353,9 @@ if(S.dv<19){const D=DEFCATS();for(const k of ['comer','plan','escapada']){const 
 if(S.dv<20){const q=S.cats.plan?.qs.find(x=>x.k==='energia');if(q&&q.q==='¿Con cuánta energía vamos?')q.q='¿Cuánta energía tenemos?';S.dv=20}
 if(S.dv<21){const v10=S.vales.find(v=>v.n==='Un desayuno especial');if(v10){v10.n='Un desayuno';v10.ex=false}for(const nv of DEFVALES().filter(v=>['Un tatuaje juntos','Una ruta'].includes(v.n)))if(!S.vales.some(v=>v.n===nv.n))S.vales.push({...nv,id:uid('v')});S.dv=21}
 if(S.dv<22){if(!S.vales.some(v=>v.n==='Ver el atardecer juntos'))S.vales.push({id:uid('v'),n:'Ver el atardecer juntos'});S.dv=22}
+if(S.dv<23){const tq=S.cats.comer?.qs.find(q=>q.k==='tipo');if(tq)for(const o of tq.o){if(o[0]==='otra'&&o[1]==='Otra cosa')o[1]='Otros';if(o[0]==='cafe'&&o[1]==='Café y dulce')o[1]='Café'}S.dv=23}
+if(S.dv<24){for(const i of S.items){if(i.c!=='comer')continue;if(RENAME[i.n])i.n=RENAME[i.n];if(LINKS[i.n]&&!i.url)i.url=LINKS[i.n]}for(const nw of DEF().filter(i=>['Goiko','Sushita','Gusto','La Paqa'].includes(i.n)))if(!S.items.some(i=>i.n===nw.n))S.items.push(nw);S.dv=24}
+if(S.dv<25){for(const i of S.items)if(i.c==='comer'&&MIN[i.n]&&!(i.t.distancia||[]).length)i.t.distancia=[String(MIN[i.n])];S.dv=25}
 let syncPush=null;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(syncPush)syncPush()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -395,7 +401,7 @@ function render(){
     app.innerHTML=forBanner()+`<div class="steps">${Array.from({length:total},(_,i)=>`<i class="${i<=done?'on':''}"></i>`).join('')}</div>
     ${chips}<h1 class="q">${esc(q.q)}</h1>${q.sub?`<p class="sub">${esc(q.sub)}</p>`:''}
     <div class="opts">${opts.map(([o,c])=>`<button class="opt" data-k="${esc(q.k)}" data-v="${esc(o[0])}"><b>${esc(o[1])}</b></button>`).join('')}</div>
-    <div class="row"><button class="ghost" id="back">← Atrás</button>${q.noAny?'':`<button class="ghost" data-k="${esc(q.k)}" data-v="*">Me la turbo pela</button>`}<button class="link" id="now">Decide tú (soy un ninot)</button></div>`;
+    <div class="row"><button class="ghost" id="back">← Atrás</button>${q.noAny?'':`<button class="ghost" data-k="${esc(q.k)}" data-v="*">Me la turbo pela</button>`}<button class="link" id="now">Decide tú (modo titellas)</button></div>`;
     return;
   }
   showResults(chips);
@@ -442,7 +448,7 @@ const fmt=x=>pd(x).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',mont
 const addD=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return ymdS(d)};
 const nextDow=w=>{const d=new Date();let k=(w-d.getDay()+7)%7;return addD(k)};
 const countdown=x=>{const n=diff(x);return n<0?(n===-1?'Fue ayer':'Fue hace '+(-n)+' días')+'. ¿Qué tal fue?':n===0?'¡Es hoy!':n===1?'Es mañana':'Faltan '+n+' días'};
-const maps=n=>'https://maps.apple.com/?daddr='+encodeURIComponent(n)+'&dirflg=d';
+const maps=n=>{const it=S.items.find(i=>i.n.toLowerCase()===String(n).trim().toLowerCase()&&i.url);return it?it.url:'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(n)+'&travelmode=driving'};
 const calshow=c=>{const d=pd(c.date);if(c.time){const [h,m]=c.time.split(':').map(Number);d.setHours(h,m)}else d.setHours(10,0);return 'calshow:'+Math.round(d.getTime()/1000-978307200)};
 const calText=c=>{let n=c.n.replace(/^(un|una|unos|unas)\s+/i,'');n=n.charAt(0).toUpperCase()+n.slice(1);return n+(c.place?' en '+c.place:'')};
 function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:20;max-width:calc(100% - 32px);text-align:center';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,4500)}
@@ -468,17 +474,17 @@ document.getElementById('nav').addEventListener('click',e=>{const b=e.target.clo
 
 function upCard(c){
   const d=pd(c.date),past=diff(c.date)<0;
-  if(doneId===c.id)return `<div class="up"><div style="flex:1"><h3>¿Qué tal fue «${esc(c.n)}»?</h3>
+  if(doneId===c.id)return `<div class="up"><div style="flex:1"><h3>¿Cómo ha ido?</h3>
     <p>Puntúalo y guarda un recuerdo.</p>
     <div class="quick" style="margin-top:10px" id="rate">${[1,2,3,4,5].map(n=>`<button data-rate="${n}" class="${(c.rating||0)>=n?'on':''}" aria-label="${n} de 5">★</button>`).join('')}</div>
-    <label class="fl" for="mem">Recuerdo</label><textarea class="vin" id="mem" placeholder="Reseñita">${esc(memDraft!==null?memDraft:(c.memory||''))}</textarea>
+    <label class="fl" for="mem">Reseñita</label><textarea class="vin" id="mem" placeholder="Canta">${esc(memDraft!==null?memDraft:(c.memory||''))}</textarea>
     <p class="fl">Fotos</p><div class="phs">${memPh.map(id=>`<div class="ph"><img data-ph="${esc(id)}" alt=""><button class="rm" data-rmph="${esc(id)}" aria-label="Quitar foto">×</button></div>`).join('')}<label class="addph">${phBusy?'Subiendo…':'+ Añadir fotos'}<input type="file" id="phin" accept="image/*" multiple hidden></label></div>
     <div class="acts"><button class="solid" data-savedone="${c.id}">Guardar recuerdo</button><button class="link" data-canceldone>Cancelar</button></div></div></div>`;
   return `<div class="up ${flash===c.id?'new':''}"><div class="cal"><b>${d.getDate()}</b><span>${d.toLocaleDateString('es-ES',{month:'short'})}</span></div><div style="flex:1;min-width:0">
     <h3>Vale por ${esc(c.n.toLowerCase())}</h3>
     <p>${esc(fmt(c.date))}${c.time?' · '+esc(c.time):''}${c.place?' · '+esc(c.place):''}</p>
     <p class="cd">${countdown(c.date)}</p>${c.note?`<p class="nt">${esc(c.note)}</p>`:''}
-    <div class="acts">${past||diff(c.date)===0?`<button class="solid" data-done="${c.id}">Hecho</button>`:''}<a class="ghost" href="${wa(c)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>${c.place?`<a class="ghost" href="${maps(c.place)}" target="_blank" rel="noopener">Llévame</a>`:''}${atajo()?`<a class="ghost" href="${shortcut(c)}">Al calendario</a>`:`<a class="ghost" href="${calshow(c)}" data-calcopy="${c.id}">Abrir Calendario</a>`}${past||diff(c.date)===0?'':`<button class="link" data-done="${c.id}">Hecho</button>`}<button class="link" data-editc="${c.id}">Cambiar</button><button class="link" data-cancelc="${c.id}">${sure===c.id?'¿Seguro? Toca otra vez':'Anular'}</button></div></div></div>`;
+    <div class="acts">${past||diff(c.date)===0?`<button class="solid" data-done="${c.id}">Hecho</button>`:''}<a class="ghost" href="${wa(c)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>${c.place?`<a class="ghost" href="${maps(c.place)}" target="_blank" rel="noopener">Llévame</a>`:''}${atajo()?`<a class="ghost" href="${shortcut(c)}">Al calendario</a>`:`<a class="ghost" href="${calshow(c)}" data-calcopy="${c.id}">Abrir Calendario</a>`}${past||diff(c.date)===0?'':`<button class="link" data-done="${c.id}">Hecho</button>`}<button class="link" data-editc="${c.id}">Cambiar</button><button class="link" data-cancelc="${c.id}">${sure===c.id?'¿Seguro? Cuidadito no la líes':'Anular'}</button></div></div></div>`;
 }
 
 function renderVales(){
@@ -486,16 +492,16 @@ function renderVales(){
   if(draft){renderForm();return}
   const up=S.canjes.filter(c=>c.status==='pendiente').sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
   const hist=S.canjes.filter(c=>c.status==='hecho').sort((a,b)=>histSort==='nota'?((b.rating||0)-(a.rating||0)||b.date.localeCompare(a.date)):b.date.localeCompare(a.date));
-  V.innerHTML=`${flash?'<div class="okmsg">¡Vale canjeado! Ya está en próximos planes.</div>':''}${flashRec?'<div class="okmsg">Recuerdo guardado en la pestaña Recuerdos.</div>':''}
+  V.innerHTML=`${flash?'<div class="okmsg">¡Vale canjeado! Ya está en próximos planes.</div>':''}${flashRec?'<div class="okmsg">Recuerdo guardado.</div>':''}
   <h1 class="q">Canjear un vale</h1><p class="sub">Elige el vale y ponle fecha. Los vales no caducan, se pueden usar las veces que quieras.</p>
-  ${hist.length?`<p class="sub" style="margin:-8px 0 0">Tenéis ${hist.length} ${hist.length>1?'recuerdos':'recuerdo'} guardados en la pestaña Recuerdos.</p>`:''}
+  ${hist.length?`<p class="sub" style="margin:-8px 0 0">Tenemos ${hist.length} ${hist.length>1?'recuerdos guardados':'recuerdo guardado'}.</p>`:''}
   ${up.length?`<h2 class="h2">Próximos planes</h2>${up.map(upCard).join('')}`:''}
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 class="h2">Tus vales</h2><button class="link" id="vedit">${editV?'Listo':'Editar vales'}</button></div>
   ${editV?'<p class="sub" style="margin-top:-6px">Toca un vale para cambiarlo o borrarlo.</p>':''}
   <div class="tix">${S.vales.map(v=>{const t=times(v.id);if(editingV===v.id)return '';return `<button class="tk ${editV?'editing':''}" data-${editV?'ev':'vale'}="${v.id}"><span class="vp">Vale por</span><b>${esc(v.n)}</b><small>${t?'Usado '+t+(t>1?' veces':' vez'):'Aún sin estrenar'}</small></button>`}).join('')}${addingV?'':'<button class="tk addtk" id="vnewopen"><b>+ Añadir vale</b><small>Crea uno nuevo</small></button>'}</div>
   ${editingV?(()=>{const v=S.vales.find(x=>x.id===editingV);const lk=v.link&&S.cats[v.link.cat]?v.link.cat:'';return `<div class="form" style="background:var(--bg)"><p style="margin:0 0 8px;font-weight:700">Editar vale</p><label class="fl" for="ve2" style="margin-top:0">Vale por…</label><input class="vin" id="ve2" value="${esc(v.n)}" data-enter="vesave">
    <p class="fl">¿Con qué se elige el plan?</p><div class="quick" id="ve2link">${['',...Object.keys(S.cats)].map(k=>`<button data-vl2="${k}" class="${k===lk?'on':''}">${k?esc(S.cats[k].label):'Con el Ninot completo'}</button>`).join('')}</div>
-   <div class="row"><button class="solid" id="vesave">Guardar</button><button class="ghost" id="vecancel">Cancelar</button><button class="link danger" id="vedel">${sure==='v:'+v.id?'¿Seguro? Toca otra vez':'Borrar vale'}</button></div></div>`})():''}
+   <div class="row"><button class="solid" id="vesave">Guardar</button><button class="ghost" id="vecancel">Cancelar</button><button class="link danger" id="vedel">${sure==='v:'+v.id?'¿Seguro? Cuidadito no la líes':'Borrar vale'}</button></div></div>`})():''}
   ${addingV?`<div class="form" style="background:var(--bg)"><p style="margin:0 0 8px;font-weight:700">Nuevo vale</p><label class="fl" for="vn2" style="margin-top:0">Vale por…</label><input class="vin" id="vn2" placeholder="Por ejemplo: Un masaje" data-enter="vnewsave">
    <p class="fl">¿Con qué se elige el plan?</p><div class="quick" id="vn2link">${['',...Object.keys(S.cats)].map(k=>`<button data-vl="${k}" class="${k===''?'on':''}">${k?esc(S.cats[k].label):'Con el Ninot completo'}</button>`).join('')}</div>
    <div class="row"><button class="solid" id="vnewsave">Añadir vale</button><button class="link" id="vnewcancel">Cancelar</button></div></div>`:''}`;
@@ -504,7 +510,7 @@ function renderVales(){
 }
 
 let recYear='todo';
-const memCard=c=>doneId===c.id?upCard(c):`<div class="up"><div class="cal" style="opacity:.75"><b>${pd(c.date).getDate()}</b><span>${pd(c.date).toLocaleDateString('es-ES',{month:'short',year:'2-digit'})}</span></div><div style="flex:1;min-width:0"><h3>Vale por ${esc(c.n.toLowerCase())}</h3><p>${esc(fmt(c.date))}${c.place?' · '+esc(c.place):''}</p>${c.rating?`<p class="cd" aria-label="${c.rating} de 5">${stars(c.rating)}</p>`:''}${c.memory?`<p class="nt">${esc(c.memory)}</p>`:''}${(c.photos||[]).length?`<div class="phs">${c.photos.map(id=>`<button class="ph" data-big="${esc(id)}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:''}<div class="acts"><button class="link" data-done="${c.id}">Editar recuerdo</button><button class="link danger" data-delmem="${c.id}">${sure==='r:'+c.id?'¿Seguro? Toca otra vez':'Borrar recuerdo'}</button></div></div></div>`;
+const memCard=c=>doneId===c.id?upCard(c):`<div class="up"><div class="cal" style="opacity:.75"><b>${pd(c.date).getDate()}</b><span>${pd(c.date).toLocaleDateString('es-ES',{month:'short',year:'2-digit'})}</span></div><div style="flex:1;min-width:0"><h3>Vale por ${esc(c.n.toLowerCase())}</h3><p>${esc(fmt(c.date))}${c.place?' · '+esc(c.place):''}</p>${c.rating?`<p class="cd" aria-label="${c.rating} de 5">${stars(c.rating)}</p>`:''}${c.memory?`<p class="nt">${esc(c.memory)}</p>`:''}${(c.photos||[]).length?`<div class="phs">${c.photos.map(id=>`<button class="ph" data-big="${esc(id)}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:''}<div class="acts"><button class="link" data-done="${c.id}">Editar recuerdo</button><button class="link danger" data-delmem="${c.id}">${sure==='r:'+c.id?'¿Seguro? Cuidadito no la líes':'Borrar recuerdo'}</button></div></div></div>`;
 function renderRec(){
   const all=S.canjes.filter(c=>c.status==='hecho');
   const years=[...new Set(all.map(c=>c.date.slice(0,4)))].sort().reverse();
@@ -519,13 +525,13 @@ function renderRec(){
   const label=recYear==='todo'?'desde siempre':'en '+recYear;
   V.innerHTML=`<h1 class="q">Recuerdos</h1>
   ${all.length?`${years.length>1?`<div class="quick" style="margin-bottom:14px"><button data-ry="todo" class="${recYear==='todo'?'on':''}">Todo</button>${years.map(y=>`<button data-ry="${y}" class="${recYear===y?'on':''}">${y}</button>`).join('')}</div>`:''}
-  <div class="wrap"><h2>Vuestro ${recYear==='todo'?'resumen':recYear} en planes</h2><p>Todo lo que habéis canjeado ${label}</p></div>
+  <div class="wrap"><h2>Nuestro ${recYear==='todo'?'resumen':recYear} en planes</h2><p>Todo lo que hemos canjeado${recYear==='todo'?'':' en '+recYear}</p></div>
   <div class="stats">
-    <div class="st"><b>${list.length}</b><span>${list.length===1?'vale canjeado':'vales canjeados'}</span></div>
-    <div class="st"><b>${avg?avg.toFixed(1).replace('.',',')+' ★':'—'}</b><span>media de estrellas</span></div>
-    <div class="st"><b>${photos.length}</b><span>${photos.length===1?'foto':'fotos'}</span></div>
-    ${favV?`<div class="st"><b style="font-size:20px">${esc(favV[0])}</b><span>el vale favorito · ${favV[1]} ${favV[1]>1?'veces':'vez'}</span></div>`:''}
-    ${favP?`<div class="st"><b style="font-size:20px">${esc(favP[0])}</b><span>el sitio más repetido · ${favP[1]} ${favP[1]>1?'veces':'vez'}</span></div>`:''}
+    <div class="st"><b>${list.length}</b><span>${list.length===1?'Vale canjeado':'Vales canjeados'}</span></div>
+    <div class="st"><b>${avg?avg.toFixed(1).replace('.',',')+' ★':'—'}</b><span>Media de estrellas</span></div>
+    <div class="st"><b>${photos.length}</b><span>${photos.length===1?'Foto':'Fotos'}</span></div>
+    ${favV?`<div class="st"><b style="font-size:20px">${esc(favV[0])}</b><span>El vale favorito · ${favV[1]} ${favV[1]>1?'veces':'vez'}</span></div>`:''}
+    ${favP?`<div class="st"><b style="font-size:20px">${esc(favP[0])}</b><span>El sitio más repetido · ${favP[1]} ${favP[1]>1?'veces':'vez'}</span></div>`:''}
     ${best?`<div class="st wide">${(best.photos||[])[0]?`<img data-ph="${esc(best.photos[0])}" alt="">`:''}<div><span>El mejor plan</span><b style="font-size:20px">${esc(best.n)}${best.place?' en '+esc(best.place):''}</b><span>${stars(best.rating)} · ${esc(fmt(best.date))}</span></div></div>`:''}
   </div>
   <h2 class="h2">Galería</h2>
@@ -533,7 +539,7 @@ function renderRec(){
   <h2 class="h2">Todos los recuerdos</h2>
   <div class="quick" style="margin-bottom:12px"><button data-hs="fecha" class="${histSort==='fecha'?'on':''}">Por fecha</button><button data-hs="nota" class="${histSort==='nota'?'on':''}">Por puntuación</button></div>
   ${hist.map(memCard).join('')}`
-  :'<p class="sub">Aquí se guardan los vales que vayáis disfrutando, con sus estrellas, su reseñita y sus fotos. Canjea uno y, cuando lo hayáis hecho, pulsa «Hecho».</p><div class="row"><button class="solid" id="tovales">Ir a canjear un vale</button></div>'}`;
+  :'<p class="sub">Aquí se guardan los vales que vayamos disfrutando, con sus estrellas, su reseñita y sus fotos. Canjea uno y, cuando lo hayáis hecho, pulsa «Hecho».</p><div class="row"><button class="solid" id="tovales">Ir a canjear un vale</button></div>'}`;
   flashRec=false;hydrate();
 }
 
@@ -547,8 +553,8 @@ function renderForm(){
   <div class="quick">${(v.urgent?[['¡Ahora!',today()]]:[]).concat(q).map(([l,d])=>`<button data-qd="${d}" class="${draft.date===d?'on':''}">${l}</button>`).join('')}</div>
   <div class="two"><div><label class="fl" for="vdate">Fecha</label><input class="vin" type="date" id="vdate" min="${today()}" value="${esc(draft.date||'')}"></div>
   <div><label class="fl" for="vtime">Hora (opcional)</label><input class="vin" type="time" id="vtime" value="${esc(draft.time||'')}"></div></div>
-  <div class="place"><p>${draft.place?'Plan: <b>'+esc(draft.place)+'</b>':'¿Qué vamos a hacer?'}</p><button class="ghost" id="vdecide">${draft.place?'Elegir otro con el Ninot modo titellas':'Elegir con el Ninot modo titellas'}</button></div>
-  <label class="fl" for="vplace">O escríbelo tú</label><input class="vin" id="vplace" list="vlist" placeholder="Por ejemplo: Five Guys, Sierra Nevada…" value="${esc(draft.place||'')}"><datalist id="vlist">${all.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  <div class="place"><p>${draft.place?'Plan: <b>'+esc(draft.place)+'</b>':'¿Qué vamos a hacer?'}</p><button class="ghost" id="vdecide">${draft.place?'Elegir otro con la app modo titellas':'Elegir con la app modo titellas'}</button></div>
+  <label class="fl" for="vplace">O escríbelo tú que no te oigo</label><input class="vin" id="vplace" list="vlist" placeholder="Por ejemplo: Five Guys, Sierra Nevada…" value="${esc(draft.place||'')}"><datalist id="vlist">${all.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
   <label class="fl" for="vnote">Nota (opcional)</label><textarea class="vin" id="vnote" placeholder="Ropa cómoda, reserva hecha, sorpresa…">${esc(draft.note||'')}</textarea>
   <p class="note" id="verr" hidden>Elige una fecha para canjearlo.</p>
   <div class="row"><button class="solid" id="vsave">${draft.edit?'Guardar cambios':'Canjear vale'}</button><button class="link" id="vback2">Cancelar</button></div>`;
@@ -646,9 +652,10 @@ function renderSet(){
   if(sub==='items'){
     const items=S.items.filter(i=>i.c===tab).sort((a,b)=>a.n.localeCompare(b.n,'es'));
     const it=editing&&S.items.find(i=>i.id===editing);
-    sbody.innerHTML=`<ul class="list">${items.map(i=>`<li><button class="n" data-edit="${i.id}">${esc(i.n)}${i.ex?'<span class="ex"></span>':''}<small>${tagline(tab,i)||'Vale para cualquier respuesta'}</small></button><button class="x" data-del="${i.id}" aria-label="Borrar ${esc(i.n)}">×</button></li>`).join('')||'<li style="padding:14px">Todavía no hay nada aquí.</li>'}</ul>
+    sbody.innerHTML=`<ul class="list">${items.map(i=>`<li><button class="n" data-edit="${i.id}">${esc(i.n)}${i.ex?'<span class="ex"></span>':''}<small>${tagline(tab,i)||'Vale para cualquier respuesta'}${i.url?' · con enlace':''}</small></button><button class="x" data-del="${i.id}" aria-label="Borrar ${esc(i.n)}">×</button></li>`).join('')||'<li style="padding:14px">Todavía no hay nada aquí.</li>'}</ul>
     <div class="form"><p style="margin:0 0 8px;font-weight:700">${it?'Editar '+esc(it.n):'Añadir nuevo'}</p>
      <input type="text" id="fname" placeholder="Nombre" value="${it?esc(it.n):''}" data-enter="fsave">
+     <div class="grp"><p>Enlace de Google Maps (opcional)</p><input type="text" id="furl" inputmode="url" autocapitalize="off" placeholder="https://maps.app.goo.gl/…" value="${it&&it.url?esc(it.url):''}"></div>
      ${C.qs.map(q=>q.type==='max'?`<div class="grp"><p>${esc(q.q)}</p><input type="number" min="0" inputmode="numeric" data-max="${esc(q.k)}" placeholder="Minutos" value="${it&&(it.t[q.k]||[])[0]?esc(it.t[q.k][0]):''}" style="max-width:140px"> ${esc(q.unit||'')}</div>`:`<div class="grp"><p>${esc(q.q)}</p><div class="tags">${q.o.map(o=>`<label><input type="checkbox" name="${esc(q.k)}" value="${esc(o[0])}" ${it&&(it.t[q.k]||[]).includes(o[0])?'checked':''}>${esc(o[1])}</label>`).join('')}</div></div>`).join('')}
      <p class="hint">Si en una pregunta no marcas nada, saldrá con cualquier respuesta.</p>
      <div class="row"><button class="solid" id="fsave">${it?'Guardar cambios':'Añadir'}</button>${it?'<button class="link" id="fcancel">Cancelar</button>':''}</div></div>
@@ -682,9 +689,10 @@ veil.addEventListener('click',e=>{
   else if(b.id==='fcancel'){editing=null}
   else if(b.id==='fsave'){
     const name=document.getElementById('fname').value.trim();if(!name){document.getElementById('fname').focus();return}
+    let url=(document.getElementById('furl')||{}).value||'';url=url.trim();const um=url.match(/https?:\/\/\S+/);url=um?um[0]:'';
     const t={};for(const q of C.qs)if(q.type==='max'){const x=sbody.querySelector(`input[data-max="${q.k}"]`);t[q.k]=x&&x.value!==''?[String(Math.max(0,Math.round(+x.value)))]:[]}else t[q.k]=[...sbody.querySelectorAll('input[type=checkbox]')].filter(x=>x.name===q.k&&x.checked).map(x=>x.value);
-    if(editing){const it=S.items.find(i=>i.id===editing);it.n=name;it.t=t;it.ex=false;editing=null}
-    else S.items.push({id:uid('u'),c:tab,n:name,t});
+    if(editing){const it=S.items.find(i=>i.id===editing);it.n=name;it.t=t;it.ex=false;if(url)it.url=url;else delete it.url;editing=null}
+    else S.items.push(url?{id:uid('u'),c:tab,n:name,t,url}:{id:uid('u'),c:tab,n:name,t});
   }
   else if(d.delq){const q=C.qs.splice(+d.delq,1)[0];for(const i of S.items)if(i.c===tab)delete i.t[q.k]}
   else if(d.delo){const q=C.qs[+d.delo];q.o=q.o.filter(o=>o[0]!==d.v);for(const i of S.items)if(i.c===tab&&i.t[q.k])i.t[q.k]=i.t[q.k].filter(v=>v!==d.v)}
@@ -696,7 +704,7 @@ veil.addEventListener('click',e=>{
   else if(b.id==='bkdl'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ninot-copia-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();bkMsg('Copia descargada. Si no ves el archivo, usa «Copiar al portapapeles».');return}
   else if(b.id==='bkcp'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>bkMsg('Copiada. Pégala en una nota o mándatela por WhatsApp para guardarla.'),()=>bkMsg('No se pudo copiar en este navegador. Prueba con «Descargar copia».'));return}
   else if(b.id==='bkpaste'){restore(document.getElementById('bktxt').value);return}
-  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:22,vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
+  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:25,vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
   else return;
   save();renderSet();
   if(d.addo)document.getElementById('no'+d.addo)?.focus();
@@ -758,7 +766,7 @@ veil.addEventListener('click',e=>{
   if(b.id==='shnew'){const A='abcdefghjkmnpqrstuvwxyz23456789';let c='';const r=new Uint32Array(12);crypto.getRandomValues(r);for(let i=0;i<12;i++){c+=A[r[i]%A.length];if(i===3||i===7)c+='-'}connect(c,true);renderShare()}
   else if(b.id==='shjoin'){const v=(document.getElementById('shcode').value||'').trim().toLowerCase().replace(/\s+/g,'');if(v.length<12){shareMsg('El código tiene 14 caracteres, con guiones.');return}connect(v,false);renderShare()}
   else if(b.id==='shcopy'){navigator.clipboard.writeText(SY.code).then(()=>shareMsg('Código copiado'),()=>shareMsg('Cópialo a mano: '+SY.code))}
-  else if(b.id==='shoff'){if(SY.sure){SY.sure=false;disconnect()}else{SY.sure=true;b.textContent='¿Seguro? Toca otra vez'}}
+  else if(b.id==='shoff'){if(SY.sure){SY.sure=false;disconnect()}else{SY.sure=true;b.textContent='¿Seguro? Cuidadito no la líes'}}
 });
 try{
   const C=window.FB_CONFIG;
