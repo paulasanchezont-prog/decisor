@@ -429,6 +429,12 @@ const fmt=x=>pd(x).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',mont
 const addD=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return ymdS(d)};
 const nextDow=w=>{const d=new Date();let k=(w-d.getDay()+7)%7;return addD(k)};
 const countdown=x=>{const n=diff(x);return n<0?(n===-1?'Fue ayer':'Fue hace '+(-n)+' días')+'. ¿Qué tal fue?':n===0?'¡Es hoy!':n===1?'Es mañana':'Faltan '+n+' días'};
+const ics=c=>{const d=pd(c.date),Y=x=>ymdS(x).replace(/-/g,''),e=t=>String(t).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');let st,en;
+  if(c.time){const [h,m]=c.time.split(':').map(Number);const a=new Date(d);a.setHours(h,m);const b=new Date(a.getTime()+2*36e5);const f=x=>Y(x)+'T'+p2(x.getHours())+p2(x.getMinutes())+'00';st='DTSTART:'+f(a);en='DTEND:'+f(b)}
+  else{const b=new Date(d);b.setDate(b.getDate()+1);st='DTSTART;VALUE=DATE:'+Y(d);en='DTEND;VALUE=DATE:'+Y(b)}
+  const now=new Date(),stamp=Y(now)+'T'+p2(now.getHours())+p2(now.getMinutes())+'00';
+  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Decisor//ES','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+c.id+'@decisor','DTSTAMP:'+stamp,st,en,'SUMMARY:'+e('Vale por '+c.n.toLowerCase()),c.place?'LOCATION:'+e(c.place):'',c.note?'DESCRIPTION:'+e(c.note):'','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e('Vale por '+c.n.toLowerCase()),'TRIGGER:-P1D','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+  return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(body)};
 const gcal=c=>{const d=pd(c.date);let dates;
   if(c.time){const [h,m]=c.time.split(':').map(Number);const a=new Date(d);a.setHours(h,m);const b=new Date(a.getTime()+2*36e5);const f=x=>ymdS(x).replace(/-/g,'')+'T'+p2(x.getHours())+p2(x.getMinutes())+'00';dates=f(a)+'/'+f(b)}
   else{const b=new Date(d);b.setDate(b.getDate()+1);dates=ymdS(d).replace(/-/g,'')+'/'+ymdS(b).replace(/-/g,'')}
@@ -458,7 +464,7 @@ function upCard(c){
     <h3>Vale por ${esc(c.n.toLowerCase())}</h3>
     <p>${esc(fmt(c.date))}${c.time?' · '+esc(c.time):''}${c.place?' · '+esc(c.place):''}</p>
     <p class="cd">${countdown(c.date)}</p>${c.note?`<p class="nt">${esc(c.note)}</p>`:''}
-    <div class="acts">${past||diff(c.date)===0?`<button class="solid" data-done="${c.id}">Hecho</button>`:''}<a class="ghost" href="${wa(c)}" target="_blank" rel="noopener">Avisar por WhatsApp</a><a class="ghost" href="${gcal(c)}" target="_blank" rel="noopener">Al calendario</a>${past||diff(c.date)===0?'':`<button class="link" data-done="${c.id}">Hecho</button>`}<button class="link" data-editc="${c.id}">Cambiar</button><button class="link" data-cancelc="${c.id}">${sure===c.id?'¿Seguro? Toca otra vez':'Anular'}</button></div></div></div>`;
+    <div class="acts">${past||diff(c.date)===0?`<button class="solid" data-done="${c.id}">Hecho</button>`:''}<a class="ghost" href="${wa(c)}" target="_blank" rel="noopener">Avisar por WhatsApp</a><a class="ghost" href="${ics(c)}">Al calendario</a>${past||diff(c.date)===0?'':`<button class="link" data-done="${c.id}">Hecho</button>`}<button class="link" data-editc="${c.id}">Cambiar</button><button class="link" data-cancelc="${c.id}">${sure===c.id?'¿Seguro? Toca otra vez':'Anular'}</button></div></div></div>`;
 }
 
 function renderVales(){
