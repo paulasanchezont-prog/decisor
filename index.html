@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Decisor</title>
+<title>Ninot</title>
 <meta name="claude:search" content="Una app minimalista en colores pastel que te ayuda a decidir qué hacer hoy: comer fuera, hacer un plan o irte de escapada, con preguntas paso a paso y una o varias propuestas al azar. Tiene una pestaña para canjear vales regalo reutilizables, ponerles fecha, elegir el plan y guardar recuerdos con puntuación. Se personalizan colores, listas, preguntas y vales, con copia de seguridad.">
-<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=3">
 <meta name="theme-color" content="#BCD8EC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Decisor">
+<meta name="apple-mobile-web-app-title" content="Ninot">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="azul-180.png">
 <link rel="icon" href="azul-192.png">
@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 .icon svg{width:22px;height:22px}
 </style>
 <header class="top">
-  <div class="brand"><span class="dot"></span>Decisor</div>
+  <div class="brand"><span class="dot"></span>Ninot</div>
   <button class="icon" id="openSet" aria-label="Personalizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </header>
 
@@ -494,10 +494,10 @@ function renderVales(){
   ${editV?'<p class="sub" style="margin-top:-6px">Toca un vale para cambiarlo o borrarlo.</p>':''}
   <div class="tix">${S.vales.map(v=>{const t=times(v.id);if(editingV===v.id)return '';return `<button class="tk ${editV?'editing':''}" data-${editV?'ev':'vale'}="${v.id}"><span class="vp">Vale por</span><b>${esc(v.n)}</b><small>${t?'Usado '+t+(t>1?' veces':' vez'):'Aún sin estrenar'}</small></button>`}).join('')}${addingV?'':'<button class="tk addtk" id="vnewopen"><b>+ Añadir vale</b><small>Crea uno nuevo</small></button>'}</div>
   ${editingV?(()=>{const v=S.vales.find(x=>x.id===editingV);const lk=v.link&&S.cats[v.link.cat]?v.link.cat:'';return `<div class="form" style="background:var(--bg)"><p style="margin:0 0 8px;font-weight:700">Editar vale</p><label class="fl" for="ve2" style="margin-top:0">Vale por…</label><input class="vin" id="ve2" value="${esc(v.n)}" data-enter="vesave">
-   <p class="fl">¿Con qué se elige el plan?</p><div class="quick" id="ve2link">${['',...Object.keys(S.cats)].map(k=>`<button data-vl2="${k}" class="${k===lk?'on':''}">${k?esc(S.cats[k].label):'Con el Decisor completo'}</button>`).join('')}</div>
+   <p class="fl">¿Con qué se elige el plan?</p><div class="quick" id="ve2link">${['',...Object.keys(S.cats)].map(k=>`<button data-vl2="${k}" class="${k===lk?'on':''}">${k?esc(S.cats[k].label):'Con el Ninot completo'}</button>`).join('')}</div>
    <div class="row"><button class="solid" id="vesave">Guardar</button><button class="ghost" id="vecancel">Cancelar</button><button class="link danger" id="vedel">${sure==='v:'+v.id?'¿Seguro? Toca otra vez':'Borrar vale'}</button></div></div>`})():''}
   ${addingV?`<div class="form" style="background:var(--bg)"><p style="margin:0 0 8px;font-weight:700">Nuevo vale</p><label class="fl" for="vn2" style="margin-top:0">Vale por…</label><input class="vin" id="vn2" placeholder="Por ejemplo: Un masaje" data-enter="vnewsave">
-   <p class="fl">¿Con qué se elige el plan?</p><div class="quick" id="vn2link">${['',...Object.keys(S.cats)].map(k=>`<button data-vl="${k}" class="${k===''?'on':''}">${k?esc(S.cats[k].label):'Con el Decisor completo'}</button>`).join('')}</div>
+   <p class="fl">¿Con qué se elige el plan?</p><div class="quick" id="vn2link">${['',...Object.keys(S.cats)].map(k=>`<button data-vl="${k}" class="${k===''?'on':''}">${k?esc(S.cats[k].label):'Con el Ninot completo'}</button>`).join('')}</div>
    <div class="row"><button class="solid" id="vnewsave">Añadir vale</button><button class="link" id="vnewcancel">Cancelar</button></div></div>`:''}`;
   flash=null;flashRec=false;
   hydrate();
@@ -547,7 +547,7 @@ function renderForm(){
   <div class="quick">${(v.urgent?[['¡Ahora!',today()]]:[]).concat(q).map(([l,d])=>`<button data-qd="${d}" class="${draft.date===d?'on':''}">${l}</button>`).join('')}</div>
   <div class="two"><div><label class="fl" for="vdate">Fecha</label><input class="vin" type="date" id="vdate" min="${today()}" value="${esc(draft.date||'')}"></div>
   <div><label class="fl" for="vtime">Hora (opcional)</label><input class="vin" type="time" id="vtime" value="${esc(draft.time||'')}"></div></div>
-  <div class="place"><p>${draft.place?'Plan: <b>'+esc(draft.place)+'</b>':'¿Qué vamos a hacer?'}</p><button class="ghost" id="vdecide">${draft.place?'Elegir otro con el Decisor modo titellas':'Elegir con el Decisor modo titellas'}</button></div>
+  <div class="place"><p>${draft.place?'Plan: <b>'+esc(draft.place)+'</b>':'¿Qué vamos a hacer?'}</p><button class="ghost" id="vdecide">${draft.place?'Elegir otro con el Ninot modo titellas':'Elegir con el Ninot modo titellas'}</button></div>
   <label class="fl" for="vplace">O escríbelo tú</label><input class="vin" id="vplace" list="vlist" placeholder="Por ejemplo: Five Guys, Sierra Nevada…" value="${esc(draft.place||'')}"><datalist id="vlist">${all.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
   <label class="fl" for="vnote">Nota (opcional)</label><textarea class="vin" id="vnote" placeholder="Ropa cómoda, reserva hecha, sorpresa…">${esc(draft.note||'')}</textarea>
   <p class="note" id="verr" hidden>Elige una fecha para canjearlo.</p>
@@ -627,9 +627,9 @@ function renderSet(){
   document.getElementById('seg').innerHTML=[1,2,3,5].map(n=>`<button data-n="${n}" class="${S.n===n?'on':''}">${n}</button>`).join('');
   document.getElementById('tabs').innerHTML=Object.entries(S.cats).map(([k,c])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${esc(c.label)}</button>`).join('')+'<button class="add" id="newcat" aria-label="Nueva categoría">+ Nueva</button>';
   document.getElementById('sub2').innerHTML=`<button data-sub="items" class="${sub==='items'?'on':''}">Opciones para elegir</button><button data-sub="qs" class="${sub==='qs'?'on':''}">Preguntas</button>`;
-  document.getElementById('vset').innerHTML=`<ul class="list">${S.vales.map(v=>`<li><span style="flex:1;padding:10px 0;font-weight:600">Vale por ${esc(v.n.toLowerCase())}${v.ex?'<span class="ex"></span>':''}<small style="display:block;color:var(--mut);font-size:13px;font-weight:400">${v.link&&S.cats[v.link.cat]?'Se elige con: '+esc(S.cats[v.link.cat].label):'Se elige con el Decisor completo'}</small></span><button class="x" data-vdel="${v.id}" aria-label="Borrar vale">×</button></li>`).join('')}</ul>
+  document.getElementById('vset').innerHTML=`<ul class="list">${S.vales.map(v=>`<li><span style="flex:1;padding:10px 0;font-weight:600">Vale por ${esc(v.n.toLowerCase())}${v.ex?'<span class="ex"></span>':''}<small style="display:block;color:var(--mut);font-size:13px;font-weight:400">${v.link&&S.cats[v.link.cat]?'Se elige con: '+esc(S.cats[v.link.cat].label):'Se elige con el Ninot completo'}</small></span><button class="x" data-vdel="${v.id}" aria-label="Borrar vale">×</button></li>`).join('')}</ul>
    <div class="form"><p style="margin:0 0 8px;font-weight:700">Nuevo vale</p><div class="add2"><input type="text" id="vnew" placeholder="Vale por… (p. ej. un masaje)" data-enter="vadd"></div>
-   <div class="grp"><p>¿Con qué categoría del Decisor se elige?</p><div class="tags">${['',...Object.keys(S.cats)].map(k=>`<label><input type="radio" name="vlink" value="${k}" ${k===''?'checked':''}>${k?esc(S.cats[k].label):'Cualquiera'}</label>`).join('')}</div></div>
+   <div class="grp"><p>¿Con qué categoría del Ninot se elige?</p><div class="tags">${['',...Object.keys(S.cats)].map(k=>`<label><input type="radio" name="vlink" value="${k}" ${k===''?'checked':''}>${k?esc(S.cats[k].label):'Cualquiera'}</label>`).join('')}</div></div>
    <div class="row"><button class="solid" id="vadd">Añadir vale</button></div></div>
    <h3>Calendario</h3>
    <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="atajo" ${atajo()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Tengo el atajo «Vale al calendario»</b><br><span class="hint" style="margin:0">Así el botón crea el evento solo, con su hora. Es solo para este móvil.</span></span></label>
@@ -693,7 +693,7 @@ veil.addEventListener('click',e=>{
   else if(b.id==='delcat'){S.items=S.items.filter(i=>i.c!==tab);delete S.cats[tab];tab=Object.keys(S.cats)[0];sub='items'}
   else if(d.vdel){S.vales=S.vales.filter(v=>v.id!==d.vdel)}
   else if(b.id==='vadd'){const inp=document.getElementById('vnew');let v=inp.value.trim().replace(/^vale por\s+/i,'');if(!v){inp.focus();return}const k=(veil.querySelector('input[name=vlink]:checked')||{}).value;S.vales.push({id:uid('v'),n:v.charAt(0).toUpperCase()+v.slice(1),link:k?{cat:k,ans:{}}:null})}
-  else if(b.id==='bkdl'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='decisor-copia-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();bkMsg('Copia descargada. Si no ves el archivo, usa «Copiar al portapapeles».');return}
+  else if(b.id==='bkdl'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ninot-copia-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();bkMsg('Copia descargada. Si no ves el archivo, usa «Copiar al portapapeles».');return}
   else if(b.id==='bkcp'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>bkMsg('Copiada. Pégala en una nota o mándatela por WhatsApp para guardarla.'),()=>bkMsg('No se pudo copiar en este navegador. Prueba con «Descargar copia».'));return}
   else if(b.id==='bkpaste'){restore(document.getElementById('bktxt').value);return}
   else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:22,vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
@@ -703,7 +703,7 @@ veil.addEventListener('click',e=>{
   if(b.id==='addq')document.getElementById('nq')?.focus();
 });
 function bkMsg(m){const x=document.getElementById('bkmsg');if(x)x.textContent=m}
-function restore(txt){try{const o=JSON.parse(txt);if(!o||!o.cats||!Array.isArray(o.items))throw 0;S=o;if(!Array.isArray(S.vales))S.vales=DEFVALES();if(!Array.isArray(S.canjes))S.canjes=[];if(!S.col)S.col={a:'#BCD8EC',bg:null};save();applyCol();cat=null;draft=null;renderSet();bkMsg('¡Copia restaurada!');view==='vales'?renderVales():render()}catch(err){bkMsg('Ese texto no es una copia válida del Decisor.')}}
+function restore(txt){try{const o=JSON.parse(txt);if(!o||!o.cats||!Array.isArray(o.items))throw 0;S=o;if(!Array.isArray(S.vales))S.vales=DEFVALES();if(!Array.isArray(S.canjes))S.canjes=[];if(!S.col)S.col={a:'#BCD8EC',bg:null};save();applyCol();cat=null;draft=null;renderSet();bkMsg('¡Copia restaurada!');view==='vales'?renderVales():render()}catch(err){bkMsg('Ese texto no es una copia válida del Ninot.')}}
 veil.addEventListener('change',e=>{
   if(e.target.id==='atajo'){try{localStorage.setItem('decisor.atajo',e.target.checked?'1':'0')}catch(err){}return}
   if(e.target.id==='bkfile'){const f=e.target.files[0];if(f)f.text().then(restore);return}
@@ -730,7 +730,7 @@ function renderShare(){
   if(!syncOn()){el.innerHTML='<p class="hint" style="margin-top:0">Esto funciona en la app instalada desde GitHub, una vez conectada a Firebase.</p>';return}
   if(SY.code){el.innerHTML=`<p class="hint" style="margin-top:0">Estáis conectados. Lo que cambie uno (vales, planes, recuerdos, listas) le sale al otro. Los colores son de cada uno.</p>
     <div class="form" style="margin-top:8px"><p style="margin:0;font-weight:700">Código del espacio</p><p style="font:700 22px Quicksand,sans-serif;margin:4px 0 0;letter-spacing:.04em;overflow-wrap:anywhere">${esc(SY.code)}</p>
-    <div class="row" style="margin-top:10px"><button class="ghost" id="shcopy">Copiar código</button><a class="ghost" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Únete a nuestro Decisor: abre la app, ve a Personalizar → Compartir con otra persona y pon este código: '+SY.code)}">Mandar por WhatsApp</a></div>
+    <div class="row" style="margin-top:10px"><button class="ghost" id="shcopy">Copiar código</button><a class="ghost" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Únete a nuestro Ninot: abre la app, ve a Personalizar → Compartir con otra persona y pon este código: '+SY.code)}">Mandar por WhatsApp</a></div>
     <p class="hint" id="shst" role="status">${esc(SY.state)}</p><button class="link danger" id="shoff">Desconectar este móvil</button></div>`;return}
   el.innerHTML=`<p class="hint" style="margin-top:0">Para tener la app a medias con alguien: uno crea el espacio y le pasa el código al otro.</p>
    <div class="row" style="margin-top:8px"><button class="solid" id="shnew">Crear espacio compartido</button></div>
