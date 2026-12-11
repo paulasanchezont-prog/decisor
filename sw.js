@@ -1,6 +1,6 @@
 // Guarda la app para que abra sin conexión; busca versiones nuevas cada vez que hay internet.
-const C='decisor-v2';
-const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const C='decisor-v3';
+const FILES=['./','index.html','manifest.webmanifest','azul-192.png','azul-512.png','azul-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
