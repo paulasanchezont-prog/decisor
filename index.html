@@ -172,6 +172,10 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 </style>
 <style>
 .h2{font-size:20px;margin:28px 0 12px}
+.ulist{list-style:none;margin:0;padding:0}
+.li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}
+.li b{font-size:16px}
+.li small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
 .map{height:min(60vh,340px);border-radius:20px;overflow:hidden;background:var(--soft);z-index:0}
 .leaflet-container{font:14px Nunito,sans-serif}
 .leaflet-div-icon.star,.star{background:none;border:0}
@@ -423,13 +427,28 @@ function nextQ(){
 }
 
 const forBanner=()=>forVale&&draft?`<div class="forv"><span>Eligiendo para tu vale por ${esc(draft.n)}</span><button class="ghost" id="fvback">Volver al vale</button></div>`:'';
+let listCat=null;
+function renderList(){
+  if(!S.cats[listCat])listCat=Object.keys(S.cats)[0];
+  const C=S.cats[listCat],items=S.items.filter(i=>i.c===listCat).sort((a,b)=>a.n.localeCompare(b.n,'es'));
+  const gq=C.qs.find(q=>q.k==='tipo')||null,ts=triedSet();
+  const groups=gq?[...gq.o.map(o=>[o[1],items.filter(i=>(i.t.tipo||[]).includes(o[0]))]),['Sin tipo',items.filter(i=>!(i.t.tipo||[]).length)]]:[[null,items]];
+  const row=i=>`<li class="li" data-n="${esc(i.n.toLowerCase())}"><div style="flex:1;min-width:0"><b>${esc(i.n)}</b>${listCat==='comer'&&!isTried(i,ts)?'<span class="new">Sin probar</span>':''}<small>${tagline(listCat,i,'tipo')}</small></div>${listCat!=='plan'?`<a class="go" style="margin:0;flex:none" href="${maps(i.n)}" target="_blank" rel="noopener">Llévame →</a>`:''}</li>`;
+  app.innerHTML=`<button class="link" id="listback">← Volver</button>
+  <h1 class="q">La lista de todos</h1>
+  <div class="quick" style="margin-bottom:12px">${Object.entries(S.cats).map(([k,c])=>`<button data-lc="${k}" class="${k===listCat?'on':''}">${esc(c.label)}</button>`).join('')}</div>
+  <input class="vin" id="lsearch" type="search" placeholder="Buscar…" autocomplete="off" style="margin-bottom:6px">
+  ${groups.filter(g=>g[1].length).map(([t,arr])=>`<section class="lg2">${t?`<h2 class="h2" style="margin:20px 0 6px">${esc(t)} <span style="color:var(--mut);font-size:15px">${arr.length}</span></h2>`:''}<ul class="ulist">${arr.map(row).join('')}</ul></section>`).join('')||'<p class="sub">No hay nada en esta categoría todavía.</p>'}`;
+}
 function render(){
+  if(listCat!==null){renderList();return}
   if(cat&&!S.cats[cat])cat=null;
   if(!cat){
     app.innerHTML=forBanner()+`<div class="steps"><i class="on"></i><i></i><i></i></div>
     <h1 class="q">¿Qué hacemos hoy?</h1><p class="sub">Elige que no te oigo.</p>
     <div class="opts">${Object.entries(S.cats).map(([k,c])=>`<button class="opt big" data-cat="${k}">${ICONS[k]||ICONS.otra}<b>${esc(c.label)}</b><small>${esc(c.sub||'')}</small></button>`).join('')}</div>
-    <label class="tog"><input type="checkbox" id="onlynew" ${onlyNew?'checked':''}><span>Solo sitios que no hemos probado</span></label>`;
+    <label class="tog"><input type="checkbox" id="onlynew" ${onlyNew?'checked':''}><span>Solo sitios que no hemos probado</span></label>
+    <div class="row"><button class="ghost" id="seelist">Ver la lista de todos</button></div>`;
     return;
   }
   const C=S.cats[cat],q=nextQ();
@@ -471,10 +490,14 @@ function showResults(chips){
   <div class="row">${p.length>S.n?'<button class="solid" id="again">Dale otra que no me ha gustado</button>':''}<button class="ghost" id="back">Espera que me equivocao</button><button class="link" id="home">Empezar de nuevo</button></div>`;
 }
 
+app.addEventListener('input',e=>{if(e.target.id!=='lsearch')return;const q=e.target.value.trim().toLowerCase();for(const li of app.querySelectorAll('.li'))li.hidden=!!q&&!li.dataset.n.includes(q);for(const sc of app.querySelectorAll('.lg2'))sc.hidden=![...sc.querySelectorAll('.li')].some(li=>!li.hidden)});
 app.addEventListener('change',e=>{if(e.target.id==='onlynew'){onlyNew=e.target.checked;lsSet('decisor.nuevos',onlyNew?'1':'0')}});
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   clearTimeout(spinT);
+  if(b.id==='seelist'){listCat=Object.keys(S.cats)[0];render();window.scrollTo(0,0);return}
+  if(b.id==='listback'){listCat=null;render();return}
+  if(b.dataset.lc){listCat=b.dataset.lc;render();return}
   if(b.dataset.use!==undefined){draft.place=b.dataset.use;forVale=false;go('vales');return}
   if(b.id==='fvback'){forVale=false;go('vales');return}
   if(b.dataset.cat){cat=b.dataset.cat;ans={};order=[];last=[];}
@@ -523,7 +546,7 @@ function go(v){
   v==='decidir'?render():renderVales();
   window.scrollTo(0,0);
 }
-document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(forVale){forVale=false;cat=null}go(b.dataset.view)});
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;listCat=null;if(forVale){forVale=false;cat=null}go(b.dataset.view)});
 
 function upCard(c){
   const d=pd(c.date),past=diff(c.date)<0;
