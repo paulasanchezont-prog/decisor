@@ -172,6 +172,25 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 </style>
 <style>
 .h2{font-size:20px;margin:28px 0 12px}
+.map{height:min(60vh,340px);border-radius:20px;overflow:hidden;background:var(--soft);z-index:0}
+.leaflet-container{font:14px Nunito,sans-serif}
+.ghost.sm{min-height:36px;padding:6px 12px;font-size:14px;flex:none}
+.wish li{padding-right:6px}
+.logros{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}
+.lg{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:16px;padding:10px 12px;opacity:.75}
+.lg.on{opacity:1;background:var(--soft)}
+.lg svg{width:40px;height:44px;flex:none}
+.lg b{display:block;font-size:15px;line-height:1.2}
+.lg span{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+.lg small{display:block;font-size:12px;font-weight:700;margin-top:2px}
+.lg .ghost.sm{margin-top:6px;min-height:32px;padding:4px 10px;font-size:13px}
+.tog{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:600;cursor:pointer;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--a);flex:none}
+.new{display:inline-block;vertical-align:middle;margin-left:8px;background:var(--a);color:var(--fix);font:700 12px Nunito,sans-serif;padding:3px 8px;border-radius:99px}
+.reel{background:var(--soft);border-radius:24px;min-height:180px;display:grid;place-items:center;padding:20px;margin-top:6px;overflow:hidden}
+.reel span{font:700 clamp(28px,8vw,44px)/1.1 Quicksand,sans-serif;text-align:center}
+.reel span.pop{animation:pop .12s ease-out}
+@keyframes pop{from{transform:translateY(-14px);opacity:.3}to{transform:none;opacity:1}}
 .go{display:inline-flex;align-items:center;min-height:36px;margin-top:6px;font-weight:700;font-size:14px;color:inherit;text-decoration:none;border-bottom:2px solid var(--a)}
 .solo .go{margin-top:10px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
@@ -325,7 +344,7 @@ const DEFVALES=()=>[
  {id:'v4',n:'Una tarde de bolos'},{id:'v5',n:'Una tarde de cine'},{id:'v6',n:'Una quedada de emergencia',urgent:1},
  {id:'v7',n:'Un día de sí a todo'},{id:'v8',n:'Un tardeo'},{id:'v9',n:'Un día de compras'},
  {id:'v10',n:'Un desayuno',link:{cat:'comer',ans:{momento:'desayuno'}}},{id:'v11',n:'Una escapada',ex:1,link:{cat:'escapada',ans:{}}},{id:'v12',n:'Un tatuaje juntos'},{id:'v13',n:'Una ruta'},{id:'v14',n:'Ver el atardecer juntos'}];
-let S={vales:DEFVALES(),canjes:[],col:{a:'#BCD8EC',bg:null},n:3,cats:DEFCATS(),items:DEF()};
+let S={deseos:[],logros:{},geo:{},vales:DEFVALES(),canjes:[],col:{a:'#BCD8EC',bg:null},n:3,cats:DEFCATS(),items:DEF()};
 try{
   const s=JSON.parse(localStorage.getItem(K));
   if(s&&s.cats&&Array.isArray(s.items))S=s;
@@ -356,6 +375,7 @@ if(S.dv<22){if(!S.vales.some(v=>v.n==='Ver el atardecer juntos'))S.vales.push({i
 if(S.dv<23){const tq=S.cats.comer?.qs.find(q=>q.k==='tipo');if(tq)for(const o of tq.o){if(o[0]==='otra'&&o[1]==='Otra cosa')o[1]='Otros';if(o[0]==='cafe'&&o[1]==='Café y dulce')o[1]='Café'}S.dv=23}
 if(S.dv<24){for(const i of S.items){if(i.c!=='comer')continue;if(RENAME[i.n])i.n=RENAME[i.n];if(LINKS[i.n]&&!i.url)i.url=LINKS[i.n]}for(const nw of DEF().filter(i=>['Goiko','Sushita','Gusto','La Paqa'].includes(i.n)))if(!S.items.some(i=>i.n===nw.n))S.items.push(nw);S.dv=24}
 if(S.dv<25){for(const i of S.items)if(i.c==='comer'&&MIN[i.n]&&!(i.t.distancia||[]).length)i.t.distancia=[String(MIN[i.n])];S.dv=25}
+if(S.dv<26){if(!Array.isArray(S.deseos))S.deseos=[];if(!S.logros)S.logros={};if(!S.geo)S.geo={};S.dv=26}
 let syncPush=null;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(syncPush)syncPush()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -367,7 +387,14 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 let cat=null,ans={},order=[],last=[];
 const app=document.getElementById('app');
 /* an item with nothing ticked for a question fits every answer */
-const pool=(c,a)=>{const qm=Object.fromEntries((S.cats[c]?.qs||[]).map(q=>[q.k,q]));return S.items.filter(i=>i.c===c&&Object.entries(a).every(([k,v])=>{const t=i.t[k]||[];if(v==='*'||!t.length)return true;return qm[k]?.type==='max'?+t[0]<=+v:t.includes(v)}))};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const triedSet=()=>new Set(S.canjes.filter(c=>c.status==='hecho'&&c.place).map(c=>c.place.trim().toLowerCase()));
+const isTried=(i,ts)=>!!i.tried||(ts||triedSet()).has(i.n.toLowerCase());
+let onlyNew=lsGet('decisor.nuevos')==='1';
+const ruletaOn=()=>lsGet('decisor.ruleta')!=='0';
+const pool=(c,a)=>{const ts=onlyNew?triedSet():null;return pool0(c,a).filter(i=>!onlyNew||!isTried(i,ts))};
+const pool0=(c,a)=>{const qm=Object.fromEntries((S.cats[c]?.qs||[]).map(q=>[q.k,q]));return S.items.filter(i=>i.c===c&&Object.entries(a).every(([k,v])=>{const t=i.t[k]||[];if(v==='*'||!t.length)return true;return qm[k]?.type==='max'?+t[0]<=+v:t.includes(v)}))};
 
 function nextQ(){
   for(const q of S.cats[cat].qs){
@@ -389,7 +416,8 @@ function render(){
   if(!cat){
     app.innerHTML=forBanner()+`<div class="steps"><i class="on"></i><i></i><i></i></div>
     <h1 class="q">¿Qué hacemos hoy?</h1><p class="sub">Elige que no te oigo.</p>
-    <div class="opts">${Object.entries(S.cats).map(([k,c])=>`<button class="opt big" data-cat="${k}">${ICONS[k]||ICONS.otra}<b>${esc(c.label)}</b><small>${esc(c.sub||'')}</small></button>`).join('')}</div>`;
+    <div class="opts">${Object.entries(S.cats).map(([k,c])=>`<button class="opt big" data-cat="${k}">${ICONS[k]||ICONS.otra}<b>${esc(c.label)}</b><small>${esc(c.sub||'')}</small></button>`).join('')}</div>
+    <label class="tog"><input type="checkbox" id="onlynew" ${onlyNew?'checked':''}><span>Solo sitios que no hemos probado</span></label>`;
     return;
   }
   const C=S.cats[cat],q=nextQ();
@@ -404,7 +432,18 @@ function render(){
     <div class="row"><button class="ghost" id="back">← Atrás</button>${q.noAny?'':`<button class="ghost" data-k="${esc(q.k)}" data-v="*">Me la turbo pela</button>`}<button class="link" id="now">Decide tú (modo titellas)</button></div>`;
     return;
   }
+  if(ruletaOn()&&!spinDone&&!matchMedia('(prefers-reduced-motion: reduce)').matches){spin(chips);return}
+  spinDone=false;
   showResults(chips);
+}
+let spinDone=false,spinT=null;
+function spin(chips){
+  const p=shuffle(pool(cat,ans));if(p.length<2){spinDone=true;render();return}
+  app.innerHTML=forBanner()+`<div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>${chips}<div class="reel" aria-hidden="true"><span id="reel"></span></div><p class="sub" style="text-align:center">Girando…</p>`;
+  const el=document.getElementById('reel');let k=0,d=45;
+  const tick=()=>{el.textContent=p[k%p.length].n;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');k++;d*=1.16;
+    if(d<330)spinT=setTimeout(tick,d);else spinT=setTimeout(()=>{spinDone=true;render()},380)};
+  tick();
 }
 
 function showResults(chips){
@@ -416,12 +455,14 @@ function showResults(chips){
   app.innerHTML=forBanner()+`<div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>${chips}
   <h1 class="q">${picks.length?(one?'Po ha tocao…':'Elige bro'):'No hay nada con eso'}</h1>
   ${picks.length?'':'<p class="sub">Añade opciones a esta categoría desde Personalizar.</p>'}
-  <div class="res ${one?'solo':''}">${picks.map((i,x)=>`<div class="pick">${one?'':`<span class="num">${x+1}</span>`}<div><h3>${esc(i.n)}</h3><p>${tagline(cat,i,'momento')}</p>${cat!=='plan'&&!forVale?`<a class="go" href="${maps(i.n)}" target="_blank" rel="noopener">Llévame →</a>`:''}</div>${forVale?`<button class="solid use" data-use="${esc(i.n)}">Elegir este</button>`:''}</div>`).join('')}</div>
+  <div class="res ${one?'solo':''}">${picks.map((i,x)=>`<div class="pick">${one?'':`<span class="num">${x+1}</span>`}<div><h3>${esc(i.n)}${cat==='comer'&&!isTried(i)?'<span class="new">Sin probar</span>':''}</h3><p>${tagline(cat,i,'momento')}</p>${cat!=='plan'&&!forVale?`<a class="go" href="${maps(i.n)}" target="_blank" rel="noopener">Llévame →</a>`:''}</div>${forVale?`<button class="solid use" data-use="${esc(i.n)}">Elegir este</button>`:''}</div>`).join('')}</div>
   <div class="row">${p.length>S.n?'<button class="solid" id="again">Dale otra que no me ha gustado</button>':''}<button class="ghost" id="back">Espera que me equivocao</button><button class="link" id="home">Empezar de nuevo</button></div>`;
 }
 
+app.addEventListener('change',e=>{if(e.target.id==='onlynew'){onlyNew=e.target.checked;lsSet('decisor.nuevos',onlyNew?'1':'0')}});
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
+  clearTimeout(spinT);
   if(b.dataset.use!==undefined){draft.place=b.dataset.use;forVale=false;go('vales');return}
   if(b.id==='fvback'){forVale=false;go('vales');return}
   if(b.dataset.cat){cat=b.dataset.cat;ans={};order=[];last=[];}
@@ -504,7 +545,8 @@ function renderVales(){
    <div class="row"><button class="solid" id="vesave">Guardar</button><button class="ghost" id="vecancel">Cancelar</button><button class="link danger" id="vedel">${sure==='v:'+v.id?'¿Seguro? Cuidadito no la líes':'Borrar vale'}</button></div></div>`})():''}
   ${addingV?`<div class="form" style="background:var(--bg)"><p style="margin:0 0 8px;font-weight:700">Nuevo vale</p><label class="fl" for="vn2" style="margin-top:0">Vale por…</label><input class="vin" id="vn2" placeholder="Por ejemplo: Un masaje" data-enter="vnewsave">
    <p class="fl">¿Con qué se elige el plan?</p><div class="quick" id="vn2link">${['',...Object.keys(S.cats)].map(k=>`<button data-vl="${k}" class="${k===''?'on':''}">${k?esc(S.cats[k].label):'Con el Ninot completo'}</button>`).join('')}</div>
-   <div class="row"><button class="solid" id="vnewsave">Añadir vale</button><button class="link" id="vnewcancel">Cancelar</button></div></div>`:''}`;
+   <div class="row"><button class="solid" id="vnewsave">Añadir vale</button><button class="link" id="vnewcancel">Cancelar</button></div></div>`:''}
+  ${deseosHTML()}`;
   flash=null;flashRec=false;
   hydrate();
 }
@@ -534,13 +576,106 @@ function renderRec(){
     ${favP?`<div class="st"><b style="font-size:20px">${esc(favP[0])}</b><span>El sitio más repetido · ${favP[1]} ${favP[1]>1?'veces':'vez'}</span></div>`:''}
     ${best?`<div class="st wide">${(best.photos||[])[0]?`<img data-ph="${esc(best.photos[0])}" alt="">`:''}<div><span>El mejor plan</span><b style="font-size:20px">${esc(best.n)}${best.place?' en '+esc(best.place):''}</b><span>${stars(best.rating)} · ${esc(fmt(best.date))}</span></div></div>`:''}
   </div>
+  ${logrosHTML()}
+  <div id="mapbox"></div>
   <h2 class="h2">Galería</h2>
   ${photos.length?`<div class="gal">${photos.map(({id,c})=>`<button class="ph" data-big="${esc(id)}" data-cap="${esc(c.n+' · '+fmt(c.date))}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:'<p class="sub">Aún no hay fotos. Añádelas al guardar un recuerdo.</p>'}
   <h2 class="h2">Todos los recuerdos</h2>
   <div class="quick" style="margin-bottom:12px"><button data-hs="fecha" class="${histSort==='fecha'?'on':''}">Por fecha</button><button data-hs="nota" class="${histSort==='nota'?'on':''}">Por puntuación</button></div>
   ${hist.map(memCard).join('')}`
-  :'<p class="sub">Aquí se guardan los vales que vayamos disfrutando, con sus estrellas, su reseñita y sus fotos. Canjea uno y, cuando lo hayáis hecho, pulsa «Hecho».</p><div class="row"><button class="solid" id="tovales">Ir a canjear un vale</button></div>'}`;
-  flashRec=false;hydrate();
+  :'<p class="sub">Aquí se guardan los vales que vayamos disfrutando, con sus estrellas, su reseñita y sus fotos. Canjea uno y, cuando lo hayáis hecho, pulsa «Hecho».</p><div class="row"><button class="solid" id="tovales">Ir a canjear un vale</button></div>'+logrosHTML()}`;
+  flashRec=false;hydrate();drawMap(list);
+}
+
+/* ---------- Mapa de recuerdos (Leaflet + OpenStreetMap) ---------- */
+const mapOK=()=>!/claude\.ai|claudeusercontent|anthropic/.test(location.hostname);
+let leafP=null,geoQ=[],geoBusy=false,mapObj=null;
+function loadLeaflet(){return leafP||(leafP=new Promise((ok,ko)=>{
+  const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);
+  const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';sc.onload=()=>ok(window.L);sc.onerror=()=>{leafP=null;ko()};document.head.appendChild(sc)}))}
+const gkey=n=>n.trim().toLowerCase();
+function geocode(name){return new Promise(res=>{geoQ.push({name,res});runGeo()})}
+function runGeo(){if(geoBusy||!geoQ.length)return;geoBusy=true;const {name,res}=geoQ.shift();
+  const it=S.items.find(i=>gkey(i.n)===gkey(name));const q=it&&it.c==='comer'?name+', Málaga':name;
+  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=es&q='+encodeURIComponent(q)).then(r=>r.json()).then(a=>{
+    const g=a&&a[0]?{lat:+a[0].lat,lon:+a[0].lon}:{none:1};(S.geo=S.geo||{})[gkey(name)]=g;save();res(g)
+  }).catch(()=>res(null)).finally(()=>setTimeout(()=>{geoBusy=false;runGeo()},1100))}
+function drawMap(list){
+  const box=document.getElementById('mapbox');if(!box)return;
+  const P={};for(const c of list){if(!c.place)continue;const k=gkey(c.place);const x=P[k]||(P[k]={name:c.place,n:0,best:0});x.n++;x.best=Math.max(x.best,c.rating||0)}
+  const places=Object.values(P);if(!places.length){box.innerHTML='';return}
+  box.innerHTML='<h2 class="h2">Mapa</h2>'+(mapOK()?'<div id="map" class="map"></div><p class="hint" id="maphint"></p>':'<p class="sub">El mapa se ve en la app instalada en el móvil.</p>');
+  if(!mapOK())return;
+  loadLeaflet().then(L=>{
+    const el=document.getElementById('map');if(!el)return;
+    if(mapObj){try{mapObj.remove()}catch(e){}}
+    const m=mapObj=L.map(el,{scrollWheelZoom:false,zoomControl:true}).setView([36.72,-4.42],11);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}).addTo(m);
+    const cs=getComputedStyle(document.body),acc=cs.getPropertyValue('--a').trim()||'#BCD8EC',ink=cs.color;
+    const pts=[],miss=[];
+    const add=(pl,g)=>{if(!g||g.none){miss.push(pl.name);return}const pop=document.createElement('div');const b=document.createElement('b');b.textContent=pl.name;pop.appendChild(b);pop.appendChild(document.createElement('br'));pop.appendChild(document.createTextNode(pl.n+(pl.n>1?' veces':' vez')+(pl.best?' · '+stars(pl.best):'')));
+      L.circleMarker([g.lat,g.lon],{radius:9,color:ink,weight:2,fillColor:acc,fillOpacity:.95}).addTo(m).bindPopup(pop);pts.push([g.lat,g.lon]);
+      if(pts.length===1)m.setView(pts[0],13);else m.fitBounds(pts,{padding:[30,30],maxZoom:14})};
+    const hint=()=>{const h=document.getElementById('maphint');if(h)h.textContent=miss.length?'No he encontrado en el mapa: '+miss.join(', ')+'.':''};
+    for(const pl of places){const g=(S.geo||{})[gkey(pl.name)];if(g){add(pl,g)}else geocode(pl.name).then(g2=>{if(document.getElementById('map')===el){add(pl,g2);hint()}})}
+    hint();setTimeout(()=>m.invalidateSize(),60);
+  }).catch(()=>{const el=document.getElementById('map');if(el)el.outerHTML='<p class="sub">No se ha podido cargar el mapa. Prueba con internet.</p>'});
+}
+
+/* ---------- Lista de deseos ---------- */
+function deseosHTML(){
+  const L=S.deseos||[];
+  return `<h2 class="h2">Lista de deseos</h2><p class="sub" style="margin-top:-6px">Planes que queremos hacer algún día.</p>
+  ${L.length?`<ul class="list wish">${L.map(x=>`<li><span style="flex:1;padding:10px 0;font-weight:600;overflow-wrap:anywhere">${esc(x.t)}</span><button class="ghost sm" data-mkvale="${x.id}">Hacer vale</button><button class="x" data-delwish="${x.id}" aria-label="Quitar deseo">${sure==='w:'+x.id?'?':'×'}</button></li>`).join('')}</ul>`:''}
+  <div class="add2" style="margin-top:10px"><input class="vin" id="wishin" placeholder="Por ejemplo: Ver la aurora boreal" data-enter="wishadd"><button class="ghost" id="wishadd">Añadir</button></div>`;
+}
+
+/* ---------- Logros ---------- */
+const LOGROS_MAN=[['fuera','Trotamundos','Viaje fuera de España'],['concierto','A todo volumen','Concierto juntos'],['hotel','Noche de hotel','Dormir fuera de casa juntos']];
+function logros(){
+  const H=S.canjes.filter(c=>c.status==='hecho').sort((a,b)=>(a.date+(a.ts||'')).localeCompare(b.date+(b.ts||'')));
+  const nth=(f,n)=>{let k=0;for(const c of H)if(f(c)&&++k===n)return c.date;return null};
+  const rx=r=>c=>r.test(c.n)||r.test(c.place||'');
+  const escNames=new Set(S.items.filter(i=>i.c==='escapada').map(i=>i.n.toLowerCase()));
+  const vl=id=>S.vales.find(v=>v.id===id);
+  const isEsc=c=>/escapada|nieve|ruta/i.test(c.n)||escNames.has((c.place||'').toLowerCase())||(vl(c.valeId)?.link?.cat==='escapada');
+  const sumTo=(get,n)=>{let t=0;for(const c of H){t+=get(c);if(t>=n)return c.date}return null};
+  const distinct=n=>{const seen=new Set();for(const c of H){if(c.place)seen.add(c.place.toLowerCase());if(seen.size>=n)return c.date}return null};
+  const colec=()=>{if(!S.vales.length)return null;let last='';for(const v of S.vales){const f=H.find(c=>c.valeId===v.id);if(!f)return null;if(f.date>last)last=f.date}return last};
+  const meses=()=>{const ms=[...new Set(H.map(c=>c.date.slice(0,7)))].sort();const idx=m=>{const [y,mm]=m.split('-').map(Number);return y*12+mm};let run=1;for(let i=1;i<ms.length;i++){run=idx(ms[i])-idx(ms[i-1])===1?run+1:1;if(run>=3)return H.filter(c=>c.date.startsWith(ms[i]))[0].date}return null};
+  const L=[
+    ['primer','Primer vale','Canjead vuestro primer vale',nth(()=>1,1)],
+    ['cinco','Cogiendo carrerilla','5 planes disfrutados',nth(()=>1,5)],
+    ['diez','Ya somos expertos','10 planes disfrutados',nth(()=>1,10)],
+    ['veinticinco','Imparables','25 planes disfrutados',nth(()=>1,25)],
+    ['cincuenta','Medio centenar','50 planes disfrutados',nth(()=>1,50)],
+    ['cenas','10 cenas','Canjead 10 vales de cena',nth(rx(/cena/i),10)],
+    ['desayunos','Desayunos con diamantes','5 desayunos juntos',nth(rx(/desayuno/i),5)],
+    ['escapada','Primera escapada','Una escapada, una ruta o la nieve',nth(isEsc,1)],
+    ['nieve','Copos de nieve','Un día en la nieve',nth(rx(/nieve/i),1)],
+    ['playa','Arena en los pies','Un día en la playa',nth(rx(/playa/i),1)],
+    ['atardecer','Romanticones','Ver el atardecer juntos',nth(rx(/atardecer/i),1)],
+    ['emergencia','Al rescate','Usar la quedada de emergencia',nth(rx(/emergencia/i),1)],
+    ['siatodo','Sí a todo','Sobrevivir a un día de sí a todo',nth(rx(/s[ií] a todo/i),1)],
+    ['tatuaje','Tinta compartida','El tatuaje juntos',nth(rx(/tatuaje/i),1)],
+    ['perfecto','De diez','Un plan de 5 estrellas',nth(c=>c.rating===5,1)],
+    ['foto','Primera foto','Guardad una foto en un recuerdo',nth(c=>(c.photos||[]).length>0,1)],
+    ['paparazzi','Paparazzi','20 fotos en los recuerdos',sumTo(c=>(c.photos||[]).length,20)],
+    ['nuevos','Exploradores','Planes en 5 sitios distintos',distinct(5)],
+    ['colec','Coleccionistas','Usar todos los vales al menos una vez',colec()],
+    ['constantes','Constantes','Algún plan 3 meses seguidos',meses()],
+  ].map(([id,t,d,date])=>({id,t,d,date,auto:true}));
+  for(const [id,t,d] of LOGROS_MAN)L.push({id,t,d,date:(S.logros||{})[id]||null,auto:false});
+  return L;
+}
+const MEDAL=on=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 3h6l-3 10h-6zM27 3h-6l3 10h6z" fill="${on?'var(--ink)':'var(--soft)'}" opacity="${on?.55:1}"/><circle cx="20" cy="25" r="12" fill="${on?'var(--a)':'var(--soft)'}"/><circle cx="20" cy="25" r="7.5" fill="none" stroke="${on?'var(--fix)':'var(--mut)'}" stroke-width="1.6" opacity=".55"/>${on?'<path d="m16 25 3 3 5-6" fill="none" stroke="var(--fix)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>':''}</svg>`;
+let allLog=false;
+function logrosHTML(){
+  const L=logros(),ok=L.filter(l=>l.date).length;
+  const fd=x=>pd(x).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
+  return `<h2 class="h2">Logros</h2><p class="sub" style="margin-top:-6px">${ok} de ${L.length} conseguidos</p>
+  <div class="logros">${L.sort((a,b)=>(b.date?1:0)-(a.date?1:0)).filter(l=>allLog||l.date).map(l=>`<div class="lg ${l.date?'on':''}">${MEDAL(!!l.date)}<div><b>${esc(l.t)}</b><span>${esc(l.d)}</span>${l.date?`<small>${esc(fd(l.date))}${l.auto?'':` · <button class="link" style="min-height:0;padding:0;font-size:12px" data-unlogro="${l.id}">${sure==='l:'+l.id?'¿Seguro?':'Quitar'}</button>`}</small>`:(l.auto?'':`<button class="ghost sm" data-logro="${l.id}">¡Conseguido!</button>`)}</div></div>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="ghost sm" id="alllog">${allLog?'Ver solo los conseguidos':'Ver los '+(L.length-ok)+' que faltan'}</button></div>`;
 }
 
 function renderForm(){
@@ -566,6 +701,12 @@ V.addEventListener('click',e=>{
   if(cl){const c=S.canjes.find(x=>x.id===cl.dataset.calcopy);try{navigator.clipboard.writeText(calText(c)).then(()=>toast('Datos copiados. En Calendario pulsa + y pégalos.'),()=>{})}catch(err){}return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.hs){histSort=d.hs;renderVales();return}
+  if(b.id==='wishadd'){const inp=document.getElementById('wishin'),v=inp.value.trim();if(!v){inp.focus();return}(S.deseos=S.deseos||[]).push({id:uid('w'),t:v});save();renderVales();document.getElementById('wishin').focus();return}
+  if(d.delwish){if(sure==='w:'+d.delwish){S.deseos=S.deseos.filter(x=>x.id!==d.delwish);sure=null;save()}else sure='w:'+d.delwish;renderVales();return}
+  if(d.mkvale){const w=S.deseos.find(x=>x.id===d.mkvale);let n=w.t.replace(/^vale por\s+/i,'');n=n.charAt(0).toUpperCase()+n.slice(1);S.vales.push({id:uid('v'),n});S.deseos=S.deseos.filter(x=>x.id!==w.id);save();renderVales();toast('Ya tenéis el vale por «'+n+'»');return}
+  if(b.id==='alllog'){allLog=!allLog;renderVales();return}
+  if(d.logro){(S.logros=S.logros||{})[d.logro]=today();save();renderVales();toast('¡Logro conseguido!');return}
+  if(d.unlogro){if(sure==='l:'+d.unlogro){delete S.logros[d.unlogro];sure=null;save()}else sure='l:'+d.unlogro;renderVales();return}
   if(d.ry){recYear=d.ry;renderVales();return}
   if(b.id==='tovales'){go('vales');return}
   if(d.delmem){if(sure==='r:'+d.delmem){for(const id of (S.canjes.find(c=>c.id===d.delmem).photos||[]))phDel(id);S.canjes=S.canjes.filter(c=>c.id!==d.delmem);sure=null;save()}else sure='r:'+d.delmem;renderVales();return}
@@ -597,7 +738,7 @@ V.addEventListener('click',e=>{
   else if(d.rmph){memDraft=document.getElementById('mem').value;memPh=memPh.filter(x=>x!==d.rmph)}
   else if(d.big){const im=V.querySelector(`img[data-ph="${CSS.escape(d.big)}"]`);if(im&&im.src){const lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img alt=""><button aria-label="Cerrar">✕</button>'+(d.cap?'<figcaption></figcaption>':'');if(d.cap)lb.querySelector('figcaption').textContent=d.cap;lb.querySelector('img').src=im.src;lb.onclick=()=>lb.remove();document.body.appendChild(lb)}return}
   else if(d.rate){const c=S.canjes.find(x=>x.id===doneId);c.rating=+d.rate;for(const x of document.querySelectorAll('#rate button'))x.classList.toggle('on',+x.dataset.rate<=c.rating);return}
-  else if(d.savedone){flashRec=true;const c=S.canjes.find(x=>x.id===d.savedone);c.memory=document.getElementById('mem').value.trim();for(const id of (c.photos||[]))if(!memPh.includes(id))phDel(id);c.photos=[...memPh];memDraft=null;c.status='hecho';doneId=null;save()}
+  else if(d.savedone){flashRec=true;const before=new Set(logros().filter(l=>l.date).map(l=>l.id));setTimeout(()=>{const nw=logros().filter(l=>l.date&&!before.has(l.id));if(nw.length)toast('¡Logro desbloqueado: '+nw.map(l=>l.t).join(', ')+'!')},50);const c=S.canjes.find(x=>x.id===d.savedone);c.memory=document.getElementById('mem').value.trim();for(const id of (c.photos||[]))if(!memPh.includes(id))phDel(id);c.photos=[...memPh];memDraft=null;c.status='hecho';doneId=null;save()}
   else return;
   renderVales();
 });
@@ -623,7 +764,7 @@ V.addEventListener('change',async e=>{
 
 /* ---------- Personalizar ---------- */
 const veil=document.getElementById('veil'),sbody=document.getElementById('sbody');
-let tab='comer',sub='items',editing=null;
+let tab='comer',sub='items',editing=null,bulkTried=false;
 const close=()=>{veil.classList.remove('on');view==='vales'?renderVales():render()};
 function renderSet(){
   if(!S.cats[tab])tab=Object.keys(S.cats)[0];
@@ -637,6 +778,8 @@ function renderSet(){
    <div class="form"><p style="margin:0 0 8px;font-weight:700">Nuevo vale</p><div class="add2"><input type="text" id="vnew" placeholder="Vale por… (p. ej. un masaje)" data-enter="vadd"></div>
    <div class="grp"><p>¿Con qué categoría del Ninot se elige?</p><div class="tags">${['',...Object.keys(S.cats)].map(k=>`<label><input type="radio" name="vlink" value="${k}" ${k===''?'checked':''}>${k?esc(S.cats[k].label):'Cualquiera'}</label>`).join('')}</div></div>
    <div class="row"><button class="solid" id="vadd">Añadir vale</button></div></div>
+   <h3>Al decidir</h3>
+   <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="ruleta" ${ruletaOn()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Ruleta antes del resultado</b><br><span class="hint" style="margin:0">Los nombres van pasando hasta que se para en uno. Es solo para este móvil.</span></span></label>
    <h3>Calendario</h3>
    <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="atajo" ${atajo()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Tengo el atajo «Vale al calendario»</b><br><span class="hint" style="margin:0">Así el botón crea el evento solo, con su hora. Es solo para este móvil.</span></span></label>
    <h3>Compartir con otra persona</h3><div id="share"></div>
@@ -652,11 +795,13 @@ function renderSet(){
   if(sub==='items'){
     const items=S.items.filter(i=>i.c===tab).sort((a,b)=>a.n.localeCompare(b.n,'es'));
     const it=editing&&S.items.find(i=>i.id===editing);
-    sbody.innerHTML=`<ul class="list">${items.map(i=>`<li><button class="n" data-edit="${i.id}">${esc(i.n)}${i.ex?'<span class="ex"></span>':''}<small>${tagline(tab,i)||'Vale para cualquier respuesta'}${i.url?' · con enlace':''}</small></button><button class="x" data-del="${i.id}" aria-label="Borrar ${esc(i.n)}">×</button></li>`).join('')||'<li style="padding:14px">Todavía no hay nada aquí.</li>'}</ul>
+    if(bulkTried){const ts=triedSet();sbody.innerHTML=`<p class="hint">Marca los sitios donde ya habéis estado. Los que tienen recuerdos ya cuentan como probados.</p><ul class="list">${items.map(i=>`<li><label class="tog" style="flex:1;margin:0;padding:6px 0"><input type="checkbox" data-tried="${i.id}" ${isTried(i,ts)?'checked':''} ${!i.tried&&isTried(i,ts)?'disabled':''}><span>${esc(i.n)}</span></label></li>`).join('')}</ul><div class="row"><button class="solid" id="bulkoff">Listo</button></div>`;return}
+    sbody.innerHTML=`${tab==='comer'?'<div class="row" style="margin-top:10px"><button class="ghost" id="bulkon">Marcar los que ya hemos probado</button></div>':''}<ul class="list">${items.map(i=>`<li><button class="n" data-edit="${i.id}">${esc(i.n)}${i.ex?'<span class="ex"></span>':''}<small>${tagline(tab,i)||'Vale para cualquier respuesta'}${i.url?' · con enlace':''}${tab==='comer'&&!isTried(i)?' · sin probar':''}</small></button><button class="x" data-del="${i.id}" aria-label="Borrar ${esc(i.n)}">×</button></li>`).join('')||'<li style="padding:14px">Todavía no hay nada aquí.</li>'}</ul>
     <div class="form"><p style="margin:0 0 8px;font-weight:700">${it?'Editar '+esc(it.n):'Añadir nuevo'}</p>
      <input type="text" id="fname" placeholder="Nombre" value="${it?esc(it.n):''}" data-enter="fsave">
      <div class="grp"><p>Enlace de Google Maps (opcional)</p><input type="text" id="furl" inputmode="url" autocapitalize="off" placeholder="https://maps.app.goo.gl/…" value="${it&&it.url?esc(it.url):''}"></div>
      ${C.qs.map(q=>q.type==='max'?`<div class="grp"><p>${esc(q.q)}</p><input type="number" min="0" inputmode="numeric" data-max="${esc(q.k)}" placeholder="Minutos" value="${it&&(it.t[q.k]||[])[0]?esc(it.t[q.k][0]):''}" style="max-width:140px"> ${esc(q.unit||'')}</div>`:`<div class="grp"><p>${esc(q.q)}</p><div class="tags">${q.o.map(o=>`<label><input type="checkbox" name="${esc(q.k)}" value="${esc(o[0])}" ${it&&(it.t[q.k]||[]).includes(o[0])?'checked':''}>${esc(o[1])}</label>`).join('')}</div></div>`).join('')}
+     <label class="tog" style="margin-top:12px"><input type="checkbox" id="ftried" ${it&&it.tried?'checked':''}><span>Ya lo hemos probado${it&&!it.tried&&isTried(it)?' (tiene recuerdos)':''}</span></label>
      <p class="hint">Si en una pregunta no marcas nada, saldrá con cualquier respuesta.</p>
      <div class="row"><button class="solid" id="fsave">${it?'Guardar cambios':'Añadir'}</button>${it?'<button class="link" id="fcancel">Cancelar</button>':''}</div></div>
     ${items.some(i=>i.ex)?'<p class="hint">Los que llevan un punto <span class="ex"></span> son ejemplos que añadí yo.</p>':''}`;
@@ -681,7 +826,9 @@ veil.addEventListener('click',e=>{
   if(d.ct){ctgt=d.ct}
   else if(d.col!==undefined){if(ctgt==='a')S.col.a=d.col||S.col.a;else S.col.bg=d.col||null;applyCol()}
   else if(d.n){S.n=+d.n;last=[]}
-  else if(d.tab){tab=d.tab;editing=null}
+  else if(b.id==='bulkon'){bulkTried=true}
+  else if(b.id==='bulkoff'){bulkTried=false}
+  else if(d.tab){tab=d.tab;editing=null;bulkTried=false}
   else if(d.sub){sub=d.sub;editing=null}
   else if(b.id==='newcat'){const k=uid('c');S.cats[k]={label:'Nueva categoría',sub:'',qs:[]};tab=k;sub='qs';editing=null}
   else if(d.edit){editing=d.edit;setTimeout(()=>document.getElementById('fname')?.focus(),0)}
@@ -691,8 +838,8 @@ veil.addEventListener('click',e=>{
     const name=document.getElementById('fname').value.trim();if(!name){document.getElementById('fname').focus();return}
     let url=(document.getElementById('furl')||{}).value||'';url=url.trim();const um=url.match(/https?:\/\/\S+/);url=um?um[0]:'';
     const t={};for(const q of C.qs)if(q.type==='max'){const x=sbody.querySelector(`input[data-max="${q.k}"]`);t[q.k]=x&&x.value!==''?[String(Math.max(0,Math.round(+x.value)))]:[]}else t[q.k]=[...sbody.querySelectorAll('input[type=checkbox]')].filter(x=>x.name===q.k&&x.checked).map(x=>x.value);
-    if(editing){const it=S.items.find(i=>i.id===editing);it.n=name;it.t=t;it.ex=false;if(url)it.url=url;else delete it.url;editing=null}
-    else S.items.push(url?{id:uid('u'),c:tab,n:name,t,url}:{id:uid('u'),c:tab,n:name,t});
+    if(editing){const it=S.items.find(i=>i.id===editing);it.n=name;it.t=t;it.ex=false;if(url)it.url=url;else delete it.url;if(document.getElementById('ftried').checked)it.tried=true;else delete it.tried;editing=null}
+    else{const ni={id:uid('u'),c:tab,n:name,t};if(url)ni.url=url;if(document.getElementById('ftried').checked)ni.tried=true;S.items.push(ni)}
   }
   else if(d.delq){const q=C.qs.splice(+d.delq,1)[0];for(const i of S.items)if(i.c===tab)delete i.t[q.k]}
   else if(d.delo){const q=C.qs[+d.delo];q.o=q.o.filter(o=>o[0]!==d.v);for(const i of S.items)if(i.c===tab&&i.t[q.k])i.t[q.k]=i.t[q.k].filter(v=>v!==d.v)}
@@ -704,7 +851,7 @@ veil.addEventListener('click',e=>{
   else if(b.id==='bkdl'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ninot-copia-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();bkMsg('Copia descargada. Si no ves el archivo, usa «Copiar al portapapeles».');return}
   else if(b.id==='bkcp'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>bkMsg('Copiada. Pégala en una nota o mándatela por WhatsApp para guardarla.'),()=>bkMsg('No se pudo copiar en este navegador. Prueba con «Descargar copia».'));return}
   else if(b.id==='bkpaste'){restore(document.getElementById('bktxt').value);return}
-  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:25,vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
+  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:26,deseos:S.deseos||[],logros:S.logros||{},geo:S.geo||{},vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
   else return;
   save();renderSet();
   if(d.addo)document.getElementById('no'+d.addo)?.focus();
@@ -713,6 +860,8 @@ veil.addEventListener('click',e=>{
 function bkMsg(m){const x=document.getElementById('bkmsg');if(x)x.textContent=m}
 function restore(txt){try{const o=JSON.parse(txt);if(!o||!o.cats||!Array.isArray(o.items))throw 0;S=o;if(!Array.isArray(S.vales))S.vales=DEFVALES();if(!Array.isArray(S.canjes))S.canjes=[];if(!S.col)S.col={a:'#BCD8EC',bg:null};save();applyCol();cat=null;draft=null;renderSet();bkMsg('¡Copia restaurada!');view==='vales'?renderVales():render()}catch(err){bkMsg('Ese texto no es una copia válida del Ninot.')}}
 veil.addEventListener('change',e=>{
+  if(e.target.dataset.tried){const it=S.items.find(i=>i.id===e.target.dataset.tried);if(e.target.checked)it.tried=true;else delete it.tried;save();return}
+  if(e.target.id==='ruleta'){lsSet('decisor.ruleta',e.target.checked?'1':'0');return}
   if(e.target.id==='atajo'){try{localStorage.setItem('decisor.atajo',e.target.checked?'1':'0')}catch(err){}return}
   if(e.target.id==='bkfile'){const f=e.target.files[0];if(f)f.text().then(restore);return}
   const t=e.target,C=S.cats[tab];if(!C)return;
@@ -727,7 +876,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- Sincronizar entre dos móviles (Firebase) ---------- */
-const SHARED=['cats','items','vales','canjes','dv'];
+const SHARED=['cats','items','vales','canjes','dv','deseos','logros','geo'];
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 const dev=ls('decisor.dev')||(()=>{const x=uid('d');ls('decisor.dev',x);return x})();
 const SY=window.SY={db:null,ref:null,unsub:null,code:ls('decisor.code'),state:'',timer:null,last:0,pending:false};
