@@ -174,6 +174,8 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .h2{font-size:20px;margin:28px 0 12px}
 .map{height:min(60vh,340px);border-radius:20px;overflow:hidden;background:var(--soft);z-index:0}
 .leaflet-container{font:14px Nunito,sans-serif}
+.leaflet-div-icon.star,.star{background:none;border:0}
+.star svg{filter:drop-shadow(0 1px 2px #0004)}
 .ghost.sm{min-height:36px;padding:6px 12px;font-size:14px;flex:none}
 .wish li{padding-right:6px}
 .logros{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}
@@ -205,6 +207,13 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .sumd[open] .chev{transform:rotate(180deg)}
 .wrap h2{margin:0;font-size:clamp(24px,6vw,30px);line-height:1.1}
 .wrap p{margin:4px 0 0;font-weight:600;opacity:.8}
+.galt{border:0;text-align:left;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.galt[disabled]{cursor:default}
+.mos{display:grid;grid-template-columns:1fr 1fr;gap:3px;border-radius:10px;overflow:hidden;aspect-ratio:2/1.2}
+.mos img,.mos i{width:100%;height:100%;object-fit:cover;display:block;background:color-mix(in srgb,var(--a) 35%,var(--card))}
+.galov{position:fixed;inset:0;background:var(--bg);z-index:8;overflow-y:auto;padding:16px}
+.galhd{display:flex;justify-content:space-between;align-items:center;max-width:640px;margin:0 auto 12px;font:700 24px Quicksand,sans-serif}
+.galov .gal{max-width:640px;margin:0 auto}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
 .lb figcaption{position:absolute;left:16px;right:16px;bottom:18px;color:#fff;text-align:center;font-weight:700}
 .phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin-top:10px}
@@ -554,7 +563,7 @@ function renderVales(){
   hydrate();
 }
 
-let recYear='todo',sumOpen=false;
+let recYear='todo',sumOpen=false,galHTML='';
 const memCard=c=>doneId===c.id?upCard(c):`<div class="up"><div class="cal" style="opacity:.75"><b>${pd(c.date).getDate()}</b><span>${pd(c.date).toLocaleDateString('es-ES',{month:'short',year:'2-digit'})}</span></div><div style="flex:1;min-width:0"><h3>Vale por ${esc(c.n.toLowerCase())}</h3><p>${esc(fmt(c.date))}${c.place?' · '+esc(c.place):''}</p>${c.rating?`<p class="cd" aria-label="${c.rating} de 5">${stars(c.rating)}</p>`:''}${c.memory?`<p class="nt">${esc(c.memory)}</p>`:''}${(c.photos||[]).length?`<div class="phs">${c.photos.map(id=>`<button class="ph" data-big="${esc(id)}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:''}<div class="acts"><button class="link" data-done="${c.id}">Editar recuerdo</button><button class="link danger" data-delmem="${c.id}">${sure==='r:'+c.id?'¿Seguro? Cuidadito no la líes':'Borrar recuerdo'}</button></div></div></div>`;
 function renderRec(){
   const all=S.canjes.filter(c=>c.status==='hecho');
@@ -568,6 +577,7 @@ function renderRec(){
   const photos=list.flatMap(c=>(c.photos||[]).map(id=>({id,c})));
   const best=list.filter(c=>c.rating).sort((a,b)=>b.rating-a.rating||((b.photos||[]).length-(a.photos||[]).length))[0];
   const label=recYear==='todo'?'desde siempre':'en '+recYear;
+  galHTML=photos.length?`<div class="gal">${photos.map(({id,c})=>`<button class="ph" data-big="${esc(id)}" data-cap="${esc(c.n+' · '+fmt(c.date))}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:'';
   V.innerHTML=`<h1 class="q">Recuerdos</h1>
   ${all.length?`${years.length>1?`<div class="quick" style="margin-bottom:14px"><button data-ry="todo" class="${recYear==='todo'?'on':''}">Todo</button>${years.map(y=>`<button data-ry="${y}" class="${recYear===y?'on':''}">${y}</button>`).join('')}</div>`:''}
   <details class="sumd" ${sumOpen?'open':''}><summary class="wrap"><div><h2>Nuestro ${recYear==='todo'?'resumen':recYear} en planes</h2><p>Todo lo que hemos canjeado${recYear==='todo'?'':' en '+recYear}</p></div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
@@ -577,12 +587,11 @@ function renderRec(){
     <div class="st"><b>${photos.length}</b><span>${photos.length===1?'Foto':'Fotos'}</span></div>
     ${favV?`<div class="st"><b style="font-size:20px">${esc(favV[0])}</b><span>El vale favorito · ${favV[1]} ${favV[1]>1?'veces':'vez'}</span></div>`:''}
     ${favP?`<div class="st"><b style="font-size:20px">${esc(favP[0])}</b><span>El sitio más repetido · ${favP[1]} ${favP[1]>1?'veces':'vez'}</span></div>`:''}
+    <button class="st galt" id="opengal" ${photos.length?'':'disabled'}><span class="mos">${photos.slice(-4).reverse().map(({id})=>`<img data-ph="${esc(id)}" alt="">`).join('')||'<i></i><i></i><i></i><i></i>'}</span><span>Galería${photos.length?' · ver todas':''}</span></button>
     ${best?`<div class="st wide">${(best.photos||[])[0]?`<img data-ph="${esc(best.photos[0])}" alt="">`:''}<div><span>El mejor plan</span><b style="font-size:20px">${esc(best.n)}${best.place?' en '+esc(best.place):''}</b><span>${stars(best.rating)} · ${esc(fmt(best.date))}</span></div></div>`:''}
   </div></details>
   ${logrosHTML()}
   <div id="mapbox"></div>
-  <h2 class="h2">Galería</h2>
-  ${photos.length?`<div class="gal">${photos.map(({id,c})=>`<button class="ph" data-big="${esc(id)}" data-cap="${esc(c.n+' · '+fmt(c.date))}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:'<p class="sub">Aún no hay fotos. Añádelas al guardar un recuerdo.</p>'}
   <h2 class="h2">Todos los recuerdos</h2>
   <div class="quick" style="margin-bottom:12px"><button data-hs="fecha" class="${histSort==='fecha'?'on':''}">Por fecha</button><button data-hs="nota" class="${histSort==='nota'?'on':''}">Por puntuación</button></div>
   ${hist.map(memCard).join('')}`
@@ -618,7 +627,7 @@ function drawMap(list){
     const cs=getComputedStyle(document.body),acc=cs.getPropertyValue('--a').trim()||'#BCD8EC',ink=cs.color;
     const pts=[],miss=[];
     const add=(pl,g)=>{if(!g||g.none){miss.push(pl.name);return}const pop=document.createElement('div');const b=document.createElement('b');b.textContent=pl.name;pop.appendChild(b);pop.appendChild(document.createElement('br'));pop.appendChild(document.createTextNode(pl.n+(pl.n>1?' veces':' vez')+(pl.best?' · '+stars(pl.best):'')));
-      L.circleMarker([g.lat,g.lon],{radius:9,color:ink,weight:2,fillColor:acc,fillOpacity:.95}).addTo(m).bindPopup(pop);pts.push([g.lat,g.lon]);
+      L.marker([g.lat,g.lon],{icon:L.divIcon({className:'star',html:`<svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="${acc}" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/></svg>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-12]})}).addTo(m).bindPopup(pop);pts.push([g.lat,g.lon]);
       if(pts.length===1)m.setView(pts[0],13);else m.fitBounds(pts,{padding:[30,30],maxZoom:14})};
     const hint=()=>{const h=document.getElementById('maphint');if(h)h.textContent=miss.length?'No he encontrado en el mapa: '+miss.join(', ')+'.':''};
     for(const pl of places){const g=(S.geo||{})[gkey(pl.name)];if(g){add(pl,g)}else geocode(pl.name).then(g2=>{if(document.getElementById('map')===el){add(pl,g2);hint()}})}
@@ -704,6 +713,9 @@ V.addEventListener('click',e=>{
   const cl=e.target.closest('a[data-calcopy]');
   if(cl){const c=S.canjes.find(x=>x.id===cl.dataset.calcopy);try{navigator.clipboard.writeText(calText(c)).then(()=>toast('Datos copiados. En Calendario pulsa + y pégalos.'),()=>{})}catch(err){}return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='opengal'){const o=document.createElement('div');o.className='galov';o.innerHTML='<div class="galhd"><b>Galería</b><button class="x" aria-label="Cerrar">✕</button></div>'+galHTML;o.querySelector('.x').onclick=()=>o.remove();
+    o.addEventListener('click',ev=>{const t=ev.target.closest('[data-big]');if(!t)return;const im=t.querySelector('img');if(!im||!im.src)return;const lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img alt=""><button aria-label="Cerrar">✕</button><figcaption></figcaption>';lb.querySelector('img').src=im.src;lb.querySelector('figcaption').textContent=t.dataset.cap||'';lb.onclick=()=>lb.remove();document.body.appendChild(lb)});
+    document.body.appendChild(o);for(const im of o.querySelectorAll('img[data-ph]'))phGet(im.dataset.ph).then(x=>{if(x)im.src=x});return}
   if(d.hs){histSort=d.hs;renderVales();return}
   if(b.id==='wishadd'){const inp=document.getElementById('wishin'),v=inp.value.trim();if(!v){inp.focus();return}(S.deseos=S.deseos||[]).push({id:uid('w'),t:v});save();renderVales();document.getElementById('wishin').focus();return}
   if(d.delwish){if(sure==='w:'+d.delwish){S.deseos=S.deseos.filter(x=>x.id!==d.delwish);sure=null;save()}else sure='w:'+d.delwish;renderVales();return}
