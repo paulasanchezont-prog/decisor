@@ -430,7 +430,7 @@ const addD=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return ymdS(d)};
 const nextDow=w=>{const d=new Date();let k=(w-d.getDay()+7)%7;return addD(k)};
 const countdown=x=>{const n=diff(x);return n<0?(n===-1?'Fue ayer':'Fue hace '+(-n)+' días')+'. ¿Qué tal fue?':n===0?'¡Es hoy!':n===1?'Es mañana':'Faltan '+n+' días'};
 const calshow=c=>{const d=pd(c.date);if(c.time){const [h,m]=c.time.split(':').map(Number);d.setHours(h,m)}else d.setHours(10,0);return 'calshow:'+Math.round(d.getTime()/1000-978307200)};
-const calText=c=>['Vale por '+c.n.toLowerCase(),pd(c.date).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})+(c.time?', '+c.time+'H':''),c.place||'',c.note||''].filter(Boolean).join('\n');
+const calText=c=>{let n=c.n.replace(/^(un|una|unos|unas)\s+/i,'');n=n.charAt(0).toUpperCase()+n.slice(1);return n+(c.place?' en '+c.place:'')};
 function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:20;max-width:calc(100% - 32px);text-align:center';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,4500)}
 const gcal=c=>{const d=pd(c.date);let dates;
   if(c.time){const [h,m]=c.time.split(':').map(Number);const a=new Date(d);a.setHours(h,m);const b=new Date(a.getTime()+2*36e5);const f=x=>ymdS(x).replace(/-/g,'')+'T'+p2(x.getHours())+p2(x.getMinutes())+'00';dates=f(a)+'/'+f(b)}
