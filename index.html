@@ -131,6 +131,14 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .panel{background:var(--bg);width:min(480px,100%);height:100%;overflow-y:auto;padding:22px 16px 60px}
 .panel h2{font-size:28px;margin:0}
 .panel h3{font-size:18px;margin:26px 0 10px}
+.ps{border-bottom:1px solid var(--soft)}
+.ps>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:56px;font:700 18px Quicksand,sans-serif}
+.ps>summary::-webkit-details-marker{display:none}
+.ps>summary::after{content:"";width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin:0 6px 4px 0;transition:transform .2s}
+.ps[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.psb{padding:2px 0 18px}
+.psb .form:first-child,.psb>label.form{margin-top:0}
+#reset{margin-top:14px}
 .phead{display:flex;justify-content:space-between;align-items:center}
 [data-pal=custom]{--bg:light-dark(var(--bgl),color-mix(in srgb,var(--b) 14%,#141414));--card:light-dark(#fff,color-mix(in srgb,var(--b) 8%,#1d1d1d));--soft:light-dark(color-mix(in srgb,var(--a) 50%,#fff),color-mix(in srgb,var(--a) 26%,#202020));--ink:light-dark(color-mix(in srgb,var(--a) 15%,#2b2626),#f4efef);--mut:light-dark(color-mix(in srgb,var(--a) 15%,#6f6767),#b8b0b0)}
 .sw{display:flex;gap:8px;flex-wrap:wrap}
@@ -182,6 +190,9 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .vbtn{width:68px;height:68px;border-radius:50%;border:0;font-size:28px;font-weight:700}
 .vbtn.no{background:var(--soft)}
 .vbtn.yes{background:var(--a);color:var(--fix)}
+.cmh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:28px 0 12px;flex-wrap:wrap}
+.cmseg{flex:none}
+.cmseg button{flex:none;padding:0 14px;min-height:38px;font-size:14px}
 .cal2{background:var(--bg);border-radius:20px;padding:12px}
 .calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .calh b{font:700 18px Quicksand,sans-serif}
@@ -306,12 +317,14 @@ details.hist summary{cursor:pointer;font-weight:700;min-height:44px;display:flex
 <div class="veil" id="veil">
   <aside class="panel" role="dialog" aria-label="Personalizar">
     <div class="phead"><h2>Personalizar</h2><button class="icon" id="closeSet" aria-label="Cerrar">✕</button></div>
-    <h3>Colores</h3><div class="seg" id="ctgt"></div><div id="sw"></div>
-    <h3>¿Cuántas respuestas quieres?</h3><div class="seg" id="seg"></div>
-    <h3>Categorías</h3><div class="seg" id="tabs"></div>
-    <div class="sub2" id="sub2"></div>
-    <div id="sbody"></div>
-    <h3>Vales</h3><div id="vset"></div>
+    <details class="ps"><summary>Colores</summary><div class="psb"><div class="seg" id="ctgt"></div><div id="sw"></div></div></details>
+    <details class="ps"><summary>¿Cuántas respuestas quieres?</summary><div class="psb"><div class="seg" id="seg"></div></div></details>
+    <details class="ps"><summary>Categorías, sitios y preguntas</summary><div class="psb"><div class="seg" id="tabs"></div><div class="sub2" id="sub2"></div><div id="sbody"></div></div></details>
+    <details class="ps"><summary>Vales</summary><div class="psb" id="vset"></div></details>
+    <details class="ps"><summary>Al decidir</summary><div class="psb" id="pdec"></div></details>
+    <details class="ps"><summary>Calendario</summary><div class="psb" id="pcal"></div></details>
+    <details class="ps"><summary>Compartir con otra persona</summary><div class="psb"><div id="share"></div></div></details>
+    <details class="ps"><summary>Copia de seguridad</summary><div class="psb" id="pbk"></div></details>
     <button class="link" id="reset">Restaurar todo a como estaba</button>
   </aside>
 </div>
@@ -739,8 +752,8 @@ function renderRec(){
     ${best?`<div class="st wide">${(best.photos||[])[0]?`<img data-ph="${esc(best.photos[0])}" alt="">`:''}<div><span>El mejor plan</span><b style="font-size:20px">${esc(best.n)}${best.place?' en '+esc(best.place):''}</b><span>${stars(best.rating)} · ${esc(fmt(best.date))}</span></div></div>`:''}
   </div></details>
   ${logrosHTML()}
-  ${calHTML()}
-  <div id="mapbox"></div>
+  <div class="cmh"><h2 class="h2" style="margin:0">${calView==='map'?'Mapa':'Calendario'}</h2><div class="seg cmseg"><button data-cv="cal" class="${calView==='cal'?'on':''}">Calendario</button><button data-cv="map" class="${calView==='map'?'on':''}">Mapa</button></div></div>
+  ${calView==='cal'?calHTML():'<div id="mapbox"></div>'}
   <h2 class="h2">Todos los recuerdos</h2>
   <div class="quick" style="margin-bottom:12px"><button data-hs="fecha" class="${histSort==='fecha'?'on':''}">Por fecha</button><button data-hs="nota" class="${histSort==='nota'?'on':''}">Por puntuación</button></div>
   ${hist.map(memCard).join('')}`
@@ -765,8 +778,8 @@ function runGeo(){if(geoBusy||!geoQ.length)return;geoBusy=true;const {name,res}=
 function drawMap(list){
   const box=document.getElementById('mapbox');if(!box)return;
   const P={};for(const c of list){if(!c.place)continue;const k=gkey(c.place);const x=P[k]||(P[k]={name:c.place,n:0,best:0});x.n++;x.best=Math.max(x.best,c.rating||0)}
-  const places=Object.values(P);if(!places.length){box.innerHTML='';return}
-  box.innerHTML='<h2 class="h2">Mapa</h2>'+(mapOK()?'<div id="map" class="map"></div><p class="hint" id="maphint"></p>':'<p class="sub">El mapa se ve en la app instalada en el móvil.</p>');
+  const places=Object.values(P);if(!places.length){box.innerHTML='<p class="sub">Cuando guardéis recuerdos con sitio, aparecerán aquí con una estrellita.</p>';return}
+  box.innerHTML=(mapOK()?'<div id="map" class="map"></div><p class="hint" id="maphint"></p>':'<p class="sub">El mapa se ve en la app instalada en el móvil.</p>');
   if(!mapOK())return;
   loadLeaflet().then(L=>{
     const el=document.getElementById('map');if(!el)return;
@@ -841,7 +854,7 @@ function logrosHTML(){
 }
 
 /* ---------- Calendario de planes ---------- */
-let calM=null;
+let calM=null,calView='cal';
 function calHTML(){
   const now=new Date();if(!calM)calM=now.getFullYear()+'-'+p2(now.getMonth()+1);
   const [y,m]=calM.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate();
@@ -853,8 +866,7 @@ function calHTML(){
     cells+=`<button class="cd2 ${done?'done':''} ${pend?'pend':''} ${ds===td?'today':''}" ${L.length?`data-cday="${ds}"`:'disabled'} aria-label="${d}${L.length?', '+L.length+' plan':''}">${d}${L.length>1?`<i>${L.length}</i>`:''}</button>`}
   const title=first.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
   const sel=calDay&&calDay.startsWith(calM)?S.canjes.filter(c=>c.date===calDay):[];
-  return `<h2 class="h2">Calendario</h2>
-  <div class="cal2"><div class="calh"><button class="ghost sm" data-cnav="-1" aria-label="Mes anterior">‹</button><b>${esc(title.charAt(0).toUpperCase()+title.slice(1))}</b><button class="ghost sm" data-cnav="1" aria-label="Mes siguiente">›</button></div>
+  return `<div class="cal2"><div class="calh"><button class="ghost sm" data-cnav="-1" aria-label="Mes anterior">‹</button><b>${esc(title.charAt(0).toUpperCase()+title.slice(1))}</b><button class="ghost sm" data-cnav="1" aria-label="Mes siguiente">›</button></div>
   <div class="calg">${['L','M','X','J','V','S','D'].map(x=>`<span class="dw">${x}</span>`).join('')}${cells}</div>
   <p class="hint" style="margin:8px 0 0"><span class="dot2 done"></span> Disfrutado <span class="dot2 pend"></span> Próximo</p></div>
   ${sel.length?`<div style="margin-top:10px">${sel.map(c=>`<div class="li"><div style="flex:1"><b>Vale por ${esc(c.n.toLowerCase())}</b><small>${esc(fmt(c.date))}${c.time?' · '+esc(c.time):''}${c.place?' · '+esc(c.place):''}${c.rating?' · '+stars(c.rating):''}${c.status==='pendiente'?' · próximo':''}</small></div></div>`).join('')}</div>`:''}`;
@@ -890,6 +902,7 @@ V.addEventListener('click',e=>{
   if(b.id==='wishadd'){const inp=document.getElementById('wishin'),v=inp.value.trim();if(!v){inp.focus();return}(S.deseos=S.deseos||[]).push({id:uid('w'),t:v});save();renderVales();document.getElementById('wishin').focus();return}
   if(d.delwish){if(sure==='w:'+d.delwish){S.deseos=S.deseos.filter(x=>x.id!==d.delwish);sure=null;save()}else sure='w:'+d.delwish;renderVales();return}
   if(d.mkvale){const w=S.deseos.find(x=>x.id===d.mkvale);let n=w.t.replace(/^vale por\s+/i,'');n=n.charAt(0).toUpperCase()+n.slice(1);S.vales.push({id:uid('v'),n});S.deseos=S.deseos.filter(x=>x.id!==w.id);save();renderVales();toast('Ya tenéis el vale por «'+n+'»');return}
+  if(d.cv){calView=d.cv;renderVales();return}
   if(d.cnav){const [y,m]=calM.split('-').map(Number);const dt=new Date(y,m-1+(+d.cnav),1);calM=dt.getFullYear()+'-'+p2(dt.getMonth()+1);calDay=null;renderVales();return}
   if(d.cday){calDay=calDay===d.cday?null:d.cday;renderVales();return}
   if(b.id==='alllog'){allLog=!allLog;renderVales();return}
@@ -965,14 +978,10 @@ function renderSet(){
   document.getElementById('vset').innerHTML=`<ul class="list">${S.vales.map(v=>`<li><span style="flex:1;padding:10px 0;font-weight:600">Vale por ${esc(v.n.toLowerCase())}${v.ex?'<span class="ex"></span>':''}<small style="display:block;color:var(--mut);font-size:13px;font-weight:400">${v.link&&S.cats[v.link.cat]?'Se elige con: '+esc(S.cats[v.link.cat].label):'Se elige con el Ninot completo'}</small></span><button class="x" data-vdel="${v.id}" aria-label="Borrar vale">×</button></li>`).join('')}</ul>
    <div class="form"><p style="margin:0 0 8px;font-weight:700">Nuevo vale</p><div class="add2"><input type="text" id="vnew" placeholder="Vale por… (p. ej. un masaje)" data-enter="vadd"></div>
    <div class="grp"><p>¿Con qué categoría del Ninot se elige?</p><div class="tags">${['',...Object.keys(S.cats)].map(k=>`<label><input type="radio" name="vlink" value="${k}" ${k===''?'checked':''}>${k?esc(S.cats[k].label):'Cualquiera'}</label>`).join('')}</div></div>
-   <div class="row"><button class="solid" id="vadd">Añadir vale</button></div></div>
-   <h3>Al decidir</h3>
-   <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="ruleta" ${ruletaOn()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Ruleta antes del resultado</b><br><span class="hint" style="margin:0">Los nombres van pasando hasta que se para en uno. Es solo para este móvil.</span></span></label>
-   <h3>Calendario</h3>
-   <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="atajo" ${atajo()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Tengo el atajo «Vale al calendario»</b><br><span class="hint" style="margin:0">Así el botón crea el evento solo, con su hora. Es solo para este móvil.</span></span></label>
-   <h3>Compartir con otra persona</h3><div id="share"></div>
-   <h3>Copia de seguridad</h3>
-   <p class="hint" style="margin-top:0">Guarda todo (tus listas, preguntas, colores, vales y recuerdos) por si cambias de móvil o borras la app.</p>
+   <div class="row"><button class="solid" id="vadd">Añadir vale</button></div></div>`;
+  document.getElementById('pdec').innerHTML=`   <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="ruleta" ${ruletaOn()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Ruleta antes del resultado</b><br><span class="hint" style="margin:0">Los nombres van pasando hasta que se para en uno. Es solo para este móvil.</span></span></label>`;
+  document.getElementById('pcal').innerHTML=`   <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="atajo" ${atajo()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Tengo el atajo «Vale al calendario»</b><br><span class="hint" style="margin:0">Así el botón crea el evento solo, con su hora. Es solo para este móvil.</span></span></label>`;
+  document.getElementById('pbk').innerHTML=`   <p class="hint" style="margin-top:0">Guarda todo (tus listas, preguntas, colores, vales y recuerdos) por si cambias de móvil o borras la app.</p>
    <div class="row" style="margin-top:10px"><button class="solid" id="bkdl">Descargar copia</button><button class="ghost" id="bkcp">Copiar al portapapeles</button>
    <label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">Restaurar desde archivo<input type="file" id="bkfile" accept=".json,application/json" hidden></label></div>
    <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Restaurar pegando el texto</summary><textarea class="vin" id="bktxt" placeholder="Pega aquí la copia" style="margin-top:8px"></textarea><div class="row"><button class="ghost" id="bkpaste">Restaurar</button></div></details>
