@@ -1138,7 +1138,7 @@ function whoForm(){return `<p class="sub">Primero, decidnos quiénes sois. Esto 
 function nextFecha(f){if(!f.date)return null;if(!f.anual)return f.date>=today()?f.date:null;const t=today(),y=+t.slice(0,4);let d=y+f.date.slice(4);if(d<t)d=(y+1)+f.date.slice(4);return d}
 function cuentaHTML(){
   const F=(S.fechas||[]).map(f=>({...f,nx:nextFecha(f)})).sort((a,b)=>(a.nx||'9').localeCompare(b.nx||'9'));
-  return `<h2 class="h2">Cuenta atrás</h2>
+  return `<h2 class="h2" style="margin-top:8px">Cuenta atrás</h2>
   ${F.length?`<div class="cds">${F.map(f=>{const k=f.nx?diff(f.nx):null;const big=k===null?'✓':k===0?'¡Hoy!':k;
     return `<div class="cdc ${k===0?'hoy':''} ${k===null?'past':''}"><div class="cdn">${esc(String(big))}${k>1?'<small>días</small>':k===1?'<small>día</small>':''}</div><div style="flex:1;min-width:0"><b>${esc(f.n)}</b><small>${f.nx?esc(fdL(f.nx))+(f.anual?' · cada año':''):'Ya pasó · '+esc(fdL(f.date))}</small></div><button class="x" data-delf="${f.id}" aria-label="Borrar fecha">${cdSure===f.id?'?':'×'}</button></div>`}).join('')}</div>`:'<p class="sub" style="margin-top:-6px">Añade las fechas que esperáis con ganas: un viaje, un concierto, vuestro aniversario…</p>'}
   <details class="addf" ${F.length?'':'open'}><summary>+ Añadir fecha</summary><div class="write" style="margin-top:8px"><input class="vin" id="fn" placeholder="Por ejemplo: Viaje a Roma" data-enter="fadd"><input class="vin" type="date" id="fd" style="margin-top:8px">
@@ -1151,13 +1151,12 @@ function renderBuzon(){
   const O=OTH(),td=today(),yo=NM(ME()),el=OTHN(),on=jOn();
   const q=pqOf(td),mine=MY.preg[td],theirs=O.preg[td];
   const past=[...new Set([...Object.keys(MY.preg),...Object.keys(O.preg)])].filter(d=>d<td).sort().reverse();
-  let html=`<h1 class="q">Nosotros</h1>
-  <div class="pqc"><span class="pql">Pregunta del día</span><h2>${esc(q)}</h2>
+  let html=`<h1 class="q">Nosotros</h1>${cuentaHTML()}
+  <h2 class="h2">Pregunta del día</h2><div class="pqc"><h2 style="margin-top:0">${esc(q)}</h2>
   ${mine?`<div class="ans"><b>${esc(yo)}</b><p>${esc(mine.a)}</p></div>${theirs?`<div class="ans"><b>${esc(el)}</b><p>${esc(theirs.a)}</p></div>`:`<p class="hint">${on?esc(el)+' todavía no ha contestado.':'Conectad los móviles para ver la respuesta de '+esc(el)+'.'}</p>`}`
   :`<textarea class="vin" id="pqa" placeholder="Tu respuesta…"></textarea><div class="row" style="margin-top:10px"><button class="solid" id="pqgo">Responder</button></div><p class="hint">${theirs?esc(el)+' ya ha contestado. Verás su respuesta cuando respondas tú.':'Verás la respuesta de '+esc(el)+' cuando contestéis los dos.'}</p>`}
   </div>
   ${past.length?`<details class="hist"><summary>Preguntas anteriores (${past.length})</summary>${past.map(d=>{const a=MY.preg[d],b=O.preg[d];return `<div class="li" style="display:block"><small>${esc(fdL(d))}</small><b>${esc((a||b).q)}</b>${a?`<p class="pa"><span>${esc(yo)}:</span> ${esc(a.a)}</p>`:''}${b?`<p class="pa"><span>${esc(el)}:</span> ${esc(b.a)}</p>`:''}</div>`}).join('')}</details>`:''}`;
-  html+=cuentaHTML();
   // escribir notitas
   const sent=MY.notas.slice().sort((a,b)=>b.ts-a.ts);
   html+=`<h2 class="h2">Escribir notitas</h2>
