@@ -1169,6 +1169,7 @@ function mergeMine(){if(ME()===null)return;const r=jParse(JL()['my_'+ME()]);if(!
   for(const n of r.notas||[])if(!MY.notas.some(x=>x.id===n.id)){MY.notas.push(n);ch=true}
   for(const [k,v] of Object.entries(r.preg||{}))if(!MY.preg[k]){MY.preg[k]=v;ch=true}
   for(const [k,v] of Object.entries(r.reads||{}))if(!MY.reads[k]){MY.reads[k]=v;ch=true}
+  for(const [k,v] of Object.entries(r.maleta||{}))if(!(MY.maleta||{})[k]){(MY.maleta=MY.maleta||{})[k]=v;ch=true}
   for(const w of ['self','guess'])for(const [k,v] of Object.entries((r.quiz||{})[w]||{})){if((r.qv||1)<2&&(k==='5'||k==='17'))continue;if(!(k in MY.quiz[w])){MY.quiz[w][k]=v;ch=true}}
   if(ch)try{localStorage.setItem(myKey(),JSON.stringify(MY))}catch(e){}
   const rs=JSON.stringify(r),ms=JSON.stringify(MY);if(rs.length<ms.length)saveMy()}
@@ -1344,6 +1345,7 @@ function nosotrosHTML(){
 /* ---------- Viajes ---------- */
 let tripId=null,tripSec='plan',tripEdit=null,tripNew=false,trSure=null;
 const TICON={
+ plato:'<circle cx="12" cy="13" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 4v5M1.5 4v3a1 1 0 0 0 2 0V4M2.5 9v11M21.5 4c-1.6 1-1.6 4 0 5v11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>',
  avion:'<path d="M2 13.5 22 8l-1-2-8 1.5L8 3H6l3 5-4.5 1L3 7.5H1.5l1 3.5-1 3z" fill="currentColor"/>',
  tren:'<rect x="5" y="3" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 10h14M8 21l2-4M16 21l-2-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="13.5" r="1.2" fill="currentColor"/><circle cx="15" cy="13.5" r="1.2" fill="currentColor"/>',
  coche:'<path d="M3 15v-3l2-5h14l2 5v3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="16.5" r="2" fill="currentColor"/><circle cx="16.5" cy="16.5" r="2" fill="currentColor"/>',
@@ -1358,7 +1360,11 @@ const ATYPES=[['hotel','Hotel'],['apartamento','Apartamento'],['casa','Casa rura
 const TSEC={
  trans:{t:'Transporte',add:'Añadir transporte',f:[['tipo','Tipo','sel',TTYPES],['desde','Desde','text','Málaga'],['hasta','Hasta','text','Roma'],['fecha','Fecha','date'],['hsal','Salida','time'],['hlleg','Llegada','time'],['codigo','Localizador o nº de vuelo','text','IB1234 · ABC12D'],['precio','Precio','text','120 €'],['url','Enlace','text','https://…'],['notas','Notas','area','Maleta facturada, asiento 12A…']]},
  aloj:{t:'Alojamiento',add:'Añadir alojamiento',f:[['tipo','Tipo','sel',ATYPES],['nombre','Nombre','text','Hotel Roma Centro'],['dir','Dirección','text','Via del Corso, 1'],['ent','Entrada','date'],['hent','Hora de entrada','time'],['sal','Salida','date'],['hsal','Hora de salida','time'],['codigo','Código de reserva','text','Nº de reserva'],['precio','Precio','text','300 €'],['url','Enlace','text','https://…'],['notas','Notas','area','Desayuno incluido, llaves en…']]},
+ rest:{t:'Restaurantes',add:'Añadir restaurante',f:[['nombre','Nombre','text','Trattoria da Enzo'],['comida','Tipo de comida','text','Italiana, pizza…'],['fecha','Fecha','date'],['hora','Hora','time'],['dir','Dirección','text','Via dei Vascellari, 29'],['precio','Precio','text','40 €'],['reservado','Ya está reservado','chk'],['url','Enlace','text','https://…'],['notas','Notas','area','Pedir la carbonara…']]},
  act:{t:'Actividades',add:'Añadir actividad',f:[['nombre','Qué','text','Coliseo'],['fecha','Fecha','date'],['hora','Hora','time'],['lugar','Dónde','text','Piazza del Colosseo'],['precio','Precio','text','18 €'],['reservado','Ya está reservado','chk'],['url','Enlace','text','https://…'],['notas','Notas','area','Llevar las entradas en el móvil…']]}};
+function getMal(t){let M;if(ME()!==null){MY.maleta=MY.maleta||{};M=MY.maleta[t.id]}else{try{M=JSON.parse(localStorage.getItem('decisor.maleta.'+t.id))}catch(e){}}
+  if(!M&&Array.isArray(t.maleta)&&t.maleta.length){M=t.maleta.map(x=>({...x}));setMal(t,M)}return M||[]}
+function setMal(t,M){if(ME()!==null){MY.maleta=MY.maleta||{};MY.maleta[t.id]=M;saveMy()}else{try{localStorage.setItem('decisor.maleta.'+t.id,JSON.stringify(M))}catch(e){}}}
 const MALETA0=['Documentación (DNI o pasaporte)','Cargador del móvil','Cepillo de dientes','Ropa interior','Pijama','Neceser','Medicinas','Gafas de sol','Auriculares','Batería externa'];
 const trips=()=>S.viajes||(S.viajes=[]);
 const tripOf=id=>trips().find(t=>t.id===id);
@@ -1369,15 +1375,16 @@ function tripWhen(t){if(!t.ini)return 'Sin fechas';const k=diff(t.ini),kf=t.fin?
 function itemTitle(it){
   if(it.sec==='trans')return `${esc((TTYPES.find(x=>x[0]===it.tipo)||['','Transporte'])[1])}${it.desde||it.hasta?' · '+esc(it.desde||'¿?')+' → '+esc(it.hasta||'¿?'):''}`;
   if(it.sec==='aloj')return esc(it.nombre||(ATYPES.find(x=>x[0]===it.tipo)||['','Alojamiento'])[1]);
-  return esc(it.nombre||'Actividad')}
+  return esc(it.nombre||(it.sec==='rest'?'Restaurante':'Actividad'))}
 function itemSub(it){const p=[];
   if(it.sec==='trans'){if(it.fecha)p.push(fdS(it.fecha));if(it.hsal||it.hlleg)p.push((it.hsal||'')+(it.hlleg?' → '+it.hlleg:''));if(it.codigo)p.push(it.codigo)}
   if(it.sec==='aloj'){if(it.ent||it.sal)p.push(fdS(it.ent)+(it.sal?' → '+fdS(it.sal):''));if(it.dir)p.push(it.dir);if(it.codigo)p.push('Reserva '+it.codigo)}
   if(it.sec==='act'){if(it.fecha)p.push(fdS(it.fecha)+(it.hora?' · '+it.hora:''));if(it.lugar)p.push(it.lugar);p.push(it.reservado?'Reservado':'Sin reservar')}
+  if(it.sec==='rest'){if(it.comida)p.push(it.comida);if(it.fecha)p.push(fdS(it.fecha)+(it.hora?' · '+it.hora:''));if(it.dir)p.push(it.dir);p.push(it.reservado?'Reservado':'Sin reservar')}
   if(it.precio)p.push(it.precio);return esc(p.join(' · '))}
 function itemCard(it){
-  const ic=it.sec==='trans'?(it.tipo||'otro'):it.sec==='aloj'?'cama':'act';
-  const where=it.sec==='aloj'?it.dir||it.nombre:it.sec==='act'?it.lugar:'';
+  const ic=it.sec==='trans'?(it.tipo||'otro'):it.sec==='aloj'?'cama':it.sec==='rest'?'plato':'act';
+  const where=it.sec==='aloj'?it.dir||it.nombre:it.sec==='act'?it.lugar:it.sec==='rest'?(it.dir||it.nombre):'';
   return `<div class="tit"><span class="tib">${tic(ic)}</span><div style="flex:1;min-width:0"><b>${itemTitle(it)}</b><small>${itemSub(it)}</small>${it.notas?`<p class="tnote">${esc(it.notas)}</p>`:''}
     <div class="acts" style="margin-top:6px">${where?`<a class="ghost" href="${maps(where)}" target="_blank" rel="noopener">Llévame</a>`:''}${/^https?:\/\//.test(it.url||'')?`<a class="ghost" href="${esc(it.url)}" target="_blank" rel="noopener">Abrir enlace</a>`:''}<button class="ghost" data-tie="${it.id}">Editar</button><button class="link" data-tid="${it.id}">${trSure===it.id?'¿Seguro?':'Borrar'}</button></div></div></div>`}
 function itemForm(sec,it){const F=TSEC[sec].f;it=it||{};
@@ -1395,6 +1402,7 @@ function planDays(t){
   for(const it of t.items||[]){
     if(it.sec==='trans'&&it.fecha)ev.push({d:it.fecha,h:it.hsal||'',it,txt:itemTitle(it),sub:[it.hsal&&it.hlleg?it.hsal+' → '+it.hlleg:it.hsal,it.codigo].filter(Boolean).join(' · ')});
     if(it.sec==='aloj'){if(it.ent)ev.push({d:it.ent,h:it.hent||'15:00',it,txt:'Entrada · '+itemTitle(it),sub:it.dir||''});if(it.sal)ev.push({d:it.sal,h:it.hsal||'11:00',it,txt:'Salida · '+itemTitle(it),sub:''})}
+    if(it.sec==='rest'&&it.fecha)ev.push({d:it.fecha,h:it.hora||'',it,txt:itemTitle(it),sub:[it.hora,it.comida,it.reservado?'Reservado':'Sin reservar'].filter(Boolean).join(' · ')});
     if(it.sec==='act'&&it.fecha)ev.push({d:it.fecha,h:it.hora||'',it,txt:itemTitle(it),sub:[it.hora,it.lugar,it.reservado?'Reservado':'Sin reservar'].filter(Boolean).join(' · ')});
   }
   const days={};for(const e of ev)(days[e.d]=days[e.d]||[]).push(e);
@@ -1411,15 +1419,15 @@ function renderViajes(){
     ${L.length?`<div class="trips">${L.map((t,i)=>{const n=(t.items||[]).length,past=t.fin?diff(t.fin)<0:t.ini?diff(t.ini)<0:false;return `<button class="trip c${i%4} ${past?'past':''}" data-trip="${t.id}"><span class="tw">${esc(tripWhen(t))}</span><b>${esc(t.n)}</b><small>${t.ini?esc(fdS(t.ini))+(t.fin?' – '+esc(fdS(t.fin)):''):'Sin fechas'} · ${n?n+' '+(n===1?'cosa organizada':'cosas organizadas'):'Nada organizado todavía'}</small></button>`}).join('')}</div>`
     :(tripNew?'':'<p class="sub">Pulsa + para crear vuestro primer viaje y organizar ahí los vuelos, el alojamiento, las actividades y la maleta.</p>')}`;
     return}
-  const t=tripOf(tripId),secs=[['plan','Plan'],['trans','Transporte'],['aloj','Alojamiento'],['act','Actividades'],['maleta','Maleta']];
+  const t=tripOf(tripId),secs=[['plan','Plan'],['trans','Transporte'],['aloj','Alojamiento'],['rest','Restaurantes'],['act','Actividades'],['maleta','Maleta']];
   const tot=money(t);
   let body='';
   if(tripSec==='plan'){const D=planDays(t);
-    body=D.length?D.map(([d,ev])=>`<div class="pday"><p class="pdh">${esc(fdW(d).charAt(0).toUpperCase()+fdW(d).slice(1))}${t.ini?` <span>Día ${diff(d)-diff(t.ini)+1}</span>`:''}</p>${ev.length?ev.map(e=>`<div class="pev"><span class="tib sm">${tic(e.it.sec==='trans'?(e.it.tipo||'otro'):e.it.sec==='aloj'?'cama':'act')}</span><div><b>${e.txt}</b>${e.sub?`<small>${esc(e.sub)}</small>`:''}</div></div>`).join(''):'<p class="hint" style="margin:0">Día libre</p>'}</div>`).join('')
+    body=D.length?D.map(([d,ev])=>`<div class="pday"><p class="pdh">${esc(fdW(d).charAt(0).toUpperCase()+fdW(d).slice(1))}${t.ini?` <span>Día ${diff(d)-diff(t.ini)+1}</span>`:''}</p>${ev.length?ev.map(e=>`<div class="pev"><span class="tib sm">${tic(e.it.sec==='trans'?(e.it.tipo||'otro'):e.it.sec==='aloj'?'cama':e.it.sec==='rest'?'plato':'act')}</span><div><b>${e.txt}</b>${e.sub?`<small>${esc(e.sub)}</small>`:''}</div></div>`).join(''):'<p class="hint" style="margin:0">Día libre</p>'}</div>`).join('')
       :'<p class="sub">Aquí saldrá el viaje día a día cuando añadáis transporte, alojamiento o actividades con fecha.</p>';
     const nf=(t.items||[]).filter(it=>!(it.fecha||it.ent||it.sal));if(nf.length)body+=`<p class="fl">Sin fecha</p>${nf.map(itemCard).join('')}`}
-  else if(tripSec==='maleta'){const M=t.maleta||[];const ok=M.filter(x=>x.ok).length;
-    body=`${M.length?`<p class="sub" style="margin-top:0">${ok} de ${M.length} en la maleta</p><ul class="ulist">${M.map(x=>`<li class="li"><label class="tog" style="flex:1;margin:0"><input type="checkbox" data-mk="${x.id}" ${x.ok?'checked':''}><span style="${x.ok?'text-decoration:line-through;opacity:.6':''}">${esc(x.t)}</span></label><button class="x" data-mdel="${x.id}" aria-label="Quitar">×</button></li>`).join('')}</ul>`:'<p class="sub" style="margin-top:0">La lista de lo que hay que llevar.</p>'}
+  else if(tripSec==='maleta'){const M=getMal(t);const ok=M.filter(x=>x.ok).length;
+    body=`${M.length?`<p class="sub" style="margin-top:0">${ok} de ${M.length} en tu maleta · esta lista es solo tuya</p><ul class="ulist">${M.map(x=>`<li class="li"><label class="tog" style="flex:1;margin:0"><input type="checkbox" data-mk="${x.id}" ${x.ok?'checked':''}><span style="${x.ok?'text-decoration:line-through;opacity:.6':''}">${esc(x.t)}</span></label><button class="x" data-mdel="${x.id}" aria-label="Quitar">×</button></li>`).join('')}</ul>`:'<p class="sub" style="margin-top:0">Tu lista de lo que hay que llevar. Es solo tuya: cada uno tiene la suya en su móvil.</p>'}
     <div class="add2" style="margin-top:10px"><input class="vin" id="mnew" placeholder="Añadir a la maleta…" data-enter="madd"><button class="ghost" id="madd">Añadir</button></div>
     <div class="row">${M.length?'':'<button class="ghost" id="mbasic">Añadir lo básico</button>'}${M.some(x=>x.ok)?'<button class="link" id="mreset">Desmarcar todo</button>':''}</div>`}
   else{const items=(t.items||[]).filter(it=>it.sec===tripSec).sort((a,b)=>((a.fecha||a.ent||'9')+(a.hsal||a.hora||a.hent||'')).localeCompare((b.fecha||b.ent||'9')+(b.hsal||b.hora||b.hent||'')));
@@ -1438,7 +1446,7 @@ function viajesClick(b){
   const d=b.dataset;const t=tripId&&tripOf(tripId);
   if(b.id==='trnew'){tripNew=!tripNew;renderVales();if(tripNew)document.getElementById('trn').focus();return true}
   if(b.id==='trcancel'){tripNew=false;renderVales();return true}
-  if(b.id==='trsave'){const n=document.getElementById('trn').value.trim();if(!n){document.getElementById('trn').focus();return true}const nt={id:uid('t'),n:n.charAt(0).toUpperCase()+n.slice(1),ini:document.getElementById('tri').value,fin:document.getElementById('trf').value,items:[],maleta:[]};trips().push(nt);tripNew=false;tripId=nt.id;tripSec='plan';save();renderVales();window.scrollTo(0,0);return true}
+  if(b.id==='trsave'){const n=document.getElementById('trn').value.trim();if(!n){document.getElementById('trn').focus();return true}const nt={id:uid('t'),n:n.charAt(0).toUpperCase()+n.slice(1),ini:document.getElementById('tri').value,fin:document.getElementById('trf').value,items:[]};trips().push(nt);tripNew=false;tripId=nt.id;tripSec='plan';save();renderVales();window.scrollTo(0,0);return true}
   if(d.trip){tripId=d.trip;tripSec='plan';tripEdit=null;trSure=null;renderVales();window.scrollTo(0,0);return true}
   if(b.id==='trback'){tripId=null;tripEdit=null;renderVales();return true}
   if(!t)return false;
@@ -1451,15 +1459,15 @@ function viajesClick(b){
     tripEdit=null;save();renderVales();return true}
   if(d.tie){tripEdit=d.tie;trSure=null;renderVales();return true}
   if(d.tid){if(trSure===d.tid){t.items=t.items.filter(x=>x.id!==d.tid);trSure=null;save()}else trSure=d.tid;renderVales();return true}
-  if(b.id==='madd'){const v=document.getElementById('mnew').value.trim();if(!v){document.getElementById('mnew').focus();return true}(t.maleta=t.maleta||[]).push({id:uid('m'),t:v,ok:false});save();renderVales();document.getElementById('mnew').focus();return true}
-  if(b.id==='mbasic'){t.maleta=MALETA0.map(x=>({id:uid('m'),t:x,ok:false}));save();renderVales();return true}
-  if(b.id==='mreset'){for(const x of t.maleta||[])x.ok=false;save();renderVales();return true}
-  if(d.mdel){t.maleta=t.maleta.filter(x=>x.id!==d.mdel);save();renderVales();return true}
+  if(b.id==='madd'){const v=document.getElementById('mnew').value.trim();if(!v){document.getElementById('mnew').focus();return true}const M=getMal(t);M.push({id:uid('m'),t:v,ok:false});setMal(t,M);renderVales();document.getElementById('mnew').focus();return true}
+  if(b.id==='mbasic'){setMal(t,MALETA0.map(x=>({id:uid('m'),t:x,ok:false})));renderVales();return true}
+  if(b.id==='mreset'){const M=getMal(t);for(const x of M)x.ok=false;setMal(t,M);renderVales();return true}
+  if(d.mdel){setMal(t,getMal(t).filter(x=>x.id!==d.mdel));renderVales();return true}
   if(b.id==='trupd'){const n=document.getElementById('tren').value.trim();if(n)t.n=n;t.ini=document.getElementById('trei').value;t.fin=document.getElementById('tref').value;save();renderVales();toast('Viaje guardado');return true}
   if(b.id==='trdel'){if(trSure==='trip'){S.viajes=trips().filter(x=>x.id!==t.id);tripId=null;trSure=null;save()}else trSure='trip';renderVales();return true}
   return false;
 }
-V.addEventListener('change',e=>{if(view!=='viajes'||!e.target.dataset.mk)return;const t=tripOf(tripId);const x=(t.maleta||[]).find(m=>m.id===e.target.dataset.mk);if(x){x.ok=e.target.checked;save();renderVales()}});
+V.addEventListener('change',e=>{if(view!=='viajes'||!e.target.dataset.mk)return;const t=tripOf(tripId);const M=getMal(t);const x=M.find(m=>m.id===e.target.dataset.mk);if(x){x.ok=e.target.checked;setMal(t,M);renderVales()}});
 
 /* ---------- Personalizar ---------- */
 const veil=document.getElementById('veil'),sbody=document.getElementById('sbody');
