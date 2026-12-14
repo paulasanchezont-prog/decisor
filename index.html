@@ -188,7 +188,19 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 </style>
 <style>
 .h2{font-size:20px;margin:28px 0 12px}
-.cds{display:grid;gap:8px}
+.cds{display:grid;gap:10px}
+.tkc{display:flex;align-items:stretch;background:var(--soft);border-radius:18px;position:relative;overflow:hidden;min-height:74px}
+.tkc .stub{width:88px;flex:none;background:var(--a);color:var(--fix);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0;border-right:2px dashed color-mix(in srgb,#fff 70%,transparent)}
+.tkc .stub b{font:800 32px/1 Quicksand,sans-serif}
+.tkc .stub span{font:700 11px Nunito,sans-serif;opacity:.75;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.tkc .tbody{flex:1;min-width:0;padding:12px 6px 12px 16px;display:flex;flex-direction:column;justify-content:center}
+.tkc .tbody b{font:700 17px/1.2 Quicksand,sans-serif;overflow-wrap:anywhere}
+.tkc .tbody small{color:var(--mut);font-size:13px}
+.tkc .x{align-self:center;margin-right:4px}
+.tkc::before,.tkc::after{content:"";position:absolute;left:79px;width:18px;height:18px;border-radius:50%;background:var(--card)}
+.tkc::before{top:-9px}.tkc::after{bottom:-9px}
+.tkc.hoy{background:color-mix(in srgb,var(--a) 45%,var(--soft))}
+.tkc.past{opacity:.55}
 .cdc{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:18px;padding:10px 8px 10px 14px}
 .cdc.hoy{background:var(--a);color:var(--fix)}
 .cdc.past{opacity:.6}
@@ -1141,8 +1153,8 @@ function cuentaHTML(){
   return `<div class="cmh" style="margin-top:8px"><h2 class="h2" style="margin:0">Cuenta atrás</h2><button class="icon srch ${cdAdd?'on':''}" id="cdplus" aria-label="${cdAdd?'Cerrar':'Añadir fecha'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="${cdAdd?'M6 6l12 12M18 6 6 18':'M12 5v14M5 12h14'}"/></svg></button></div>
   ${cdAdd?`<div class="write" style="margin-bottom:10px"><input class="vin" id="fn" placeholder="Por ejemplo: Viaje a Roma" data-enter="fadd"><input class="vin" type="date" id="fd" style="margin-top:8px">
   <label class="tog"><input type="checkbox" id="fa"><span>Se repite cada año (cumpleaños, aniversario…)</span></label><div class="row" style="margin-top:6px"><button class="solid" id="fadd">Añadir fecha</button></div></div>`:''}
-  ${F.length?`<div class="cds">${F.map(f=>{const k=f.nx?diff(f.nx):null;const big=k===null?'✓':k===0?'¡Hoy!':k;
-    return `<div class="cdc ${k===0?'hoy':''} ${k===null?'past':''}"><div class="cdn">${esc(String(big))}${k>1?'<small>días</small>':k===1?'<small>día</small>':''}</div><div style="flex:1;min-width:0"><b>${esc(f.n)}</b><small>${f.nx?esc(fdL(f.nx))+(f.anual?' · cada año':''):'Ya pasó · '+esc(fdL(f.date))}</small></div><button class="x" data-delf="${f.id}" aria-label="Borrar fecha">${cdSure===f.id?'?':'×'}</button></div>`}).join('')}</div>`:'<p class="sub" style="margin-top:-6px">Pulsa + para añadir las fechas que esperáis con ganas: un viaje, un concierto, vuestro aniversario…</p>'}`;
+  ${F.length?`<div class="cds">${F.map(f=>{const k=f.nx?diff(f.nx):null;
+    return `<div class="tkc ${k===0?'hoy':''} ${k===null?'past':''}"><div class="stub">${k===null?'<b>✓</b><span>pasó</span>':k===0?'<b style="font-size:22px">¡Hoy!</b>':`<b>${k}</b><span>${k===1?'día':'días'}</span>`}</div><div class="tbody"><b>${esc(f.n)}</b><small>${f.nx?esc(fdL(f.nx))+(f.anual?' · cada año':''):'Ya pasó · '+esc(fdL(f.date))}</small></div><button class="x" data-delf="${f.id}" aria-label="Borrar fecha">${cdSure===f.id?'?':'×'}</button></div>`}).join('')}</div>`:'<p class="sub" style="margin-top:-6px">Pulsa + para añadir las fechas que esperáis con ganas: un viaje, un concierto, vuestro aniversario…</p>'}`;
 }
 
 /* ---------- Pestaña Nosotros ---------- */
