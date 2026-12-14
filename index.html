@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="azul-180.png">
 <link rel="icon" href="azul-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, calm, a little playful
    IDEA a soft paper fortune card that asks you questions and deals an answer
@@ -180,6 +180,24 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 </style>
 <style>
 .h2{font-size:20px;margin:28px 0 12px}
+.wishhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:32px}
+.wishhd span{font-weight:700;color:var(--mut);font-size:14px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));gap:16px 12px;padding:6px 2px 4px}
+.note{position:relative;color:#3b3233;border-radius:6px 6px 14px 6px;padding:20px 14px 12px;box-shadow:0 6px 14px -8px #0005,0 1px 0 #0001;display:flex;flex-direction:column;min-height:150px;transform:rotate(-1.4deg);transition:transform .2s}
+.note:nth-child(even){transform:rotate(1.3deg)}
+.note:hover{transform:rotate(0) scale(1.02)}
+.n0{background:#FFE5EC}.n1{background:#FEF1C8}.n2{background:#D3EADA}.n3{background:#E9DDF7}
+.tape{position:absolute;top:-9px;left:50%;width:56px;height:18px;margin-left:-28px;background:color-mix(in srgb,var(--a) 70%,#fff);opacity:.85;transform:rotate(-3deg);border-radius:2px}
+.nt2{margin:0;font:700 23px/1.15 Caveat,'Comic Sans MS',cursive;overflow-wrap:anywhere}
+.note small{display:block;margin-top:6px;font-size:12px;opacity:.6;font-weight:600}
+.nact{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:12px}
+.nbtn{white-space:nowrap;border:0;background:#ffffffb3;color:#3b3233;border-radius:99px;padding:7px 12px;font:700 13px Nunito,sans-serif;min-height:34px}
+.nx{border:0;background:none;color:#3b3233;opacity:.6;font:700 16px Nunito,sans-serif;min-width:34px;min-height:34px;border-radius:99px}
+.nx:hover{background:#ffffff80;opacity:1}
+.nadd{background:var(--card);color:var(--ink);border:2px dashed color-mix(in srgb,var(--a) 80%,var(--mut));box-shadow:none;transform:rotate(0)!important}
+.nadd textarea{width:100%;border:0;background:transparent;color:var(--ink);font:700 22px/1.15 Caveat,cursive;resize:none;padding:0;min-height:52px}
+.nadd textarea:focus{outline:none}
+.nadd .nbtn{background:var(--a);color:var(--fix);margin-top:auto;align-self:flex-start}
 .opt.jt{position:relative}
 .opt.jt .new{position:absolute;top:10px;right:10px;margin:0}
 .swipe{background:var(--soft);border-radius:26px;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;margin:10px 0 18px;touch-action:pan-y;user-select:none;transition:transform .25s;border:3px solid transparent;cursor:grab}
@@ -289,6 +307,8 @@ input.vin::-webkit-datetime-edit{padding:0}
 .quick{display:flex;flex-wrap:wrap;gap:6px}
 .quick button{border:0;background:var(--soft);border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px;min-height:40px}
 .quick button.on{background:var(--a);color:var(--fix)}
+.quick button.on{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--fix) 55%,transparent)}
+.quick button[disabled]{opacity:.4;cursor:default}
 .two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
 .place{background:var(--bg);border-radius:16px;padding:14px 16px;margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .place p{margin:0}
@@ -342,14 +362,14 @@ function applyCol(){const st=document.body.style,c=S.col;st.setProperty('--a',c.
 const DEFCATS=()=>({
  comer:{label:'Comidita',sub:'',qs:[
   {k:'momento',q:'¿Cuándo?',noAny:true,o:[['desayuno','Desayuno'],['almuerzo','Almuerzo'],['merienda','Merienda'],['cena','Cena']]},
-  {k:'tipo',q:'Tipo de comida',o:[['burger','Hamburguesas'],['italiana','Italiana'],['asiatica','Sushi'],['espanola','Tapas'],['chiringuito','Chiringuito'],['camperos','Camperos'],['otra','Otros'],['cafe','Café']]},
+  {k:'tipo',q:'Tipo de comida',o:[['burger','Hamburguesas'],['italiana','Italiana'],['asiatica','Sushi'],['espanola','Tapas'],['chiringuito','Chiringuito'],['camperos','Camperos'],['kebab','Kebab'],['otra','Otros'],['cafe','Café']]},
   {k:'distancia',q:'¿Cómo de lejos?',sub:'Que la gasolina está cara',type:'max',unit:'min',when:{momento:['almuerzo','cena']},o:[['10','Hasta 10 min'],['20','Hasta 20 min'],['30','Hasta 30 min']]},
   {k:'ambiente',q:'¿Cochecito o full sentados?',sub:'Pa saber si arreglarme o no',o:[['rapido','Cochecito'],['calma','Full sentados']]},
-  {k:'precio',q:'¿Cómo de tiesos estamos?',o:[['eco','Muy tiesos'],['medio','Normal'],['capricho','Tiramos la casa por la ventana']]}]},
+  {k:'precio',cum:true,q:'¿Cómo de tiesos estamos?',o:[['eco','Muy tiesos'],['medio','Normal'],['capricho','Tiramos la casa por la ventana']]}]},
  plan:{label:'Plan chill',sub:'',qs:[
   {k:'lugar',q:'¿Dentro o fuera?',sub:'Jsjsjs buena pregunta',o:[['dentro','Bajo techo'],['fuera','Al aire libre']]},
   {k:'energia',q:'¿Cuánta energía tenemos?',o:[['tranqui','Chill de cojones'],['marcha','Full de energía']]},
-  {k:'precio',q:'¿Presupuesto?',o:[['gratis','Gratis'],['poco','Poco'],['medio','Normal']]}]},
+  {k:'precio',cum:true,q:'¿Presupuesto?',o:[['gratis','Gratis'],['poco','Poco'],['medio','Normal']]}]},
  escapada:{label:'Escapada',sub:'',qs:[
   {k:'tiempo',q:'¿Qué nivel de escapamiento?',o:[['dia','Un día'],['finde','Fin de semana']]},
   {k:'estilo',q:'¿Qué nos apetece ver?',o:[['ciudad','Ciudad'],['pueblo','Pueblo'],['naturaleza','Naturaleza'],['playa','Playa']]}]}
@@ -365,16 +385,16 @@ const sp=s=>s?s.split(','):[];
 const r=(n,m,t,a,p,ex)=>({c:'comer',n,ex:!!ex,t:{momento:sp(m),tipo:sp(t),ambiente:sp(a),precio:sp(p)}});
 const pl=(n,l,e,p,ex)=>({c:'plan',n,ex:!!ex,t:{lugar:sp(l),energia:sp(e),precio:sp(p)}});
 const es=(n,t,s,ex)=>({c:'escapada',n,ex:!!ex,t:{tiempo:sp(t),estilo:sp(s)}});
-const MIN={"Bendito bocado": 15, "Burger King": 5, "Dak": 30, "Five Guys": 10, "Foster's Hollywood": 10, "McDonalds": 5, "X pecado": 15, "Alveograma": 20, "El panaro": 5, "La mafia": 15, "La piazza": 15, "Tiki": 10, "Tutto benne": 20, "Koi": 15, "Sushi Carlos Haya": 15, "Sushisom": 15, "Toyo": 20, "Astorga": 20, "Casa Lola": 20, "Cobos": 5, "La casita 33": 15, "La sartén de la abuela": 10, "La tasquita de en medio": 20, "Lo de Carmen": 15, "Morrofino": 5, "Niccia": 20, "Somtres": 5, "Taberna Mari Pili": 15, "Uvedoble": 25, "Verum": 20, "Los mellizos": 15, "Shamba": 5, "Eladio": 15, "La Pepa y sus pepitos": 15, "Mya": 25, "Kebab": 15, "Kudamm": 20,"Goiko":10,"Sushita":20,"Gusto":20,"La Paqa":15};
+const MIN={"Bendito bocado": 15, "Burger King": 5, "Dak": 30, "Five Guys": 10, "Foster's Hollywood": 10, "McDonalds": 5, "X pecado": 15, "Alveograma": 20, "El panaro": 5, "La mafia": 15, "La piazza": 15, "Tiki": 10, "Tutto benne": 20, "Koi": 15, "Sushi Carlos Haya": 15, "Sushisom": 15, "Toyo": 20, "Astorga": 20, "Casa Lola": 20, "Cobos": 5, "La casita 33": 15, "La sartén de la abuela": 10, "La tasquita de en medio": 20, "Lo de Carmen": 15, "Morrofino": 5, "Niccia": 20, "Somtres": 5, "Taberna Mari Pili": 15, "Uvedoble": 25, "Verum": 20, "Los mellizos": 15, "Shamba": 5, "Eladio": 15, "La Pepa y sus pepitos": 15, "Mya": 25, "Kebab": 15, "Kudamm": 20,"Goiko":10,"Sushita":20,"Gusto":20,"La Paqa":15,"Madre de Dios":15};
 const REMOVED=['Marbella','Museo'];
-const RENAME={'Sushi Carlos Haya':'Sushi Haya','Tiki':'Tiki Pinseria'};
-const LINKS={"Alveograma": "https://maps.app.goo.gl/NYcjbhmXLJiTLEnR8", "Astorga": "https://maps.app.goo.gl/2VdMPYzYjqqezx5H6", "Bendito bocado": "https://maps.app.goo.gl/G4DELoFkZqspHE3M9", "Burger King": "https://maps.app.goo.gl/57LBjrnLkBCsGzep6", "Casa Lola": "https://maps.app.goo.gl/kg4xuqVfedvFsgvt5", "Cobos": "https://maps.app.goo.gl/yBk6eXm5seNbaqQ66", "Dak": "https://maps.app.goo.gl/xLwQPYq2FNd99MTD8", "El panaro": "https://maps.app.goo.gl/nsYFRYQRCPxx9teKA", "Eladio": "https://maps.app.goo.gl/tKtgMdzRGPtViDKe9", "Five Guys": "https://maps.app.goo.gl/v6y8Kp6SYeuvt73j6", "Foster's Hollywood": "https://maps.app.goo.gl/7Yv3VKvqMcw8gqpK9", "Golden Stack": "https://maps.app.goo.gl/iM4oYMbYyZAb2GuS8", "Kebab": "https://maps.app.goo.gl/CfcQRmdx8zMQmQTp9", "Koi": "https://maps.app.goo.gl/m9McFbGtYYRULVGJ8", "Kudamm": "https://maps.app.goo.gl/rkmfe28aCQe4BjLd8", "La casita 33": "https://maps.app.goo.gl/3cUcQZQ4R8YAQZej6", "La colina beach": "https://maps.app.goo.gl/FKpqKpjbCz7zRKfFA", "La mafia": "https://maps.app.goo.gl/J7oD229D3NrfY4iG8", "La Pepa y sus pepitos": "https://maps.app.goo.gl/JxNVWKjAm83yAe7L7", "La piazza": "https://maps.app.goo.gl/q6DsMbLMtdTfsopcA", "La sartén de la abuela": "https://maps.app.goo.gl/G3mZ3i1gqXUADLXs5", "La tasquita de en medio": "https://maps.app.goo.gl/RAYVh3GrsSbitBRf6", "Lo de Carmen": "https://maps.app.goo.gl/dPbM9yeLQtCEem6a8", "Los mellizos": "https://maps.app.goo.gl/y7qy7unZtMnprPVe8", "McDonalds": "https://maps.app.goo.gl/zeVhAHJ4rmyeFkWc8", "Morrofino": "https://maps.app.goo.gl/282nNUKXHEqGgEhj7", "Munch": "https://maps.app.goo.gl/vaRPDUgcphch3A5Q7", "Mya": "https://maps.app.goo.gl/y6pA8TqWecpLHnYHA", "Niccia": "https://maps.app.goo.gl/Q2JYpa9kWptv9AH7A", "Shamba": "https://maps.app.goo.gl/weDyxcQYPRjGUiZYA", "Somtres": "https://maps.app.goo.gl/gimPDkRci8nuuLhdA", "Starbucks": "https://maps.app.goo.gl/3CeYLRu5noNczWRq8", "Sushi Haya": "https://maps.app.goo.gl/JFqsiZZX65ETczmk8", "Sushisom": "https://maps.app.goo.gl/UWLYTtPjat2Kh1MB7", "Taberna Mari Pili": "https://maps.app.goo.gl/AfBE87Lj4kYJAxDJ7", "Tejeringos": "https://maps.app.goo.gl/wESZvC5bGS3kqubP7", "Tiki Pinseria": "https://maps.app.goo.gl/g49HU1zG6gbmTZDZA", "Toyo": "https://maps.app.goo.gl/n1hRKnzFSxfK88EA8", "Tutto benne": "https://maps.app.goo.gl/kEKcYo8yfBcYZVP46", "Uvedoble": "https://maps.app.goo.gl/J2vE2sDT9Jd57mjC9", "Verum": "https://maps.app.goo.gl/zpngdHaq6crZFqtC6", "X pecado": "https://maps.app.goo.gl/GPqXMVMnVMrFgtbi6", "Goiko": "https://maps.app.goo.gl/HMRp5jpvth8eGmDc9", "Sushita": "https://maps.app.goo.gl/GsUq4cxCj2MA4mW77", "Gusto": "https://maps.app.goo.gl/b4V5FLjCuwcky27U6", "La Paqa": "https://maps.app.goo.gl/PaxGmRdTxk5RAALq9"};
+const RENAME={'Sushi Carlos Haya':'Sushi Haya','Tiki':'Tiki Pinseria','Kebab':'Kebab Turk'};
+const LINKS={"Alveograma": "https://maps.app.goo.gl/NYcjbhmXLJiTLEnR8", "Astorga": "https://maps.app.goo.gl/2VdMPYzYjqqezx5H6", "Bendito bocado": "https://maps.app.goo.gl/G4DELoFkZqspHE3M9", "Burger King": "https://maps.app.goo.gl/57LBjrnLkBCsGzep6", "Casa Lola": "https://maps.app.goo.gl/kg4xuqVfedvFsgvt5", "Cobos": "https://maps.app.goo.gl/yBk6eXm5seNbaqQ66", "Dak": "https://maps.app.goo.gl/xLwQPYq2FNd99MTD8", "El panaro": "https://maps.app.goo.gl/nsYFRYQRCPxx9teKA", "Eladio": "https://maps.app.goo.gl/tKtgMdzRGPtViDKe9", "Five Guys": "https://maps.app.goo.gl/v6y8Kp6SYeuvt73j6", "Foster's Hollywood": "https://maps.app.goo.gl/7Yv3VKvqMcw8gqpK9", "Golden Stack": "https://maps.app.goo.gl/iM4oYMbYyZAb2GuS8", "Koi": "https://maps.app.goo.gl/m9McFbGtYYRULVGJ8", "Kudamm": "https://maps.app.goo.gl/rkmfe28aCQe4BjLd8", "La casita 33": "https://maps.app.goo.gl/3cUcQZQ4R8YAQZej6", "La colina beach": "https://maps.app.goo.gl/FKpqKpjbCz7zRKfFA", "La mafia": "https://maps.app.goo.gl/J7oD229D3NrfY4iG8", "La Pepa y sus pepitos": "https://maps.app.goo.gl/JxNVWKjAm83yAe7L7", "La piazza": "https://maps.app.goo.gl/q6DsMbLMtdTfsopcA", "La sartén de la abuela": "https://maps.app.goo.gl/G3mZ3i1gqXUADLXs5", "La tasquita de en medio": "https://maps.app.goo.gl/RAYVh3GrsSbitBRf6", "Lo de Carmen": "https://maps.app.goo.gl/dPbM9yeLQtCEem6a8", "Los mellizos": "https://maps.app.goo.gl/y7qy7unZtMnprPVe8", "McDonalds": "https://maps.app.goo.gl/zeVhAHJ4rmyeFkWc8", "Morrofino": "https://maps.app.goo.gl/282nNUKXHEqGgEhj7", "Munch": "https://maps.app.goo.gl/vaRPDUgcphch3A5Q7", "Mya": "https://maps.app.goo.gl/y6pA8TqWecpLHnYHA", "Niccia": "https://maps.app.goo.gl/Q2JYpa9kWptv9AH7A", "Shamba": "https://maps.app.goo.gl/weDyxcQYPRjGUiZYA", "Somtres": "https://maps.app.goo.gl/gimPDkRci8nuuLhdA", "Starbucks": "https://maps.app.goo.gl/3CeYLRu5noNczWRq8", "Sushi Haya": "https://maps.app.goo.gl/JFqsiZZX65ETczmk8", "Sushisom": "https://maps.app.goo.gl/UWLYTtPjat2Kh1MB7", "Taberna Mari Pili": "https://maps.app.goo.gl/AfBE87Lj4kYJAxDJ7", "Tejeringos": "https://maps.app.goo.gl/wESZvC5bGS3kqubP7", "Tiki Pinseria": "https://maps.app.goo.gl/g49HU1zG6gbmTZDZA", "Toyo": "https://maps.app.goo.gl/n1hRKnzFSxfK88EA8", "Tutto benne": "https://maps.app.goo.gl/kEKcYo8yfBcYZVP46", "Uvedoble": "https://maps.app.goo.gl/J2vE2sDT9Jd57mjC9", "Verum": "https://maps.app.goo.gl/zpngdHaq6crZFqtC6", "X pecado": "https://maps.app.goo.gl/GPqXMVMnVMrFgtbi6", "Goiko": "https://maps.app.goo.gl/HMRp5jpvth8eGmDc9", "Sushita": "https://maps.app.goo.gl/GsUq4cxCj2MA4mW77", "Gusto": "https://maps.app.goo.gl/b4V5FLjCuwcky27U6", "La Paqa": "https://maps.app.goo.gl/PaxGmRdTxk5RAALq9", "Kebab Turk": "https://maps.app.goo.gl/BXo29g2geEnWuonh8", "La Canasta": "https://maps.app.goo.gl/QL9k6pwVu5kJUXM36", "Madre de Dios": "https://maps.app.goo.gl/KbmvDLc6jt6oPYS29"};
 const DEF=()=>[
  r('Uvedoble',AL,'espanola','calma','medio'),r('Alveograma',AL,'italiana','calma','medio'),r('McDonalds',AL,'burger','rapido','eco'),r('Burger King',AL,'burger','rapido','eco'),
  r('Cobos',AL,'espanola','calma','medio'),r('Morrofino',AL,'espanola','calma','medio'),r('Mya','cena','camperos','calma','eco'),r('Lo de Carmen',AL,'espanola','calma','medio'),
  r('La mafia',AL,'italiana','calma','medio'),r('Bendito bocado',AL,'burger','calma','medio'),r('Tutto benne',AL,'italiana','calma','medio'),r('Five Guys',AL,'burger','calma','medio'),
- r('Kebab',AL,'otra','rapido','eco'),r('Niccia',AL,'espanola','calma','medio'),r('Verum',AL,'espanola','calma','capricho'),r('Taberna Mari Pili',AL,'espanola','calma','medio'),
- r('La casita 33',AL,'espanola','calma','medio'),r('Koi',AL,'asiatica','calma','medio'),r('Toyo',AL,'asiatica','calma','medio'),r('Kudamm',AL,'otra','rapido','capricho'),
+ r('Kebab',AL,'kebab','','medio'),r('Niccia',AL,'espanola','calma','medio'),r('Verum',AL,'espanola','calma','capricho'),r('Taberna Mari Pili',AL,'espanola','calma','medio'),
+ r('La casita 33',AL,'espanola','calma','medio'),r('Koi',AL,'asiatica','calma','medio'),r('Toyo',AL,'asiatica','calma','medio'),r('Kudamm',AL,'otra','calma','capricho'),
  r('Dak',AL,'burger','calma','medio'),r('Tiki',AL,'italiana','calma','medio'),r('Casa Lola',AL,'espanola','calma','medio'),r('Sushi Carlos Haya',AL,'asiatica','calma','eco'),
  r('Sushisom',AL,'asiatica','calma','medio'),r('El panaro',AL,'italiana','calma','medio'),r("Foster's Hollywood",AL,'burger','calma','medio'),r('Shamba',AL,'chiringuito','calma','medio'),
  r('Los mellizos',AL,'chiringuito','calma','capricho'),r('X pecado',AL,'burger','calma','medio'),r('La piazza','cena','italiana','rapido','eco'),r('Astorga',AL,'espanola','calma','capricho'),
@@ -388,7 +408,8 @@ const DEF=()=>[
  r('La Pepa y sus pepitos',AL,'camperos','','eco'),r('Eladio',AL,'camperos','','eco'),
  es('Conil','dia,finde','playa,pueblo'),
  pl('Día de playa','fuera','tranqui','gratis'),es('Sierra Nevada (nieve)','dia,finde','naturaleza'),
- r('Goiko',AL,'burger','calma','medio'),r('Sushita',AL,'asiatica','calma','capricho'),r('Gusto',AL,'italiana','calma','medio'),r('La Paqa',AL,'burger','rapido','medio')
+ r('Goiko',AL,'burger','calma','medio'),r('Sushita',AL,'asiatica','calma','capricho'),r('Gusto',AL,'italiana','calma','medio'),r('La Paqa',AL,'burger','rapido','medio'),
+ r('La Canasta','desayuno,merienda','cafe','','medio'),r('Madre de Dios',AL,'kebab','','medio')
 ].map((x,i)=>{if(x.c==='comer')x.t.distancia=MIN[x.n]?[String(MIN[x.n])]:[];if(RENAME[x.n])x.n=RENAME[x.n];if(LINKS[x.n])x.url=LINKS[x.n];return {...x,id:'d'+i}}).filter(x=>!REMOVED.includes(x.n));
 
 const DEFVALES=()=>[
@@ -428,6 +449,10 @@ if(S.dv<23){const tq=S.cats.comer?.qs.find(q=>q.k==='tipo');if(tq)for(const o of
 if(S.dv<24){for(const i of S.items){if(i.c!=='comer')continue;if(RENAME[i.n])i.n=RENAME[i.n];if(LINKS[i.n]&&!i.url)i.url=LINKS[i.n]}for(const nw of DEF().filter(i=>['Goiko','Sushita','Gusto','La Paqa'].includes(i.n)))if(!S.items.some(i=>i.n===nw.n))S.items.push(nw);S.dv=24}
 if(S.dv<25){for(const i of S.items)if(i.c==='comer'&&MIN[i.n]&&!(i.t.distancia||[]).length)i.t.distancia=[String(MIN[i.n])];S.dv=25}
 if(S.dv<26){if(!Array.isArray(S.deseos))S.deseos=[];if(!S.logros)S.logros={};if(!S.geo)S.geo={};S.dv=26}
+if(S.dv<27){const tq=S.cats.comer?.qs.find(q=>q.k==='tipo');if(tq&&!tq.o.some(o=>o[0]==='kebab')){const oi=tq.o.findIndex(o=>o[0]==='otra');tq.o.splice(oi<0?tq.o.length:oi,0,['kebab','Kebab'])}
+  for(const c of ['comer','plan']){const pq=S.cats[c]?.qs.find(q=>q.k==='precio');if(pq)pq.cum=true}
+  for(const i of S.items){if(i.c!=='comer')continue;if(i.n==='Kebab'&&String(i.id).startsWith('d')){i.n='Kebab Turk';i.t.tipo=['kebab'];i.t.ambiente=[];i.t.precio=['medio'];i.url=LINKS['Kebab Turk']}if(i.n==='Kudamm'&&String(i.id).startsWith('d'))i.t.ambiente=['calma']}
+  for(const nw of DEF().filter(i=>['La Canasta','Madre de Dios'].includes(i.n)))if(!S.items.some(i=>i.n===nw.n))S.items.push(nw);S.dv=27}
 let syncPush=null;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(syncPush)syncPush()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -446,7 +471,7 @@ const isTried=(i,ts)=>!!i.tried||(ts||triedSet()).has(i.n.toLowerCase());
 let onlyNew=lsGet('decisor.nuevos')==='1';
 const ruletaOn=()=>lsGet('decisor.ruleta')!=='0';
 const pool=(c,a)=>{const ts=onlyNew?triedSet():null;return pool0(c,a).filter(i=>!onlyNew||!isTried(i,ts))};
-const pool0=(c,a)=>{const qm=Object.fromEntries((S.cats[c]?.qs||[]).map(q=>[q.k,q]));return S.items.filter(i=>i.c===c&&Object.entries(a).every(([k,v])=>{const t=i.t[k]||[];if(v==='*'||!t.length)return true;return qm[k]?.type==='max'?+t[0]<=+v:t.includes(v)}))};
+const pool0=(c,a)=>{const qm=Object.fromEntries((S.cats[c]?.qs||[]).map(q=>[q.k,q]));return S.items.filter(i=>i.c===c&&Object.entries(a).every(([k,v])=>{const t=i.t[k]||[];if(v==='*'||!t.length)return true;const q=qm[k];if(q?.type==='max')return +t[0]<=+v;if(q?.cum){const ix=x=>q.o.findIndex(o=>o[0]===x);const lim=ix(v);return lim<0?t.includes(v):t.some(x=>{const j=ix(x);return j>=0&&j<=lim})}return t.includes(v)}))};
 
 function nextQ(){
   for(const q of S.cats[cat].qs){
@@ -464,7 +489,7 @@ function nextQ(){
 
 const forBanner=()=>forVale&&draft?`<div class="forv"><span>Eligiendo para tu vale por ${esc(draft.n)}</span><button class="ghost" id="fvback">Volver al vale</button></div>`:'';
 /* ---------- Decidir juntos: Match y Votación (cada móvil escribe solo su campo) ---------- */
-let jv=null,jSel={cat:null,m:null},jOpts=[];
+let jv=null,jSel={cat:null,m:null,mode:'auto',picked:[]},jOpts=[];
 const JL=()=>(window.SY&&SY.live)||{};
 const jParse=x=>{try{return JSON.parse(x)}catch(e){return null}};
 const jSess=k=>jParse(JL()[k]);
@@ -497,14 +522,25 @@ function jPicker(kind){
 const jPool=()=>{if(!jSel.cat)return[];const a={};if(jSel.m)a.momento=jSel.m;return pool0(jSel.cat,a)};
 function renderJuntos(){
   const back='<button class="link" id="jback">← Volver</button>';
-  if(jv==='match-new'){
-    const n=jPool().length;
-    app.innerHTML=`${back}<h1 class="q">Nuevo Match</h1><p class="sub">Os saldrán los mismos sitios a los dos. Al final veréis en cuáles habéis coincidido.</p>${jPicker()}
-    <div class="row"><button class="solid" id="jmgo" ${n?'':'disabled'}>Empezar${n?' con '+Math.min(n,15)+' sitios':''}</button></div>`;return}
-  if(jv==='vote-new'){
-    app.innerHTML=`${back}<h1 class="q">Votación rápida</h1><p class="sub">Elige de qué y el Ninot saca 3 opciones. Luego votáis los dos.</p>${jPicker()}
-    ${jOpts.length?`<ul class="ulist" style="margin-top:14px">${jOpts.map((n,i)=>`<li class="li"><span class="num" style="width:34px;height:34px;font-size:15px">${i+1}</span><b style="flex:1">${esc(n)}</b></li>`).join('')}</ul>
-    <div class="row"><button class="solid" id="jvgo">Enviar votación</button><button class="ghost" id="jvre">Otras 3</button></div>`:''}`;return}
+  if(jv==='match-new'||jv==='vote-new'){
+    const isM=jv==='match-new',MAX=isM?5:3,P=jPool();
+    const head=isM?'<h1 class="q">Nuevo Match</h1><p class="sub">Os saldrán los mismos sitios a los dos. Al final veréis en cuáles habéis coincidido.</p>':'<h1 class="q">Votación rápida</h1><p class="sub">Elegid entre 3 opciones. Votáis los dos y gana la más votada.</p>';
+    let body='';
+    if(jSel.cat&&P.length){
+      body+=`<p class="fl">¿Quién elige las opciones?</p><div class="quick"><button data-jmode="auto" class="${jSel.mode!=='manual'?'on':''}">Que elija el Ninot</button><button data-jmode="manual" class="${jSel.mode==='manual'?'on':''}">Las elijo yo</button></div>`;
+      if(jSel.mode==='manual'){
+        const pk=jSel.picked,full=pk.length>=MAX,gq=S.cats[jSel.cat].qs.find(q=>q.k==='tipo');
+        const groups=gq?gq.o.map(o=>[o[1],P.filter(i=>(i.t.tipo||[]).includes(o[0]))]).concat([['',P.filter(i=>!(i.t.tipo||[]).length)]]):[['',P]];
+        body+=`<p class="sub" style="margin:12px 0 4px">Marca hasta ${MAX}. Llevas <b>${pk.length}</b>.</p>${groups.filter(g=>g[1].length).map(([t,arr])=>`${t?`<p class="fl" style="margin:14px 0 4px">${esc(t)}</p>`:''}<div class="quick">${arr.sort((a,b)=>a.n.localeCompare(b.n,'es')).map(i=>{const on=pk.includes(i.n);return `<button data-jpk="${esc(i.n)}" class="${on?'on':''}" ${!on&&full?'disabled':''}>${on?'✓ ':''}${esc(i.n)}</button>`}).join('')}</div>`).join('')}
+        <div class="row"><button class="solid" id="${isM?'jmgo':'jvgo'}" ${pk.length>=2?'':'disabled'}>${isM?'Empezar Match':'Enviar votación'}${pk.length?' ('+pk.length+')':''}</button></div>`;
+      }else if(isM){
+        body+=`<div class="row"><button class="solid" id="jmgo">Empezar con ${Math.min(P.length,5)} sitios al azar</button></div>`;
+      }else{
+        body+=`<ul class="ulist" style="margin-top:14px">${jOpts.map((n,i)=>`<li class="li"><span class="num" style="width:34px;height:34px;font-size:15px">${i+1}</span><b style="flex:1">${esc(n)}</b></li>`).join('')}</ul>
+        <div class="row"><button class="solid" id="jvgo">Enviar votación</button><button class="ghost" id="jvre">Otras 3</button></div>`;
+      }
+    }else if(jSel.cat)body='<p class="sub">No hay sitios con eso.</p>';
+    app.innerHTML=`${back}${head}${jPicker()}${body}`;return}
   if(jv==='match'){
     const s=jSess('jm');if(!s){jv='match-new';return renderJuntos()}
     let my=jMine('jmv_');if(!my||my.sid!==s.id)my={sid:s.id,v:{}};
@@ -545,20 +581,22 @@ function swipeInit(){const c=document.getElementById('swc');if(!c)return;let x0=
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)}
 function jClick(b){
   const d=b.dataset;
-  if(d.j){if(!jOn())return true;jSel={cat:null,m:null};jOpts=[];const p=jPending();
+  if(d.j){if(!jOn())return true;jSel={cat:null,m:null,mode:'auto',picked:[]};jOpts=[];const p=jPending();
     if(d.j==='match')jv=(p.m||jFresh(jSess('jm'))&&jMine('jmv_')?.sid===jSess('jm').id)?'match':'match-new';
     else jv=(p.v||jFresh(jSess('jv'))&&jMine('jvv_')?.sid===jSess('jv').id)?'vote':'vote-new';
     renderJuntos();window.scrollTo(0,0);return true}
   if(b.id==='jback'){jv=null;render();return true}
-  if(d.jc){jSel.cat=d.jc;jSel.m=null;if(jv==='vote-new')jOpts=shuffle(jPool()).slice(0,3).map(i=>i.n);renderJuntos();return true}
-  if(d.jm!==undefined){jSel.m=d.jm;if(jv==='vote-new')jOpts=shuffle(jPool()).slice(0,3).map(i=>i.n);renderJuntos();return true}
+  if(d.jc){jSel.cat=d.jc;jSel.m=null;jSel.picked=[];if(jv==='vote-new')jOpts=shuffle(jPool()).slice(0,3).map(i=>i.n);renderJuntos();return true}
+  if(d.jm!==undefined){jSel.m=d.jm;jSel.picked=[];if(jv==='vote-new')jOpts=shuffle(jPool()).slice(0,3).map(i=>i.n);renderJuntos();return true}
+  if(d.jmode){jSel.mode=d.jmode;renderJuntos();return true}
+  if(d.jpk!==undefined){const k=jSel.picked.indexOf(d.jpk);if(k>=0)jSel.picked.splice(k,1);else jSel.picked.push(d.jpk);renderJuntos();return true}
   if(b.id==='jvre'){jOpts=shuffle(jPool()).slice(0,3).map(i=>i.n);renderJuntos();return true}
-  if(b.id==='jmgo'){const items=shuffle(jPool()).slice(0,15).map(i=>i.n);const s={id:uid('m'),cat:jSel.cat,label:S.cats[jSel.cat].label,items,by:dev,ts:Date.now()};jWrite('jm',s);jWrite('jmv_'+dev,{sid:s.id,v:{}});jv='match';renderJuntos();toast('Match enviado. Avisa a tu pareja para que entre a votar.');return true}
-  if(b.id==='jvgo'){const s={id:uid('v'),cat:jSel.cat,opts:jOpts,by:dev,ts:Date.now()};jWrite('jv',s);jv='vote';renderJuntos();toast('Votación enviada');return true}
+  if(b.id==='jmgo'){const items=jSel.mode==='manual'?shuffle(jSel.picked):shuffle(jPool()).slice(0,5).map(i=>i.n);if(items.length<1)return true;const s={id:uid('m'),cat:jSel.cat,label:S.cats[jSel.cat].label,items,by:dev,ts:Date.now()};jWrite('jm',s);jWrite('jmv_'+dev,{sid:s.id,v:{}});jv='match';renderJuntos();toast('Match enviado. Avisa a tu pareja para que entre a votar.');return true}
+  if(b.id==='jvgo'){const opts=jSel.mode==='manual'?jSel.picked.slice():jOpts;if(opts.length<2)return true;const s={id:uid('v'),cat:jSel.cat,opts,by:dev,ts:Date.now()};jWrite('jv',s);jv='vote';renderJuntos();toast('Votación enviada');return true}
   if(d.jvote!==undefined){jVote(d.jvote);return true}
   if(d.jpick!==undefined){const s=jSess('jv');jWrite('jvv_'+dev,{sid:s.id,i:+d.jpick});renderJuntos();return true}
-  if(b.id==='jmnew'){jv='match-new';jSel={cat:null,m:null};renderJuntos();return true}
-  if(b.id==='jvnew'){jv='vote-new';jSel={cat:null,m:null};jOpts=[];renderJuntos();return true}
+  if(b.id==='jmnew'){jv='match-new';jSel={cat:null,m:null,mode:'auto',picked:[]};renderJuntos();return true}
+  if(b.id==='jvnew'){jv='vote-new';jSel={cat:null,m:null,mode:'auto',picked:[]};jOpts=[];renderJuntos();return true}
   return false;
 }
 
@@ -800,9 +838,13 @@ function drawMap(list){
 /* ---------- Lista de deseos ---------- */
 function deseosHTML(){
   const L=S.deseos||[];
-  return `<h2 class="h2">Lista de deseos</h2><p class="sub" style="margin-top:-6px">Planes que queremos hacer algún día.</p>
-  ${L.length?`<ul class="list wish">${L.map(x=>`<li><span style="flex:1;padding:10px 0;font-weight:600;overflow-wrap:anywhere">${esc(x.t)}</span><button class="ghost sm" data-mkvale="${x.id}">Hacer vale</button><button class="x" data-delwish="${x.id}" aria-label="Quitar deseo">${sure==='w:'+x.id?'?':'×'}</button></li>`).join('')}</ul>`:''}
-  <div class="add2" style="margin-top:10px"><input class="vin" id="wishin" placeholder="Por ejemplo: Ver la aurora boreal" data-enter="wishadd"><button class="ghost" id="wishadd">Añadir</button></div>`;
+  const fd=x=>x?pd(x).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'';
+  return `<div class="wishhd"><h2 class="h2" style="margin:0">Lista de deseos</h2><span>${L.length?L.length+(L.length>1?' deseos':' deseo'):''}</span></div>
+  <p class="sub" style="margin:4px 0 14px">Planes que queremos hacer algún día.</p>
+  <div class="board">${L.map((x,i)=>`<div class="note n${i%4}"><i class="tape"></i><p class="nt2">${esc(x.t)}</p>${x.d?`<small>Apuntado el ${esc(fd(x.d))}</small>`:''}
+    <div class="nact"><button class="nbtn" data-mkvale="${x.id}">Hacer vale</button><button class="nx" data-delwish="${x.id}" aria-label="Quitar deseo">${sure==='w:'+x.id?'¿Seguro?':'×'}</button></div></div>`).join('')}
+    <div class="note nadd"><p class="nt2" style="margin-bottom:8px">Nuevo deseo</p><textarea id="wishin" rows="2" placeholder="Ver la aurora boreal…"></textarea><button class="nbtn" id="wishadd">Pegar en el tablero</button></div>
+  </div>`;
 }
 
 /* ---------- Logros ---------- */
@@ -899,7 +941,7 @@ V.addEventListener('click',e=>{
     o.addEventListener('click',ev=>{const t=ev.target.closest('[data-big]');if(!t)return;const im=t.querySelector('img');if(!im||!im.src)return;const lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img alt=""><button aria-label="Cerrar">✕</button><figcaption></figcaption>';lb.querySelector('img').src=im.src;lb.querySelector('figcaption').textContent=t.dataset.cap||'';lb.onclick=()=>lb.remove();document.body.appendChild(lb)});
     document.body.appendChild(o);for(const im of o.querySelectorAll('img[data-ph]'))phGet(im.dataset.ph).then(x=>{if(x)im.src=x});return}
   if(d.hs){histSort=d.hs;renderVales();return}
-  if(b.id==='wishadd'){const inp=document.getElementById('wishin'),v=inp.value.trim();if(!v){inp.focus();return}(S.deseos=S.deseos||[]).push({id:uid('w'),t:v});save();renderVales();document.getElementById('wishin').focus();return}
+  if(b.id==='wishadd'){const inp=document.getElementById('wishin'),v=inp.value.trim();if(!v){inp.focus();return}(S.deseos=S.deseos||[]).push({id:uid('w'),t:v,d:today()});save();renderVales();document.getElementById('wishin').focus();return}
   if(d.delwish){if(sure==='w:'+d.delwish){S.deseos=S.deseos.filter(x=>x.id!==d.delwish);sure=null;save()}else sure='w:'+d.delwish;renderVales();return}
   if(d.mkvale){const w=S.deseos.find(x=>x.id===d.mkvale);let n=w.t.replace(/^vale por\s+/i,'');n=n.charAt(0).toUpperCase()+n.slice(1);S.vales.push({id:uid('v'),n});S.deseos=S.deseos.filter(x=>x.id!==w.id);save();renderVales();toast('Ya tenéis el vale por «'+n+'»');return}
   if(d.cv){calView=d.cv;renderVales();return}
@@ -1048,7 +1090,7 @@ veil.addEventListener('click',e=>{
   else if(b.id==='bkdl'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ninot-copia-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();bkMsg('Copia descargada. Si no ves el archivo, usa «Copiar al portapapeles».');return}
   else if(b.id==='bkcp'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>bkMsg('Copiada. Pégala en una nota o mándatela por WhatsApp para guardarla.'),()=>bkMsg('No se pudo copiar en este navegador. Prueba con «Descargar copia».'));return}
   else if(b.id==='bkpaste'){restore(document.getElementById('bktxt').value);return}
-  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:26,deseos:S.deseos||[],logros:S.logros||{},geo:S.geo||{},vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
+  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:27,deseos:S.deseos||[],logros:S.logros||{},geo:S.geo||{},vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
   else return;
   save();renderSet();
   if(d.addo)document.getElementById('no'+d.addo)?.focus();
