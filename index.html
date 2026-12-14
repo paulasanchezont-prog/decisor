@@ -90,10 +90,13 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 <style>
 .nav{max-width:640px;margin:14px auto 0;padding:0 16px}
 .nav div{display:flex;background:var(--soft);border-radius:99px;padding:4px;gap:4px}
-.nav button{flex:1;border:0;background:none;border-radius:99px;min-height:44px;font-weight:700}
+.nav button{flex:1;border:0;background:none;border-radius:99px;min-height:44px;font-weight:700;font-size:15px;padding:0 4px;position:relative}
+.nav button.dotb::after{content:"";position:absolute;top:8px;right:10%;width:9px;height:9px;border-radius:50%;background:#e8837a}
+@media(max-width:440px){.nav button{font-size:13px;white-space:nowrap;padding:0 2px}.nav div{gap:2px}}
+[hidden]{display:none!important}
 .nav button.on{background:var(--card);box-shadow:0 1px 4px #0002}
 </style>
-<nav class="nav"><div id="nav"><button data-view="decidir" class="on">Decidir</button><button data-view="vales">Canjear vale</button><button data-view="recuerdos">Recuerdos</button></div></nav>
+<nav class="nav"><div id="nav"><button data-view="decidir" class="on">Decidir</button><button data-view="vales">Canjear vale</button><button data-view="recuerdos">Recuerdos</button><button data-view="buzon">Buzón</button></div></nav>
 <main><section class="card" id="app" aria-live="polite"></section><section class="card" id="vales" hidden></section></main>
 
 <style>
@@ -180,6 +183,32 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 </style>
 <style>
 .h2{font-size:20px;margin:28px 0 12px}
+.cdown{display:flex;gap:14px;align-items:center;background:var(--a);color:var(--fix);border-radius:20px;padding:12px 16px;margin-bottom:18px}
+.cdn{font:700 34px/1 Quicksand,sans-serif;text-align:center;min-width:56px}
+.cdn small{display:block;font-size:12px;font-weight:700;margin-top:2px}
+.cdown span{display:block;font-size:13px;font-weight:600;opacity:.75}
+.cdown b{display:block;font:700 17px/1.2 Quicksand,sans-serif}
+.cdown>div>small{display:block;font-size:12px;opacity:.75;margin-top:2px}
+.pqc{background:var(--soft);border-radius:22px;padding:18px 18px 16px}
+.pql{font-size:13px;font-weight:700;color:var(--mut)}
+.pqc h2{margin:4px 0 12px;font-size:clamp(22px,5.5vw,28px);line-height:1.15}
+.ans{background:var(--card);border-radius:14px;padding:10px 14px;margin-top:8px}
+.ans b{font-size:13px;color:var(--mut)}.ans p{margin:2px 0 0}
+.pa{margin:4px 0 0;font-size:15px}.pa span{font-weight:700}
+.write{background:var(--bg);border-radius:18px;padding:12px}
+.env{display:grid;gap:8px}
+.envc{display:flex;gap:12px;align-items:center;background:var(--bg);border:0;border-radius:16px;padding:12px 14px;text-align:left;color:inherit;font:inherit;width:100%}
+.envc svg{width:44px;height:32px;flex:none}
+.envc b{display:block;font-size:15px}.envc small{display:block;color:var(--mut);font-size:13px}
+.envc.new2{background:var(--soft);cursor:pointer;animation:wig 2.4s ease-in-out infinite}
+.envc.lock{opacity:.85}
+@keyframes wig{0%,90%,100%{transform:none}93%{transform:rotate(-1.5deg)}96%{transform:rotate(1.5deg)}}
+.paper{background:#fffdf6;color:#3b3233;border-radius:6px 6px 16px 6px;padding:16px 16px 12px;box-shadow:0 6px 14px -8px #0005;background-image:repeating-linear-gradient(transparent 0 27px,#e8e2d4 27px 28px);line-height:28px}
+.paper p{margin:0;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.paper small{display:block;text-align:right;font-weight:700;opacity:.6;font-size:12px;line-height:1.4;margin-top:4px}
+.qzb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qzb .solid{min-height:64px;font-size:17px}
+.okc{color:#3c9a6a;font-weight:700;font-size:18px}.koc{color:#d0675c;font-weight:700;font-size:18px}
 .wishhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:32px}
 .wishhd span{font-weight:700;color:var(--mut);font-size:14px}
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));gap:16px 12px;padding:6px 2px 4px}
@@ -211,6 +240,9 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .cmh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:28px 0 12px;flex-wrap:wrap}
 .cmseg{flex:none}
 .cmseg button{flex:none;padding:0 14px;min-height:38px;font-size:14px}
+.srch{width:40px;height:40px;flex:none}
+.srch.on{background:var(--a);color:var(--fix)}
+.srch svg{width:20px;height:20px}
 .cal2{background:var(--bg);border-radius:20px;padding:12px}
 .calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .calh b{font:700 18px Quicksand,sans-serif}
@@ -342,6 +374,7 @@ details.hist summary{cursor:pointer;font-weight:700;min-height:44px;display:flex
     <details class="ps"><summary>Categorías, sitios y preguntas</summary><div class="psb"><div class="seg" id="tabs"></div><div class="sub2" id="sub2"></div><div id="sbody"></div></div></details>
     <details class="ps"><summary>Vales</summary><div class="psb" id="vset"></div></details>
     <details class="ps"><summary>Al decidir</summary><div class="psb" id="pdec"></div></details>
+    <details class="ps"><summary>Nosotros y fechas importantes</summary><div class="psb" id="pnos"></div></details>
     <details class="ps"><summary>Calendario</summary><div class="psb" id="pcal"></div></details>
     <details class="ps"><summary>Compartir con otra persona</summary><div class="psb"><div id="share"></div></div></details>
     <details class="ps"><summary>Copia de seguridad</summary><div class="psb" id="pbk"></div></details>
@@ -463,6 +496,7 @@ if(S.dv<28){const pq=S.cats.plan?.qs.find(q=>q.k==='precio');if(pq)for(const o o
 if(S.dv<29){const aq=S.cats.comer?.qs.find(q=>q.k==='ambiente');if(aq&&!aq.when)aq.when={momento:['almuerzo','cena']};for(const nw of DEF().filter(i=>['Terra mia','Portofino trattoria'].includes(i.n)))if(!S.items.some(i=>i.n===nw.n))S.items.push(nw);S.dv=29}
 if(S.dv<30){const fix={'Tardeo':['lugar',['fuera']],'Antequera y el Torcal':['estilo',['pueblo','naturaleza']],'Nerja':['estilo',['playa']]};for(const i of S.items){const f=fix[i.n];if(f&&String(i.id).startsWith('d'))i.t[f[0]]=f[1]}const nn=["Karaoke", "Picnic en el parque", "Ruta en bici", "Kayak o paddle surf", "Spa", "Juegos de mesa en un bar", "Concierto", "Teatro o monólogo", "Senderismo", "Minigolf", "Bioparc o acuario", "Clase de cerámica", "Setenil de las Bodegas", "Mijas Pueblo", "Júzcar", "Grazalema", "Córdoba", "Sevilla", "Cádiz", "Tarifa", "Las Alpujarras", "Cabo de Gata", "Gibraltar", "Tánger"];for(const nw of DEF().filter(i=>nn.includes(i.n)))if(!S.items.some(i=>i.n===nw.n))S.items.push(nw);S.dv=30}
 if(S.dv<31){S.items=S.items.filter(i=>!(String(i.id).startsWith('d')&&REMOVED.includes(i.n)));for(const i of S.items)if(i.n==='Clase de cerámica'&&String(i.id).startsWith('d'))i.n='Cerámica';for(const nw of DEF().filter(i=>['Pintar cuadros','Juego de preguntas'].includes(i.n)))if(!S.items.some(i=>i.n===nw.n))S.items.push(nw);S.dv=31}
+if(S.dv<32){if(!Array.isArray(S.nombres))S.nombres=['',''];if(!Array.isArray(S.fechas))S.fechas=[];S.dv=32}
 return S.dv!==before}
 migrate();
 let syncPush=null;
@@ -628,7 +662,7 @@ function render(){
   if(jv){renderJuntos();return}
   if(cat&&!S.cats[cat])cat=null;
   if(!cat){
-    app.innerHTML=forBanner()+`<div class="steps"><i class="on"></i><i></i><i></i></div>
+    app.innerHTML=forBanner()+countdownHTML()+`<div class="steps"><i class="on"></i><i></i><i></i></div>
     <h1 class="q">¿Qué hacemos hoy?</h1><p class="sub">Elige que no te oigo.</p>
     <div class="opts">${Object.entries(S.cats).map(([k,c])=>`<button class="opt big" data-cat="${k}">${ICONS[k]||ICONS.otra}<b>${esc(c.label)}</b><small>${esc(c.sub||'')}</small></button>`).join('')}</div>
     <label class="tog"><input type="checkbox" id="onlynew" ${onlyNew?'checked':''}><span>Solo sitios que no hemos probado</span></label>
@@ -750,6 +784,7 @@ function upCard(c){
 }
 
 function renderVales(){
+  if(view==='buzon'){renderBuzon();return}
   if(view==='recuerdos'){renderRec();return}
   if(draft){renderForm();return}
   const up=S.canjes.filter(c=>c.status==='pendiente').sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
@@ -772,7 +807,8 @@ function renderVales(){
   hydrate();
 }
 
-let recYear='todo',sumOpen=false,galHTML='';
+function recFilter(){if(!recS)return;const q=recQ.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');let n=0;for(const m of V.querySelectorAll('.mc')){const ok=!q||m.dataset.s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q);m.hidden=!ok;if(ok)n++}const e=document.getElementById('recn');if(e)e.hidden=n>0}
+let recS=false,recQ='',recYear='todo',sumOpen=false,galHTML='';
 const memCard=c=>doneId===c.id?upCard(c):`<div class="up"><div class="cal" style="opacity:.75"><b>${pd(c.date).getDate()}</b><span>${pd(c.date).toLocaleDateString('es-ES',{month:'short',year:'2-digit'})}</span></div><div style="flex:1;min-width:0"><h3>Vale por ${esc(c.n.toLowerCase())}</h3><p>${esc(fmt(c.date))}${c.place?' · '+esc(c.place):''}</p>${c.rating?`<p class="cd" aria-label="${c.rating} de 5">${stars(c.rating)}</p>`:''}${c.memory?`<p class="nt">${esc(c.memory)}</p>`:''}${(c.photos||[]).length?`<div class="phs">${c.photos.map(id=>`<button class="ph" data-big="${esc(id)}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:''}<div class="acts"><button class="link" data-done="${c.id}">Editar recuerdo</button><button class="link danger" data-delmem="${c.id}">${sure==='r:'+c.id?'¿Seguro?':'Borrar recuerdo'}</button></div></div></div>`;
 function renderRec(){
   const all=S.canjes.filter(c=>c.status==='hecho');
@@ -802,11 +838,12 @@ function renderRec(){
   ${logrosHTML()}
   <div class="cmh"><h2 class="h2" style="margin:0">${calView==='map'?'Mapa':'Calendario'}</h2><div class="seg cmseg"><button data-cv="cal" class="${calView==='cal'?'on':''}">Calendario</button><button data-cv="map" class="${calView==='map'?'on':''}">Mapa</button></div></div>
   ${calView==='cal'?calHTML():'<div id="mapbox"></div>'}
-  <h2 class="h2">Todos los recuerdos</h2>
+  <div class="cmh"><h2 class="h2" style="margin:0">Todos los recuerdos</h2><button class="icon srch ${recS?'on':''}" id="recsrch" aria-label="Buscar recuerdos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button></div>
+  ${recS?`<input class="vin" id="recq" type="search" placeholder="Busca por vale, sitio, reseñita o fecha…" autocomplete="off" value="${esc(recQ)}" style="margin-bottom:10px"><p class="sub" id="recn" hidden>No hay recuerdos con eso.</p>`:''}
   <div class="quick" style="margin-bottom:12px"><button data-hs="fecha" class="${histSort==='fecha'?'on':''}">Por fecha</button><button data-hs="nota" class="${histSort==='nota'?'on':''}">Por puntuación</button></div>
-  ${hist.map(memCard).join('')}`
+  ${hist.map(c=>`<div class="mc" data-s="${esc([c.n,c.place,c.memory,c.note,fmt(c.date),c.date].filter(Boolean).join(' ').toLowerCase())}">${memCard(c)}</div>`).join('')}`
   :'<p class="sub">Aquí se guardan los vales que vayamos disfrutando, con sus estrellas, su reseñita y sus fotos. Canjea uno y, cuando lo hayáis hecho, pulsa «Hecho».</p><div class="row"><button class="solid" id="tovales">Ir a canjear un vale</button></div>'+logrosHTML()}`;
-  flashRec=false;hydrate();drawMap(list);
+  flashRec=false;hydrate();drawMap(list);recFilter();
   const sd=V.querySelector('.sumd');if(sd)sd.addEventListener('toggle',()=>{sumOpen=sd.open});
 }
 
@@ -944,6 +981,7 @@ function renderForm(){
 const syncDraft=()=>{if(!draft)return;const g=id=>document.getElementById(id);if(g('vdate')){draft.date=g('vdate').value;draft.time=g('vtime').value;draft.place=g('vplace').value.trim();draft.note=g('vnote').value.trim()}};
 
 V.addEventListener('click',e=>{
+  {const bb=e.target.closest('button');if(bb&&view==='buzon'&&buzonClick(bb))return}
   const cl=e.target.closest('a[data-calcopy]');
   if(cl){const c=S.canjes.find(x=>x.id===cl.dataset.calcopy);try{navigator.clipboard.writeText(calText(c)).then(()=>toast('Datos copiados. En Calendario pulsa + y pégalos.'),()=>{})}catch(err){}return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -954,6 +992,7 @@ V.addEventListener('click',e=>{
   if(b.id==='wishadd'){const inp=document.getElementById('wishin'),v=inp.value.trim();if(!v){inp.focus();return}(S.deseos=S.deseos||[]).push({id:uid('w'),t:v,d:today()});save();renderVales();document.getElementById('wishin').focus();return}
   if(d.delwish){if(sure==='w:'+d.delwish){S.deseos=S.deseos.filter(x=>x.id!==d.delwish);sure=null;save()}else sure='w:'+d.delwish;renderVales();return}
   if(d.mkvale){const w=S.deseos.find(x=>x.id===d.mkvale);let n=w.t.replace(/^vale por\s+/i,'');n=n.charAt(0).toUpperCase()+n.slice(1);S.vales.push({id:uid('v'),n});S.deseos=S.deseos.filter(x=>x.id!==w.id);save();renderVales();toast('Ya tenemos el vale por «'+n+'»');return}
+  if(b.id==='recsrch'){recS=!recS;if(!recS)recQ='';renderVales();if(recS){const i=document.getElementById('recq');if(i)i.focus()}return}
   if(d.cv){calView=d.cv;renderVales();return}
   if(d.cnav){const [y,m]=calM.split('-').map(Number);const dt=new Date(y,m-1+(+d.cnav),1);calM=dt.getFullYear()+'-'+p2(dt.getMonth()+1);calDay=null;renderVales();return}
   if(d.cday){calDay=calDay===d.cday?null:d.cday;renderVales();return}
@@ -1015,6 +1054,143 @@ V.addEventListener('change',async e=>{
   phBusy=false;renderVales();
 });
 
+/* ---------- Nosotros: quién es cada móvil y datos propios de cada persona ---------- */
+const ME=()=>{const v=lsGet('decisor.yo');return v==='0'||v==='1'?+v:null};
+const NM=i=>((S.nombres||[])[i]||'').trim()||(i===0?'Persona 1':'Persona 2');
+const OTHN=()=>ME()===null?'la otra persona':NM(1-ME());
+const myKey=()=>'decisor.my.'+ME();
+const emptyMy=()=>({notas:[],preg:{},reads:{},quiz:{self:{},guess:{}}});
+let MY=emptyMy();
+function loadMy(){MY=emptyMy();if(ME()===null)return;try{const o=JSON.parse(localStorage.getItem(myKey()));if(o)MY=Object.assign(emptyMy(),o)}catch(e){}MY.quiz=Object.assign({self:{},guess:{}},MY.quiz||{})}
+loadMy();
+let myT=null;
+function saveMy(){if(ME()===null)return;try{localStorage.setItem(myKey(),JSON.stringify(MY))}catch(e){}
+  clearTimeout(myT);myT=setTimeout(()=>{if(window.SY&&SY.ref){const k='my_'+ME(),v=JSON.stringify(MY);(SY.live=SY.live||{})[k]=v;SY.ref.update({[k]:v}).catch(()=>{})}},300)}
+const OTH=()=>{if(ME()===null)return emptyMy();const o=jParse(JL()['my_'+(1-ME())]);return o?Object.assign(emptyMy(),o):emptyMy()};
+/* what arrives from the cloud for my own person (e.g. after reinstalling) is merged in */
+function mergeMine(){if(ME()===null)return;const r=jParse(JL()['my_'+ME()]);if(!r)return;let ch=false;
+  for(const n of r.notas||[])if(!MY.notas.some(x=>x.id===n.id)){MY.notas.push(n);ch=true}
+  for(const [k,v] of Object.entries(r.preg||{}))if(!MY.preg[k]){MY.preg[k]=v;ch=true}
+  for(const [k,v] of Object.entries(r.reads||{}))if(!MY.reads[k]){MY.reads[k]=v;ch=true}
+  for(const w of ['self','guess'])for(const [k,v] of Object.entries((r.quiz||{})[w]||{}))if(!(k in MY.quiz[w])){MY.quiz[w][k]=v;ch=true}
+  if(ch)try{localStorage.setItem(myKey(),JSON.stringify(MY))}catch(e){}
+  const rs=JSON.stringify(r),ms=JSON.stringify(MY);if(rs.length<ms.length)saveMy()}
+
+/* ---------- Pregunta del día ---------- */
+const PQ=['¿Qué plan repetirías mil veces?','¿Cuál es tu recuerdo favorito de nosotros?','¿Qué es lo primero que pensaste de mí?','¿Qué canción te recuerda a nosotros?','¿Adónde te irías mañana mismo conmigo?',
+'¿Qué es lo que más te hace reír de mí?','¿Cuál ha sido nuestra mejor cena?','¿Qué te gustaría que hiciéramos este año?','¿Qué manía mía te parece más graciosa?','¿Cuál es tu plan perfecto de domingo?',
+'¿Qué comida no podrías dejar nunca?','Si fuéramos una peli, ¿cuál seríamos?','¿Qué es algo que nunca te he preguntado?','¿Qué haría que hoy fuera un día genial?','¿Qué te gustaría aprender juntos?',
+'¿Cuál es tu sitio favorito de Málaga?','¿Qué superpoder elegirías para mí?','¿Qué es lo más bonito que te han dicho?','¿Qué recuerdo de tu infancia te hace sonreír?','¿Qué es lo que más te gusta de nuestra rutina?',
+'¿Qué viaje no puede faltar en nuestra lista?','¿Qué te pone de buen humor al instante?','¿Cuál es tu vale favorito y por qué?','¿Qué cosa pequeña que hago te encanta?','¿Qué harías con un día libre sin planes?',
+'¿Playa en verano o nieve en invierno, y por qué?','¿Qué es lo más loco que harías conmigo?','¿Qué te gustaría que celebráramos más?','¿Qué olor te recuerda a casa?','¿Cuál es tu momento favorito del día?',
+'¿Qué te gustaría que hiciera más a menudo?','¿Qué serie veríamos otra vez desde el principio?','¿Qué es lo que mejor se nos da juntos?','¿Qué plan nunca hemos hecho y deberíamos?','¿Qué palabra nos define?',
+'¿Qué te gustaría decirme hoy?','¿Cuál es tu antojo de ahora mismo?','¿Qué te hace sentir querido o querida?','¿Qué foto nuestra enmarcarías?','¿Qué nos imaginas haciendo dentro de 5 años?',
+'¿Qué es lo que más te ha sorprendido de mí?','¿Qué regalo te haría ilusión aunque fuera pequeño?','¿Qué haríamos si nos tocara la lotería?','¿Qué cosa de mí no cambiarías nunca?','¿Cuál ha sido el mejor día de este mes?',
+'¿Qué tradición nuestra te gustaría crear?','¿Qué es lo que más echas de menos cuando no estamos juntos?','¿Qué plato te gustaría que cocináramos juntos?','¿Qué es para ti un plan romántico?','¿Por qué estás agradecido o agradecida hoy?'];
+const dayNum=d=>Math.floor((pd(d)-new Date(2026,0,1))/864e5);
+const pqOf=d=>PQ[((dayNum(d)%PQ.length)+PQ.length)%PQ.length];
+
+/* ---------- Quiz de pareja: esto o aquello ---------- */
+const QZ=[['¿Playa o montaña?','Playa','Montaña'],['¿Dulce o salado?','Dulce','Salado'],['¿Pizza o sushi?','Pizza','Sushi'],['¿Madrugar o trasnochar?','Madrugar','Trasnochar'],['¿Peli o serie?','Peli','Serie'],
+['¿Café o té?','Café','Té'],['¿Frío o calor?','Frío','Calor'],['¿Plan en casa o salir?','En casa','Salir'],['¿Perros o gatos?','Perros','Gatos'],['¿Mensaje o llamada?','Mensaje','Llamada'],
+['¿Cocinar o pedir comida?','Cocinar','Pedir'],['¿Comedia o terror?','Comedia','Terror'],['¿Ciudad o pueblo?','Ciudad','Pueblo'],['¿Desayuno o cena?','Desayuno','Cena'],['¿Viajar en avión o en coche?','Avión','Coche'],
+['¿Hamburguesa o tapas?','Hamburguesa','Tapas'],['¿Atardecer o amanecer?','Atardecer','Amanecer'],['¿Regalo sorpresa o elegido?','Sorpresa','Elegido'],['¿Ducha o baño?','Ducha','Baño'],['¿Chocolate o helado?','Chocolate','Helado']];
+let quizMode=null;
+const qzDone=o=>QZ.filter((_,i)=>i in (o||{})).length;
+const qzScore=(guess,self)=>QZ.reduce((a,_,i)=>a+((i in guess)&&(i in self)&&guess[i]===self[i]?1:0),0);
+
+/* ---------- Pestaña Buzón ---------- */
+let bzSure=null;
+function bzBadge(){if(ME()===null)return 0;const O=OTH(),td=today();let n=O.notas.filter(x=>(!x.open||x.open<=td)&&!MY.reads[x.id]).length;if(!MY.preg[td])n++;return n}
+function updateBadge(){const b=document.querySelector('#nav [data-view="buzon"]');if(b)b.classList.toggle('dotb',bzBadge()>0)}
+function renderBuzon(){
+  const fd=x=>pd(x).toLocaleDateString('es-ES',{day:'numeric',month:'long'});
+  if(ME()===null){
+    V.innerHTML=`<h1 class="q">Buzón</h1><p class="sub">Primero, decidnos quiénes sois. Esto se elige una vez en cada móvil.</p>
+    <div class="form" style="background:var(--bg)"><label class="fl" for="nm0" style="margin-top:0">Nombre 1</label><input class="vin" id="nm0" value="${esc((S.nombres||[])[0]||'')}" placeholder="Por ejemplo: Paula">
+    <label class="fl" for="nm1">Nombre 2</label><input class="vin" id="nm1" value="${esc((S.nombres||[])[1]||'')}" placeholder="Por ejemplo: Tu papita">
+    <p class="fl">¿De quién es este móvil?</p><div class="quick"><button data-yo="0">Soy el nombre 1</button><button data-yo="1">Soy el nombre 2</button></div></div>`;return}
+  const O=OTH(),td=today(),yo=NM(ME()),el=OTHN(),on=jOn();
+  // pregunta del día
+  const q=pqOf(td),mine=MY.preg[td],theirs=O.preg[td];
+  const past=[...new Set([...Object.keys(MY.preg),...Object.keys(O.preg)])].filter(d=>d<td).sort().reverse();
+  let html=`<h1 class="q">Buzón</h1>
+  <div class="pqc"><span class="pql">Pregunta del día</span><h2>${esc(q)}</h2>
+  ${mine?`<div class="ans"><b>${esc(yo)}</b><p>${esc(mine.a)}</p></div>${theirs?`<div class="ans"><b>${esc(el)}</b><p>${esc(theirs.a)}</p></div>`:`<p class="hint">${on?esc(el)+' todavía no ha contestado.':'Conectad los móviles para ver la respuesta de '+esc(el)+'.'}</p>`}`
+  :`<textarea class="vin" id="pqa" placeholder="Tu respuesta…"></textarea><div class="row" style="margin-top:10px"><button class="solid" id="pqgo">Responder</button></div><p class="hint">${theirs?esc(el)+' ya ha contestado. Verás su respuesta cuando respondas tú.':'Verás la respuesta de '+esc(el)+' cuando contestéis los dos.'}</p>`}
+  </div>
+  ${past.length?`<details class="hist"><summary>Preguntas anteriores (${past.length})</summary>${past.map(d=>{const a=MY.preg[d],b=O.preg[d];return `<div class="li" style="display:block"><small>${esc(fd(d))}</small><b>${esc((a||b).q)}</b>${a?`<p class="pa"><span>${esc(yo)}:</span> ${esc(a.a)}</p>`:''}${b?`<p class="pa"><span>${esc(el)}:</span> ${esc(b.a)}</p>`:''}</div>`}).join('')}</details>`:''}`;
+  // notitas
+  const forMe=O.notas.slice().sort((a,b)=>b.ts-a.ts),sent=MY.notas.slice().sort((a,b)=>b.ts-a.ts);
+  html+=`<h2 class="h2">Notitas</h2>
+  ${on?'':'<p class="sub" style="margin-top:-6px">Conectad los móviles en Personalizar → Compartir para que las notitas lleguen. Mientras tanto se quedan guardadas.</p>'}
+  <div class="write"><textarea class="vin" id="ntx" placeholder="Escríbele una notita a ${esc(el)}…"></textarea>
+  <label class="tog" style="margin-top:8px"><input type="checkbox" id="ntlock"><span>Que se abra a partir de un día</span></label>
+  <input class="vin" type="date" id="ntdate" min="${addD(1)}" hidden style="margin-top:6px">
+  <div class="row" style="margin-top:10px"><button class="solid" id="ntgo">Enviar notita</button></div></div>
+  <p class="fl">Para ti</p>
+  ${forMe.length?`<div class="env">${forMe.map(n=>{const locked=n.open&&n.open>td,read=!!MY.reads[n.id];
+    if(locked){const k=diff(n.open);return `<div class="envc lock"><svg viewBox="0 0 40 28" aria-hidden="true"><rect x="1" y="1" width="38" height="26" rx="4" fill="var(--a)"/><path d="m2 3 18 13L38 3" fill="none" stroke="var(--fix)" stroke-width="2" opacity=".5"/><circle cx="20" cy="17" r="5" fill="var(--fix)" opacity=".75"/></svg><div><b>Notita sellada de ${esc(n.fromName||el)}</b><small>Se abre el ${esc(fd(n.open))} · ${k===1?'falta 1 día':'faltan '+k+' días'}</small></div></div>`}
+    if(!read)return `<button class="envc new2" data-open="${n.id}"><svg viewBox="0 0 40 28" aria-hidden="true"><rect x="1" y="1" width="38" height="26" rx="4" fill="var(--a)"/><path d="m2 3 18 13L38 3" fill="none" stroke="var(--fix)" stroke-width="2"/></svg><div><b>Tienes una notita de ${esc(n.fromName||el)}</b><small>Toca para abrirla</small></div></button>`;
+    return `<div class="paper"><p>${esc(n.t)}</p><small>${esc(n.fromName||el)} · ${esc(fd(n.ts?ymdS(new Date(n.ts)):td))}</small></div>`}).join('')}</div>`:`<p class="sub">Aún no tienes notitas.</p>`}
+  ${sent.length?`<details class="hist"><summary>Enviadas (${sent.length})</summary>${sent.map(n=>{const r=O.reads[n.id];const st=n.open&&n.open>td?'Sellada hasta el '+fd(n.open):r?'Leída':'Sin abrir';return `<div class="li"><div style="flex:1;min-width:0"><p style="margin:0;overflow-wrap:anywhere">${esc(n.t)}</p><small>${esc(st)}</small></div><button class="x" data-delnt="${n.id}" aria-label="Borrar notita">${bzSure===n.id?'?':'×'}</button></div>`}).join('')}</details>`:''}`;
+  // quiz
+  const sd=qzDone(MY.quiz.self),od=qzDone(O.quiz.self),gd=qzDone(MY.quiz.guess),N=QZ.length;
+  html+=`<h2 class="h2">Quiz de pareja</h2><p class="sub" style="margin-top:-6px">¿Quién conoce mejor a quién? Primero respondes sobre ti, y luego adivinas lo que ha elegido ${esc(el)}.</p>`;
+  if(quizMode){const self=quizMode==='self',src=self?MY.quiz.self:MY.quiz.guess,i=QZ.findIndex((_,k)=>!(k in src));
+    if(i<0){quizMode=null;return renderBuzon()}
+    html+=`<div class="pqc"><span class="pql">${self?'Sobre ti':'¿Qué ha elegido '+esc(el)+'?'} · ${i+1} de ${N}</span><h2>${esc(QZ[i][0])}</h2><div class="qzb"><button class="solid" data-qz="${i}" data-qv="0">${esc(QZ[i][1])}</button><button class="solid" data-qz="${i}" data-qv="1">${esc(QZ[i][2])}</button></div><button class="link" id="qzpause">Seguir luego</button></div>`;
+  }else{
+    const myScore=qzScore(MY.quiz.guess,O.quiz.self),thScore=qzScore(O.quiz.guess,MY.quiz.self),thg=qzDone(O.quiz.guess);
+    html+=`<div class="stats">
+      <div class="st"><b>${gd===N&&od===N?myScore+'/'+N:'—'}</b><span>Lo que ${esc(yo)} conoce a ${esc(el)}</span></div>
+      <div class="st"><b>${thg===N&&sd===N?thScore+'/'+N:'—'}</b><span>Lo que ${esc(el)} conoce a ${esc(yo)}</span></div></div>
+    <div class="row">${sd<N?`<button class="solid" id="qzself">${sd?'Seguir respondiendo sobre ti ('+sd+'/'+N+')':'Responder sobre mí'}</button>`:''}
+    ${sd===N&&gd<N?(od===N?`<button class="solid" id="qzguess">${gd?'Seguir adivinando ('+gd+'/'+N+')':'Adivinar las de '+esc(el)}</button>`:`<p class="hint" style="margin:0">Cuando ${esc(el)} responda sobre sí, podrás adivinar.</p>`):''}
+    ${gd===N?'<button class="ghost" id="qzagain">Volver a adivinar</button>':''}${sd===N?'<button class="link" id="qzreself">Cambiar mis respuestas</button>':''}</div>
+    ${gd===N&&od===N?`<details class="hist"><summary>Ver aciertos y fallos</summary>${QZ.map((q,i)=>{const ok=MY.quiz.guess[i]===O.quiz.self[i];return `<div class="li"><div style="flex:1"><b>${esc(q[0])}</b><small>${esc(el)}: ${esc(q[1+O.quiz.self[i]])} · Tú dijiste: ${esc(q[1+MY.quiz.guess[i]])}</small></div><span class="${ok?'okc':'koc'}">${ok?'✓':'✗'}</span></div>`}).join('')}</details>`:''}`;
+  }
+  V.innerHTML=html;updateBadge();
+}
+function buzonClick(b){
+  const d=b.dataset;
+  if(d.yo!==undefined){const n0=document.getElementById('nm0').value.trim(),n1=document.getElementById('nm1').value.trim();S.nombres=[n0,n1];save();lsSet('decisor.yo',d.yo);loadMy();mergeMine();saveMy();renderVales();return true}
+  if(b.id==='pqgo'){const v=document.getElementById('pqa').value.trim();if(!v){document.getElementById('pqa').focus();return true}const td=today();MY.preg[td]={q:pqOf(td),a:v,ts:Date.now()};saveMy();renderVales();return true}
+  if(b.id==='ntgo'){const t=document.getElementById('ntx').value.trim();if(!t){document.getElementById('ntx').focus();return true}const lk=document.getElementById('ntlock').checked,od=document.getElementById('ntdate').value;
+    if(lk&&!od){document.getElementById('ntdate').focus();return true}MY.notas.push({id:uid('n'),t,open:lk?od:null,ts:Date.now(),fromName:NM(ME())});saveMy();renderVales();toast(jOn()?'Notita enviada':'Notita guardada. Llegará cuando conectéis los móviles.');return true}
+  if(d.open){MY.reads[d.open]=Date.now();saveMy();renderVales();return true}
+  if(d.delnt){if(bzSure===d.delnt){MY.notas=MY.notas.filter(n=>n.id!==d.delnt);bzSure=null;saveMy()}else bzSure=d.delnt;renderVales();return true}
+  if(b.id==='qzself'){quizMode='self';renderVales();return true}
+  if(b.id==='qzguess'){quizMode='guess';renderVales();return true}
+  if(b.id==='qzpause'){quizMode=null;renderVales();return true}
+  if(b.id==='qzagain'){MY.quiz.guess={};saveMy();quizMode='guess';renderVales();return true}
+  if(b.id==='qzreself'){MY.quiz.self={};saveMy();quizMode='self';renderVales();return true}
+  if(d.qz!==undefined){const w=quizMode==='self'?'self':'guess';MY.quiz[w][d.qz]=+d.qv;saveMy();renderVales();return true}
+  return false;
+}
+V.addEventListener('input',e=>{if(e.target.id==='recq'){recQ=e.target.value;recFilter()}});
+V.addEventListener('change',e=>{if(e.target.id==='ntlock'){document.getElementById('ntdate').hidden=!e.target.checked}});
+
+/* ---------- Cuenta atrás ---------- */
+function nextFecha(f){if(!f.date)return null;if(!f.anual)return f.date>=today()?f.date:null;const t=today(),y=+t.slice(0,4);let d=y+f.date.slice(4);if(d<t)d=(y+1)+f.date.slice(4);return d}
+function countdownHTML(){
+  const ev=[];const td=today();
+  for(const c of S.canjes)if(c.status==='pendiente'&&c.date>=td)ev.push({d:c.date,t:'Vale por '+c.n.toLowerCase()});
+  for(const f of S.fechas||[]){const d=nextFecha(f);if(d)ev.push({d,t:f.n})}
+  ev.sort((a,b)=>a.d.localeCompare(b.d));if(!ev.length)return '';
+  const e=ev[0],k=diff(e.d),big=k===0?'¡Hoy!':k===1?'Mañana':k;
+  return `<div class="cdown"><div class="cdn">${esc(String(big))}${k>1?'<small>días</small>':''}</div><div style="min-width:0"><span>${k>1?'Faltan para':''}</span><b>${esc(e.t)}</b>${ev[1]?`<small>Luego: ${esc(ev[1].t)} · ${diff(ev[1].d)===1?'mañana':'en '+diff(ev[1].d)+' días'}</small>`:''}</div></div>`;
+}
+function nosotrosHTML(){
+  const F=(S.fechas||[]).slice().sort((a,b)=>(nextFecha(a)||'9').localeCompare(nextFecha(b)||'9'));
+  return `<p class="fl" style="margin-top:0">Vuestros nombres</p><div class="two"><input type="text" id="snm0" value="${esc((S.nombres||[])[0]||'')}" placeholder="Nombre 1"><input type="text" id="snm1" value="${esc((S.nombres||[])[1]||'')}" placeholder="Nombre 2"></div>
+  <p class="fl">Este móvil es de</p><div class="seg"><button data-syo="0" class="${ME()===0?'on':''}">${esc(NM(0))}</button><button data-syo="1" class="${ME()===1?'on':''}">${esc(NM(1))}</button></div>
+  <p class="fl" style="margin-top:18px">Fechas importantes (para la cuenta atrás)</p>
+  ${F.length?`<ul class="list">${F.map(f=>`<li><span style="flex:1;padding:8px 0"><b>${esc(f.n)}</b><small style="display:block;color:var(--mut)">${esc(pd(f.date).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:f.anual?undefined:'numeric'}))}${f.anual?' · cada año':''}</small></span><button class="x" data-delf="${f.id}" aria-label="Borrar fecha">×</button></li>`).join('')}</ul>`:''}
+  <div class="form"><input type="text" id="fn" placeholder="Por ejemplo: Nuestro aniversario" data-enter="fadd"><input type="date" id="fd" style="margin-top:8px">
+  <label class="tog"><input type="checkbox" id="fa" checked><span>Se repite cada año</span></label><div class="row"><button class="solid" id="fadd">Añadir fecha</button></div></div>`;
+}
+
 /* ---------- Personalizar ---------- */
 const veil=document.getElementById('veil'),sbody=document.getElementById('sbody');
 let tab='comer',sub='items',editing=null,bulkTried=false;
@@ -1032,6 +1208,7 @@ function renderSet(){
    <div class="grp"><p>¿Con qué categoría del Ninot se elige?</p><div class="tags">${['',...Object.keys(S.cats)].map(k=>`<label><input type="radio" name="vlink" value="${k}" ${k===''?'checked':''}>${k?esc(S.cats[k].label):'Cualquiera'}</label>`).join('')}</div></div>
    <div class="row"><button class="solid" id="vadd">Añadir vale</button></div></div>`;
   document.getElementById('pdec').innerHTML=`   <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="ruleta" ${ruletaOn()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Ruleta antes del resultado</b><br><span class="hint" style="margin:0">Los nombres van pasando hasta que se para en uno. Es solo para este móvil.</span></span></label>`;
+  document.getElementById('pnos').innerHTML=nosotrosHTML();
   document.getElementById('pcal').innerHTML=`   <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="atajo" ${atajo()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Tengo el atajo «Vale al calendario»</b><br><span class="hint" style="margin:0">Así el botón crea el evento solo, con su hora. Es solo para este móvil.</span></span></label>`;
   document.getElementById('pbk').innerHTML=`   <p class="hint" style="margin-top:0">Guarda todo (tus listas, preguntas, colores, vales y recuerdos) por si cambias de móvil o borras la app.</p>
    <div class="row" style="margin-top:10px"><button class="solid" id="bkdl">Descargar copia</button><button class="ghost" id="bkcp">Copiar al portapapeles</button>
@@ -1100,7 +1277,10 @@ veil.addEventListener('click',e=>{
   else if(b.id==='bkdl'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ninot-copia-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();bkMsg('Copia descargada. Si no ves el archivo, usa «Copiar al portapapeles».');return}
   else if(b.id==='bkcp'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>bkMsg('Copiada. Pégala en una nota o mándatela por WhatsApp para guardarla.'),()=>bkMsg('No se pudo copiar en este navegador. Prueba con «Descargar copia».'));return}
   else if(b.id==='bkpaste'){restore(document.getElementById('bktxt').value);return}
-  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:31,deseos:S.deseos||[],logros:S.logros||{},geo:S.geo||{},vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
+  else if(d.syo!==undefined){lsSet('decisor.yo',d.syo);loadMy();mergeMine();saveMy()}
+  else if(d.delf){S.fechas=(S.fechas||[]).filter(f=>f.id!==d.delf)}
+  else if(b.id==='fadd'){const n=document.getElementById('fn').value.trim(),dt=document.getElementById('fd').value;if(!n){document.getElementById('fn').focus();return}if(!dt){document.getElementById('fd').focus();return}(S.fechas=S.fechas||[]).push({id:uid('f'),n,date:dt,anual:document.getElementById('fa').checked})}
+  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:32,nombres:S.nombres||['',''],fechas:S.fechas||[],deseos:S.deseos||[],logros:S.logros||{},geo:S.geo||{},vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
   else return;
   save();renderSet();
   if(d.addo)document.getElementById('no'+d.addo)?.focus();
@@ -1109,6 +1289,7 @@ veil.addEventListener('click',e=>{
 function bkMsg(m){const x=document.getElementById('bkmsg');if(x)x.textContent=m}
 function restore(txt){try{const o=JSON.parse(txt);if(!o||!o.cats||!Array.isArray(o.items))throw 0;S=o;if(!Array.isArray(S.vales))S.vales=DEFVALES();if(!Array.isArray(S.canjes))S.canjes=[];if(!S.col)S.col={a:'#BCD8EC',bg:null};save();applyCol();cat=null;draft=null;renderSet();bkMsg('¡Copia restaurada!');view==='vales'?renderVales():render()}catch(err){bkMsg('Ese texto no es una copia válida del Ninot.')}}
 veil.addEventListener('change',e=>{
+  if(e.target.id==='snm0'||e.target.id==='snm1'){S.nombres=[document.getElementById('snm0').value.trim(),document.getElementById('snm1').value.trim()];save();renderSet();return}
   if(e.target.dataset.tried){const it=S.items.find(i=>i.id===e.target.dataset.tried);if(e.target.checked)it.tried=true;else delete it.tried;save();return}
   if(e.target.id==='ruleta'){lsSet('decisor.ruleta',e.target.checked?'1':'0');return}
   if(e.target.id==='atajo'){try{localStorage.setItem('decisor.atajo',e.target.checked?'1':'0')}catch(err){}return}
@@ -1125,7 +1306,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- Sincronizar entre dos móviles (Firebase) ---------- */
-const SHARED=['cats','items','vales','canjes','dv','deseos','logros','geo'];
+const SHARED=['cats','items','vales','canjes','dv','deseos','logros','geo','nombres','fechas'];
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 const dev=ls('decisor.dev')||(()=>{const x=uid('d');ls('decisor.dev',x);return x})();
 const SY=window.SY={db:null,ref:null,unsub:null,code:ls('decisor.code'),state:'',timer:null,last:0,pending:false};
@@ -1145,14 +1326,14 @@ function renderShare(){
 }
 function rerender(){if(veil.classList.contains('on')){renderSet();return}if(view==='vales'){if(!draft&&!doneId&&!editingV&&!addingV)renderVales()}else if(!forVale)render()}
 function connect(code,isNew){
-  if(SY.unsub)SY.unsub();SY.code=code;ls('decisor.code',code);
+  if(SY.unsub)SY.unsub();SY.code=code;ls('decisor.code',code);setTimeout(saveMy,400);
   SY.ref=SY.db.collection('espacios').doc(code);
   if(isNew){push();for(const c of S.canjes)for(const id of (c.photos||[]))phGetLocal(id).then(d=>{if(d)phUp(id,d)})}
   shareMsg('Conectando…');
   SY.unsub=SY.ref.onSnapshot(snap=>{
     if(!snap.exists){if(!isNew){shareMsg('Ese código no existe. Revisa que esté bien escrito.');disconnect(true)}return}
     const r=snap.data();
-    SY.live=Object.assign({},r);
+    SY.live=Object.assign({},r);mergeMine();updateBadge();if(view==='buzon'&&!/TEXTAREA|INPUT/.test((document.activeElement||{}).tagName||''))renderVales();
     if(view==='decidir'&&listCat===null&&(jv||!cat))render();
     if(snap.metadata.hasPendingWrites||r.writer===dev&&r.ts===SY.last||r.ts===SY.applied){shareMsg('Sincronizado');return}
     SY.applied=r.ts;
@@ -1174,7 +1355,7 @@ try{
   if(window.firebase&&C&&C.apiKey&&C.projectId){firebase.initializeApp(C);SY.db=firebase.firestore();if(SY.code)connect(SY.code,false)}
 }catch(e){SY.db=null}
 
-applyCol();render();
+applyCol();render();updateBadge();
 }
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
