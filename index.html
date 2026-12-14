@@ -90,7 +90,7 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 <style>
 .nav{max-width:640px;margin:14px auto 0;padding:0 16px}
 .nav div{display:flex;background:var(--soft);border-radius:99px;padding:4px;gap:4px}
-.nav button{flex:1;border:0;background:none;border-radius:99px;min-height:44px;font-weight:700;font-size:15px;padding:0 4px;position:relative}
+.nav button{flex:1 1 auto;border:0;background:none;border-radius:99px;min-height:44px;font-weight:700;font-size:15px;padding:0 4px;position:relative}
 .nav button.dotb::after{content:"";position:absolute;top:8px;right:10%;width:9px;height:9px;border-radius:50%;background:#e8837a}
 @media(max-width:440px){.nav button{font-size:13px;white-space:nowrap;padding:0 2px}.nav div{gap:2px}}
 [hidden]{display:none!important}
@@ -155,6 +155,8 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .seg button.add{flex:0 0 auto}
 .sub2{display:flex;gap:4px;margin-top:10px}
 .sub2 button{border:0;background:none;border-bottom:3px solid transparent;padding:8px 10px;font-weight:700;color:var(--mut);min-height:40px}
+.sub2{flex-wrap:wrap}
+.sub2 .delc{flex-basis:100%;text-align:right;color:#c4564a;font-weight:700;border-bottom:0;min-height:36px;padding:4px 2px}
 .sub2 button.on{color:var(--ink);border-color:var(--a)}
 .list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .list li{background:var(--card);border-radius:14px;display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px}
@@ -240,6 +242,9 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .cmh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:28px 0 12px;flex-wrap:wrap}
 .cmseg{flex:none}
 .cmseg button{flex:none;padding:0 14px;min-height:38px;font-size:14px}
+.more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;background:none;color:var(--mut);font:700 14px Nunito,sans-serif;min-height:44px;margin-top:4px}
+.more svg{width:20px;height:20px;transition:transform .2s}
+.more[aria-expanded=true] svg{transform:rotate(180deg)}
 .srch{width:40px;height:40px;flex:none}
 .srch.on{background:var(--a);color:var(--fix)}
 .srch svg{width:20px;height:20px}
@@ -933,13 +938,16 @@ function logros(){
   return L;
 }
 const MEDAL=on=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 3h6l-3 10h-6zM27 3h-6l3 10h6z" fill="${on?'var(--ink)':'var(--soft)'}" opacity="${on?.55:1}"/><circle cx="20" cy="25" r="12" fill="${on?'var(--a)':'var(--soft)'}"/><circle cx="20" cy="25" r="7.5" fill="none" stroke="${on?'var(--fix)':'var(--mut)'}" stroke-width="1.6" opacity=".55"/>${on?'<path d="m16 25 3 3 5-6" fill="none" stroke="var(--fix)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>':''}</svg>`;
-let allLog=false;
+let logTab='ok',logMore=false;
 function logrosHTML(){
   const L=logros(),ok=L.filter(l=>l.date).length;
   const fd=x=>pd(x).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
-  return `<h2 class="h2">Logros</h2><p class="sub" style="margin-top:-6px">${ok} de ${L.length} conseguidos</p>
-  <div class="logros">${L.sort((a,b)=>(b.date?1:0)-(a.date?1:0)).filter(l=>allLog||l.date).map(l=>`<div class="lg ${l.date?'on':''}">${MEDAL(!!l.date)}<div><b>${esc(l.t)}</b><span>${esc(l.d)}</span>${l.date?`<small>${esc(fd(l.date))}${l.auto?'':` · <button class="link" style="min-height:0;padding:0;font-size:12px" data-unlogro="${l.id}">${sure==='l:'+l.id?'¿Seguro?':'Quitar'}</button>`}</small>`:(l.auto?'':`<button class="ghost sm" data-logro="${l.id}">¡Conseguido!</button>`)}</div></div>`).join('')}</div>
-  <div class="row" style="margin-top:10px"><button class="ghost sm" id="alllog">${allLog?'Ver solo los conseguidos':'Ver los '+(L.length-ok)+' que faltan'}</button></div>`;
+  const tabL=logTab==='ok'?L.filter(l=>l.date).sort((a,b)=>b.date.localeCompare(a.date)):L.filter(l=>!l.date);
+  const shown=logMore?tabL:tabL.slice(0,3);
+  return `<div class="cmh"><h2 class="h2" style="margin:0">Logros</h2><div class="seg cmseg"><button data-lt="ok" class="${logTab==='ok'?'on':''}">Conseguidos ${ok}</button><button data-lt="no" class="${logTab==='no'?'on':''}">Por conseguir ${L.length-ok}</button></div></div>
+  ${tabL.length?'':`<p class="sub">${logTab==='ok'?'Todavía ninguno. ¡Canjead vuestro primer vale!':'¡Los tenéis todos!'}</p>`}
+  <div class="logros">${shown.map(l=>`<div class="lg ${l.date?'on':''}">${MEDAL(!!l.date)}<div><b>${esc(l.t)}</b><span>${esc(l.d)}</span>${l.date?`<small>${esc(fd(l.date))}${l.auto?'':` · <button class="link" style="min-height:0;padding:0;font-size:12px" data-unlogro="${l.id}">${sure==='l:'+l.id?'¿Seguro?':'Quitar'}</button>`}</small>`:(l.auto?'':`<button class="ghost sm" data-logro="${l.id}">¡Conseguido!</button>`)}</div></div>`).join('')}</div>
+  ${tabL.length>3?`<button class="more" id="logmore" aria-expanded="${logMore}">${logMore?'Ver menos':'Ver '+(tabL.length-3)+' más'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}`;
 }
 
 /* ---------- Calendario de planes ---------- */
@@ -996,7 +1004,8 @@ V.addEventListener('click',e=>{
   if(d.cv){calView=d.cv;renderVales();return}
   if(d.cnav){const [y,m]=calM.split('-').map(Number);const dt=new Date(y,m-1+(+d.cnav),1);calM=dt.getFullYear()+'-'+p2(dt.getMonth()+1);calDay=null;renderVales();return}
   if(d.cday){calDay=calDay===d.cday?null:d.cday;renderVales();return}
-  if(b.id==='alllog'){allLog=!allLog;renderVales();return}
+  if(d.lt){logTab=d.lt;logMore=false;renderVales();return}
+  if(b.id==='logmore'){logMore=!logMore;renderVales();return}
   if(d.logro){(S.logros=S.logros||{})[d.logro]=today();save();renderVales();toast('¡Logro conseguido!');return}
   if(d.unlogro){if(sure==='l:'+d.unlogro){delete S.logros[d.unlogro];sure=null;save()}else sure='l:'+d.unlogro;renderVales();return}
   if(d.ry){recYear=d.ry;renderVales();return}
@@ -1193,7 +1202,7 @@ function nosotrosHTML(){
 
 /* ---------- Personalizar ---------- */
 const veil=document.getElementById('veil'),sbody=document.getElementById('sbody');
-let tab='comer',sub='items',editing=null,bulkTried=false;
+let tab='comer',sub='items',editing=null,bulkTried=false,catSure=null;
 const close=()=>{veil.classList.remove('on');view==='vales'?renderVales():render()};
 function renderSet(){
   if(!S.cats[tab])tab=Object.keys(S.cats)[0];
@@ -1202,7 +1211,7 @@ function renderSet(){
   document.getElementById('sw').innerHTML=(ctgt==='bg'?`<div class="sw" style="margin-top:12px"><button class="auto ${cur?'':'on'}" data-col="">Automático</button></div>`:'')+GROUPS.map(([n,cs])=>`<p class="swg">${n}</p><div class="sw">${cs.map(c=>`<button data-col="${c}" style="background:${c}" class="${cur===c?'on':''}" aria-label="${c}"></button>`).join('')}</div>`).join('');
   document.getElementById('seg').innerHTML=[1,2,3,5].map(n=>`<button data-n="${n}" class="${S.n===n?'on':''}">${n}</button>`).join('');
   document.getElementById('tabs').innerHTML=Object.entries(S.cats).map(([k,c])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${esc(c.label)}</button>`).join('')+'<button class="add" id="newcat" aria-label="Nueva categoría">+ Nueva</button>';
-  document.getElementById('sub2').innerHTML=`<button data-sub="items" class="${sub==='items'?'on':''}">Opciones para elegir</button><button data-sub="qs" class="${sub==='qs'?'on':''}">Preguntas</button>`;
+  document.getElementById('sub2').innerHTML=`<button data-sub="items" class="${sub==='items'?'on':''}">Opciones para elegir</button><button data-sub="qs" class="${sub==='qs'?'on':''}">Preguntas</button>${S.cats[tab]&&Object.keys(S.cats).length>1?`<button class="delc" id="delcat">${catSure===tab?'¿Seguro? Se borra todo':'Borrar categoría'}</button>`:''}`;
   document.getElementById('vset').innerHTML=`<ul class="list">${S.vales.map(v=>`<li><span style="flex:1;padding:10px 0;font-weight:600">Vale por ${esc(v.n.toLowerCase())}${v.ex?'<span class="ex"></span>':''}<small style="display:block;color:var(--mut);font-size:13px;font-weight:400">${v.link&&S.cats[v.link.cat]?'Se elige con: '+esc(S.cats[v.link.cat].label):'Se elige con el Ninot completo'}</small></span><button class="x" data-vdel="${v.id}" aria-label="Borrar vale">×</button></li>`).join('')}</ul>
    <div class="form"><p style="margin:0 0 8px;font-weight:700">Nuevo vale</p><div class="add2"><input type="text" id="vnew" placeholder="Vale por… (p. ej. un masaje)" data-enter="vadd"></div>
    <div class="grp"><p>¿Con qué categoría del Ninot se elige?</p><div class="tags">${['',...Object.keys(S.cats)].map(k=>`<label><input type="radio" name="vlink" value="${k}" ${k===''?'checked':''}>${k?esc(S.cats[k].label):'Cualquiera'}</label>`).join('')}</div></div>
@@ -1240,7 +1249,7 @@ function renderSet(){
       <div class="add2"><input type="${q.type==='max'?'number':'text'}" id="no${i}" placeholder="${q.type==='max'?'Minutos':'Nueva opción'}" data-enter="ao${i}"><button class="ghost" id="ao${i}" data-addo="${i}">Añadir</button></div></div>`).join('')}
     <div class="qe"><p style="margin:0 0 8px;font-weight:700">Nueva pregunta</p><div class="add2"><input type="text" id="nq" placeholder="Por ejemplo: ¿Con quién vas?" data-enter="addq"><button class="ghost" id="addq">Añadir</button></div>
       <p class="hint">Las preguntas se hacen en este orden. Después marca en cada opción qué respuestas le encajan.</p></div>
-    ${Object.keys(S.cats).length>1?`<button class="link danger" id="delcat">Borrar la categoría «${esc(C.label)}» y todo lo que tiene</button>`:''}`;
+`;
   }
 }
 document.getElementById('openSet').onclick=()=>{if(cat)tab=cat;veil.classList.add('on');renderSet()};
@@ -1254,7 +1263,7 @@ veil.addEventListener('click',e=>{
   else if(d.n){S.n=+d.n;last=[]}
   else if(b.id==='bulkon'){bulkTried=true}
   else if(b.id==='bulkoff'){bulkTried=false}
-  else if(d.tab){tab=d.tab;editing=null;bulkTried=false}
+  else if(d.tab){tab=d.tab;editing=null;bulkTried=false;catSure=null}
   else if(d.sub){sub=d.sub;editing=null}
   else if(b.id==='newcat'){const k=uid('c');S.cats[k]={label:'Nueva categoría',sub:'',qs:[]};tab=k;sub='qs';editing=null}
   else if(d.edit){editing=d.edit;setTimeout(()=>document.getElementById('fname')?.focus(),0)}
@@ -1271,7 +1280,7 @@ veil.addEventListener('click',e=>{
   else if(d.delo){const q=C.qs[+d.delo];q.o=q.o.filter(o=>o[0]!==d.v);for(const i of S.items)if(i.c===tab&&i.t[q.k])i.t[q.k]=i.t[q.k].filter(v=>v!==d.v)}
   else if(d.addo){const inp=document.getElementById('no'+d.addo),v=inp.value.trim();if(!v){inp.focus();return}const q=C.qs[+d.addo];if(q.type==='max'){const n=Math.round(+v);if(!(n>0)||q.o.some(o=>+o[0]===n)){inp.focus();return}q.o.push([String(n),'Hasta '+n+' '+(q.unit||'')]);q.o.sort((a,b)=>a[0]-b[0])}else q.o.push([uid('o'),v])}
   else if(b.id==='addq'){const inp=document.getElementById('nq'),v=inp.value.trim();if(!v){inp.focus();return}C.qs.push({k:uid('q'),q:v,o:[]})}
-  else if(b.id==='delcat'){S.items=S.items.filter(i=>i.c!==tab);delete S.cats[tab];tab=Object.keys(S.cats)[0];sub='items'}
+  else if(b.id==='delcat'){if(catSure!==tab){catSure=tab;renderSet();return}S.items=S.items.filter(i=>i.c!==tab);delete S.cats[tab];catSure=null;tab=Object.keys(S.cats)[0];sub='items';editing=null}
   else if(d.vdel){S.vales=S.vales.filter(v=>v.id!==d.vdel)}
   else if(b.id==='vadd'){const inp=document.getElementById('vnew');let v=inp.value.trim().replace(/^vale por\s+/i,'');if(!v){inp.focus();return}const k=(veil.querySelector('input[name=vlink]:checked')||{}).value;S.vales.push({id:uid('v'),n:v.charAt(0).toUpperCase()+v.slice(1),link:k?{cat:k,ans:{}}:null})}
   else if(b.id==='bkdl'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ninot-copia-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();bkMsg('Copia descargada. Si no ves el archivo, usa «Copiar al portapapeles».');return}
