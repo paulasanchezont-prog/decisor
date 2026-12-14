@@ -198,6 +198,7 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .trip.c0{background:linear-gradient(150deg,#cfe4f4,#e7d9f2)}.trip.c1{background:linear-gradient(150deg,#ffe0e8,#fef1c8)}.trip.c2{background:linear-gradient(150deg,#d3eada,#cfe4f4)}.trip.c3{background:linear-gradient(150deg,#e9ddf7,#ffe0e8)}
 .trip.past{opacity:.6}
 .thero{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:linear-gradient(150deg,#cfe4f4,#e7d9f2);color:#2b3640;border-radius:22px;padding:16px 18px;margin:6px 0 12px}
+.trec{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card,#fff);border-radius:18px;padding:12px 14px;margin:0 0 12px;box-shadow:0 1px 0 #0000000d}.trec b{display:block;font:700 15px Quicksand,sans-serif}.trec small{display:block;font-size:12.5px;opacity:.7;margin-top:2px}.trec button{flex:none;margin:0}
 .thero b{display:block;font:700 28px/1.1 Quicksand,sans-serif}.thero small{display:block;font-size:13px;opacity:.75;margin-top:4px}
 .tsecs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
 .tsecs::-webkit-scrollbar{display:none}
@@ -857,18 +858,18 @@ function go(v){
   v==='decidir'?render():renderVales();
   window.scrollTo(0,0);
 }
-document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;listCat=null;jv=null;if(forVale){forVale=false;cat=null}go(b.dataset.view)});
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;listCat=null;jv=null;{const f=doneId&&S.canjes.find(c=>c.id===doneId&&c.fresh);if(f){S.canjes=S.canjes.filter(c=>c!==f);doneId=null;save()}}if(forVale){forVale=false;cat=null}go(b.dataset.view)});
 
 function upCard(c){
   const d=pd(c.date),past=diff(c.date)<0;
-  if(doneId===c.id)return `<div class="up"><div style="flex:1"><h3>¿Cómo ha ido?</h3>
-    <p>Puntúalo y guarda un recuerdo.</p>
+  if(doneId===c.id)return `<div class="up"><div style="flex:1"><h3>${c.trip?'¿Qué tal el '+esc(c.n.charAt(0).toLowerCase()+c.n.slice(1))+'?':'¿Cómo ha ido?'}</h3>
+    <p>Puntúalo y guarda un recuerdo.${c.trip?' Las fotos del viaje ya salen solas.':''}</p>
     <div class="quick" style="margin-top:10px" id="rate">${[1,2,3,4,5].map(n=>`<button data-rate="${n}" class="${(c.rating||0)>=n?'on':''}" aria-label="${n} de 5">★</button>`).join('')}</div>
     <label class="fl" for="mem">Reseñita</label><textarea class="vin" id="mem" placeholder="Canta">${esc(memDraft!==null?memDraft:(c.memory||''))}</textarea>
     <p class="fl">Fotos</p><div class="phs">${memPh.map(id=>`<div class="ph"><img data-ph="${esc(id)}" alt=""><button class="rm" data-rmph="${esc(id)}" aria-label="Quitar foto">×</button></div>`).join('')}<label class="addph">${phBusy?'Subiendo…':'+ Añadir fotos'}<input type="file" id="phin" accept="image/*" multiple hidden></label></div>
     <div class="acts"><button class="solid" data-savedone="${c.id}">Guardar recuerdo</button><button class="link" data-canceldone>Cancelar</button></div></div></div>`;
   return `<div class="up ${flash===c.id?'new':''}"><div class="cal"><b>${d.getDate()}</b><span>${d.toLocaleDateString('es-ES',{month:'short'})}</span></div><div style="flex:1;min-width:0">
-    <h3>Vale por ${esc(c.n.toLowerCase())}</h3>
+    <h3>${esc(ttl(c))}</h3>
     <p>${esc(fmt(c.date))}${c.time?' · '+esc(c.time):''}${c.place?' · '+esc(c.place):''}</p>
     <p class="cd">${countdown(c.date)}</p>${c.note?`<p class="nt">${esc(c.note)}</p>`:''}
     <button class="upx" data-upx="${c.id}" aria-expanded="${upOpen.has(c.id)}" aria-label="${upOpen.has(c.id)?'Ocultar opciones':'Ver opciones'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -900,10 +901,12 @@ function renderVales(){
 }
 
 function recFilter(){if(!recS)return;const q=recQ.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');let n=0;for(const m of V.querySelectorAll('.mc')){const ok=!q||m.dataset.s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q);m.hidden=!ok;if(ok)n++}const e=document.getElementById('recn');if(e)e.hidden=n>0}
+const ttl=c=>c.trip?c.n:'Vale por '+c.n.toLowerCase();
+const allPh=c=>[...(c.photos||[]),...(c.trip?((S.viajes||[]).find(t=>t.id===c.trip)?.fotos||[]).map(f=>f.id):[])];
 let recS=false,recQ='',recYear='todo',sumOpen=false,galHTML='';
-const memCard=c=>doneId===c.id?upCard(c):`<div class="up"><div class="cal" style="opacity:.75"><b>${pd(c.date).getDate()}</b><span>${pd(c.date).toLocaleDateString('es-ES',{month:'short',year:'2-digit'})}</span></div><div style="flex:1;min-width:0"><h3>Vale por ${esc(c.n.toLowerCase())}</h3><p>${esc(fmt(c.date))}${c.place?' · '+esc(c.place):''}</p>${c.rating?`<p class="cd" aria-label="${c.rating} de 5">${stars(c.rating)}</p>`:''}${c.memory?`<p class="nt">${esc(c.memory)}</p>`:''}${(c.photos||[]).length?`<div class="phs">${c.photos.map(id=>`<button class="ph" data-big="${esc(id)}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:''}<div class="acts"><button class="link" data-done="${c.id}">Editar recuerdo</button><button class="link danger" data-delmem="${c.id}">${sure==='r:'+c.id?'¿Seguro?':'Borrar recuerdo'}</button></div></div></div>`;
+const memCard=c=>doneId===c.id?upCard(c):`<div class="up"><div class="cal" style="opacity:.75"><b>${pd(c.date).getDate()}</b><span>${pd(c.date).toLocaleDateString('es-ES',{month:'short',year:'2-digit'})}</span></div><div style="flex:1;min-width:0"><h3>${esc(ttl(c))}</h3><p>${esc(fmt(c.date))}${c.place?' · '+esc(c.place):''}</p>${c.rating?`<p class="cd" aria-label="${c.rating} de 5">${stars(c.rating)}</p>`:''}${c.memory?`<p class="nt">${esc(c.memory)}</p>`:''}${allPh(c).length?`<div class="phs">${allPh(c).map(id=>`<button class="ph" data-big="${esc(id)}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:''}<div class="acts"><button class="link" data-done="${c.id}">Editar recuerdo</button><button class="link danger" data-delmem="${c.id}">${sure==='r:'+c.id?'¿Seguro?':'Borrar recuerdo'}</button></div></div></div>`;
 function renderRec(){
-  const all=S.canjes.filter(c=>c.status==='hecho');
+  const all=S.canjes.filter(c=>c.status==='hecho'&&(!c.fresh||c.id===doneId));
   const years=[...new Set(all.map(c=>c.date.slice(0,4)))].sort().reverse();
   if(recYear!=='todo'&&!years.includes(recYear))recYear='todo';
   const list=all.filter(c=>recYear==='todo'||c.date.startsWith(recYear));
@@ -911,8 +914,8 @@ function renderRec(){
   const top=arr=>{const m={};for(const x of arr)if(x)m[x]=(m[x]||0)+1;const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);return e[0]||null};
   const rated=list.filter(c=>c.rating);const avg=rated.length?(rated.reduce((a,c)=>a+c.rating,0)/rated.length):0;
   const favV=top(list.map(c=>c.n)),favP=top(list.map(c=>c.place));
-  const photos=list.flatMap(c=>(c.photos||[]).map(id=>({id,c})));
-  const best=list.filter(c=>c.rating).sort((a,b)=>b.rating-a.rating||((b.photos||[]).length-(a.photos||[]).length))[0];
+  const photos=list.flatMap(c=>allPh(c).map(id=>({id,c})));
+  const best=list.filter(c=>c.rating).sort((a,b)=>b.rating-a.rating||(allPh(b).length-allPh(a).length))[0];
   const label=recYear==='todo'?'desde siempre':'en '+recYear;
   galHTML=photos.length?`<div class="gal">${photos.map(({id,c})=>`<button class="ph" data-big="${esc(id)}" data-cap="${esc(c.n+' · '+fmt(c.date))}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:'';
   V.innerHTML=`<h1 class="q">Recuerdos</h1>
@@ -925,7 +928,7 @@ function renderRec(){
     ${favV?`<div class="st"><b style="font-size:20px">${esc(favV[0])}</b><span>El vale favorito · ${favV[1]} ${favV[1]>1?'veces':'vez'}</span></div>`:''}
     ${favP?`<div class="st"><b style="font-size:20px">${esc(favP[0])}</b><span>El sitio más repetido · ${favP[1]} ${favP[1]>1?'veces':'vez'}</span></div>`:''}
     <button class="st galt" id="opengal" ${photos.length?'':'disabled'}><span class="mos">${photos.slice(-4).reverse().map(({id})=>`<img data-ph="${esc(id)}" alt="">`).join('')||'<i></i><i></i><i></i><i></i>'}</span><span>Galería${photos.length?' · ver todas':''}</span></button>
-    ${best?`<div class="st wide">${(best.photos||[])[0]?`<img data-ph="${esc(best.photos[0])}" alt="">`:''}<div><span>El mejor plan</span><b style="font-size:20px">${esc(best.n)}${best.place?' en '+esc(best.place):''}</b><span>${stars(best.rating)} · ${esc(fmt(best.date))}</span></div></div>`:''}
+    ${best?`<div class="st wide">${allPh(best)[0]?`<img data-ph="${esc(allPh(best)[0])}" alt="">`:''}<div><span>El mejor plan</span><b style="font-size:20px">${esc(best.n)}${best.place&&!best.trip?' en '+esc(best.place):''}</b><span>${stars(best.rating)} · ${esc(fmt(best.date))}</span></div></div>`:''}
   </div></details>
   ${logrosHTML()}
   <div class="cmh"><h2 class="h2" style="margin:0">${calView==='map'?'Mapa':'Calendario'}</h2><div class="seg cmseg"><button data-cv="cal" class="${calView==='cal'?'on':''}">Calendario</button><button data-cv="map" class="${calView==='map'?'on':''}">Mapa</button></div></div>
@@ -989,12 +992,12 @@ function deseosHTML(){
 /* ---------- Logros ---------- */
 const LOGROS_MAN=[['fuera','Trotamundos','Viaje fuera de España'],['concierto','A todo volumen','Concierto juntos'],['hotel','Noche de hotel','Dormir fuera de casa juntos']];
 function logros(){
-  const H=S.canjes.filter(c=>c.status==='hecho').sort((a,b)=>(a.date+(a.ts||'')).localeCompare(b.date+(b.ts||'')));
+  const H=S.canjes.filter(c=>c.status==='hecho'&&!c.fresh).sort((a,b)=>(a.date+(a.ts||'')).localeCompare(b.date+(b.ts||'')));
   const nth=(f,n)=>{let k=0;for(const c of H)if(f(c)&&++k===n)return c.date;return null};
   const rx=r=>c=>r.test(c.n)||r.test(c.place||'');
   const escNames=new Set(S.items.filter(i=>i.c==='escapada').map(i=>i.n.toLowerCase()));
   const vl=id=>S.vales.find(v=>v.id===id);
-  const isEsc=c=>/escapada|nieve|ruta/i.test(c.n)||escNames.has((c.place||'').toLowerCase())||(vl(c.valeId)?.link?.cat==='escapada');
+  const isEsc=c=>!!c.trip||/escapada|nieve|ruta/i.test(c.n)||escNames.has((c.place||'').toLowerCase())||(vl(c.valeId)?.link?.cat==='escapada');
   const sumTo=(get,n)=>{let t=0;for(const c of H){t+=get(c);if(t>=n)return c.date}return null};
   const distinct=n=>{const seen=new Set();for(const c of H){if(c.place)seen.add(c.place.toLowerCase());if(seen.size>=n)return c.date}return null};
   const colec=()=>{if(!S.vales.length)return null;let last='';for(const v of S.vales){const f=H.find(c=>c.valeId===v.id);if(!f)return null;if(f.date>last)last=f.date}return last};
@@ -1123,11 +1126,11 @@ V.addEventListener('click',e=>{
   else if(d.editc){const c=S.canjes.find(x=>x.id===d.editc);draft={valeId:c.valeId,n:c.n,date:c.date,time:c.time,place:c.place,note:c.note,edit:c.id}}
   else if(d.cancelc){if(sure===d.cancelc){S.canjes=S.canjes.filter(c=>c.id!==d.cancelc);sure=null;save()}else sure=d.cancelc}
   else if(d.done){doneId=d.done;const c=S.canjes.find(x=>x.id===d.done);memPh=[...(c.photos||[])];memDraft=null}
-  else if(d.canceldone!==undefined){const c=S.canjes.find(x=>x.id===doneId);for(const id of memPh)if(!(c.photos||[]).includes(id))phDel(id);doneId=null;memDraft=null}
+  else if(d.canceldone!==undefined){const c=S.canjes.find(x=>x.id===doneId);for(const id of memPh)if(!(c.photos||[]).includes(id))phDel(id);if(c.fresh){S.canjes=S.canjes.filter(x=>x!==c);save()}doneId=null;memDraft=null}
   else if(d.rmph){memDraft=document.getElementById('mem').value;memPh=memPh.filter(x=>x!==d.rmph)}
   else if(d.big){const im=V.querySelector(`img[data-ph="${CSS.escape(d.big)}"]`);if(im&&im.src){const lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img alt=""><button aria-label="Cerrar">✕</button>'+(d.cap?'<figcaption></figcaption>':'');if(d.cap)lb.querySelector('figcaption').textContent=d.cap;lb.querySelector('img').src=im.src;lb.onclick=()=>lb.remove();document.body.appendChild(lb)}return}
   else if(d.rate){const c=S.canjes.find(x=>x.id===doneId);c.rating=+d.rate;for(const x of document.querySelectorAll('#rate button'))x.classList.toggle('on',+x.dataset.rate<=c.rating);return}
-  else if(d.savedone){flashRec=true;const before=new Set(logros().filter(l=>l.date).map(l=>l.id));setTimeout(()=>{const nw=logros().filter(l=>l.date&&!before.has(l.id));if(nw.length)toast('¡Logro desbloqueado: '+nw.map(l=>l.t).join(', ')+'!')},50);const c=S.canjes.find(x=>x.id===d.savedone);c.memory=document.getElementById('mem').value.trim();for(const id of (c.photos||[]))if(!memPh.includes(id))phDel(id);c.photos=[...memPh];memDraft=null;c.status='hecho';doneId=null;save()}
+  else if(d.savedone){flashRec=true;const before=new Set(logros().filter(l=>l.date).map(l=>l.id));setTimeout(()=>{const nw=logros().filter(l=>l.date&&!before.has(l.id));if(nw.length)toast('¡Logro desbloqueado: '+nw.map(l=>l.t).join(', ')+'!')},50);const c=S.canjes.find(x=>x.id===d.savedone);c.memory=document.getElementById('mem').value.trim();for(const id of (c.photos||[]))if(!memPh.includes(id))phDel(id);c.photos=[...memPh];delete c.fresh;memDraft=null;c.status='hecho';doneId=null;save()}
   else return;
   renderVales();
 });
@@ -1214,12 +1217,12 @@ function whoForm(){return `<p class="sub">Primero, decidnos quiénes sois. Esto 
 /* ---------- Cuenta atrás (varias fechas) ---------- */
 function nextFecha(f){if(!f.date)return null;if(!f.anual)return f.date>=today()?f.date:null;const t=today(),y=+t.slice(0,4);let d=y+f.date.slice(4);if(d<t)d=(y+1)+f.date.slice(4);return d}
 function cuentaHTML(){
-  const F=(S.fechas||[]).map(f=>({...f,nx:nextFecha(f)})).concat((S.viajes||[]).filter(t=>t.ini&&t.ini>=today()).map(t=>({id:'v'+t.id,n:'Viaje a '+t.n,date:t.ini,nx:t.ini,trip:t.id}))).sort((a,b)=>(a.nx||'9').localeCompare(b.nx||'9'));
+  const F=(S.fechas||[]).map(f=>({...f,nx:nextFecha(f)})).concat((S.viajes||[]).filter(t=>t.ini&&t.ini>=today()&&!t.nocd).map(t=>({id:'v'+t.id,n:'Viaje a '+t.n,date:t.ini,nx:t.ini,trip:t.id}))).sort((a,b)=>(a.nx||'9').localeCompare(b.nx||'9'));
   return `<div class="cmh" style="margin-top:8px"><h2 class="h2" style="margin:0">Cuenta atrás</h2><button class="icon srch ${cdAdd?'on':''}" id="cdplus" aria-label="${cdAdd?'Cerrar':'Añadir fecha'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="${cdAdd?'M6 6l12 12M18 6 6 18':'M12 5v14M5 12h14'}"/></svg></button></div>
   ${cdAdd?`<div class="write" style="margin-bottom:10px"><input class="vin" id="fn" placeholder="Por ejemplo: Viaje a Roma" data-enter="fadd"><input class="vin" type="date" id="fd" style="margin-top:8px">
   <label class="tog"><input type="checkbox" id="fa"><span>Se repite cada año (cumpleaños, aniversario…)</span></label><div class="row" style="margin-top:6px"><button class="solid" id="fadd">Añadir fecha</button></div></div>`:''}
   ${F.length?`<div class="cds">${F.map(f=>{const k=f.nx?diff(f.nx):null;
-    return `<div class="tkc ${k===0?'hoy':''} ${k===null?'past':''}"><div class="stub">${k===null?'<b>✓</b><span>pasó</span>':k===0?'<b style="font-size:22px">¡Hoy!</b>':`<b>${k}</b><span>${k===1?'día':'días'}</span>`}</div><div class="tbody"><b>${esc(f.n)}</b><small>${f.nx?esc(fdL(f.nx))+(f.anual?' · cada año':''):'Ya pasó · '+esc(fdL(f.date))}</small></div>${f.trip?'':`<button class="x" data-delf="${f.id}" aria-label="Borrar fecha">${cdSure===f.id?'?':'×'}</button>`}</div>`}).join('')}</div>`:'<p class="sub" style="margin-top:-6px">Pulsa + para añadir las fechas que esperáis con ganas: un viaje, un concierto, vuestro aniversario…</p>'}`;
+    return `<div class="tkc ${k===0?'hoy':''} ${k===null?'past':''}"><div class="stub">${k===null?'<b>✓</b><span>pasó</span>':k===0?'<b style="font-size:22px">¡Hoy!</b>':`<b>${k}</b><span>${k===1?'día':'días'}</span>`}</div><div class="tbody"><b>${esc(f.n)}</b><small>${f.nx?esc(fdL(f.nx))+(f.anual?' · cada año':''):'Ya pasó · '+esc(fdL(f.date))}</small></div>${`<button class="x" ${f.trip?`data-delt="${f.trip}"`:`data-delf="${f.id}"`} aria-label="Quitar de la cuenta atrás">${cdSure===f.id?'?':'×'}</button>`}</div>`}).join('')}</div>`:'<p class="sub" style="margin-top:-6px">Pulsa + para añadir las fechas que esperáis con ganas: un viaje, un concierto, vuestro aniversario…</p>'}`;
 }
 
 /* ---------- Pestaña Nosotros ---------- */
@@ -1323,6 +1326,7 @@ function buzonClick(b){
   if(b.id==='ntsave'){const n=MY.notas.find(x=>x.id===ntEdit);const t=document.getElementById('ntedit').value.trim();if(!t){document.getElementById('ntedit').focus();return true}const lk=document.getElementById('ntelock').checked,od=document.getElementById('ntedate').value;if(lk&&!od){document.getElementById('ntedate').focus();return true}
     n.t=t;n.open=lk?od:null;n.ed=Date.now();ntEdit=null;saveMy();renderVales();toast('Notita cambiada');return true}
   if(d.delnt){if(bzSure===d.delnt){MY.notas=MY.notas.filter(n=>n.id!==d.delnt);bzSure=null;saveMy()}else bzSure=d.delnt;renderVales();return true}
+  if(d.delt){const id='v'+d.delt;if(cdSure===id){const t=(S.viajes||[]).find(x=>String(x.id)===d.delt);if(t)t.nocd=true;cdSure=null;save();toast('Puedes volver a ponerla al editar el viaje')}else cdSure=id;renderVales();return true}
   if(d.delf){if(cdSure===d.delf){S.fechas=(S.fechas||[]).filter(f=>f.id!==d.delf);cdSure=null;save()}else cdSure=d.delf;renderVales();return true}
   if(b.id==='cdplus'){cdAdd=!cdAdd;renderVales();if(cdAdd)document.getElementById('fn').focus();return true}
   if(b.id==='fadd'){const n=document.getElementById('fn').value.trim(),dt=document.getElementById('fd').value;if(!n){document.getElementById('fn').focus();return true}if(!dt){document.getElementById('fd').focus();return true}(S.fechas=S.fechas||[]).push({id:uid('f'),n,date:dt,anual:document.getElementById('fa').checked});cdAdd=false;save();renderVales();return true}
@@ -1441,16 +1445,19 @@ function renderViajes(){
     ${tripEdit?'':`<button class="addrow" id="tiadd">+ ${TSEC[tripSec].add}</button>`}`}
   V.innerHTML=`<button class="link" id="trback">← Todos los viajes</button>
   <div class="thero"><div><b>${esc(t.n)}</b><small>${t.ini?esc(fdS(t.ini))+(t.fin?' – '+esc(fdS(t.fin)):''):'Sin fechas'}${tot?' · '+tot.toLocaleString('es-ES',{maximumFractionDigits:2})+' € en total':''}</small></div><span class="tw">${esc(tripWhen(t))}</span></div>
+  ${t.ini&&t.ini<=today()?(()=>{const m=S.canjes.find(c=>c.trip===t.id&&!c.fresh);return `<div class="trec">${m?`<div><b>En recuerdos</b><small>${m.rating?stars(m.rating):'Sin valorar'}</small></div><button class="ghost" data-trec="${t.id}">Ver</button>`:`<div><b>¿Qué tal el viaje?</b><small>Valóralo y guárdalo en recuerdos</small></div><button class="solid" data-trec="${t.id}">Añadir a recuerdos</button>`}</div>`})():''}
   <div class="tsecs">${secs.map(([k,l])=>`<button data-tsec="${k}" class="${tripSec===k?'on':''}">${l}</button>`).join('')}</div>
   ${body}
   <details class="hist" style="margin-top:26px"><summary>Editar o borrar el viaje</summary><div class="write">
    <label class="fl" for="tren" style="margin-top:0">Nombre</label><input class="vin" id="tren" value="${esc(t.n)}">
    <div class="two"><div><label class="fl" for="trei">Ida</label><input class="vin" type="date" id="trei" value="${esc(t.ini||'')}"></div><div><label class="fl" for="tref">Vuelta</label><input class="vin" type="date" id="tref" value="${esc(t.fin||'')}"></div></div>
+   <label class="tog"><input type="checkbox" id="trecd" ${t.nocd?'':'checked'}><span>Mostrar en la cuenta atrás</span></label>
    <div class="row"><button class="solid" id="trupd">Guardar</button><button class="link danger" id="trdel">${trSure==='trip'?'¿Seguro? Se borra todo':'Borrar viaje'}</button></div></div></details>`;
   hydrate();
 }
 function viajesClick(b){
   const d=b.dataset;const t=tripId&&tripOf(tripId);
+  if(d.trec){let c=S.canjes.find(x=>x.trip===d.trec&&!x.fresh);const nw=!c;if(nw){c={id:uid('k'),valeId:null,n:'Viaje a '+t.n,trip:t.id,date:t.ini,place:t.n,status:'hecho',photos:[],ts:Date.now(),fresh:true};S.canjes.push(c)}doneId=nw?c.id:null;memPh=[...(c.photos||[])];memDraft=null;if(!nw)flash=c.id;go('recuerdos');const el=[...V.querySelectorAll('.mc')].find(m=>m.querySelector(`[data-savedone="${c.id}"],[data-done="${c.id}"]`));if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});return true}
   if(b.id==='trnew'){tripNew=!tripNew;renderVales();if(tripNew)document.getElementById('trn').focus();return true}
   if(b.id==='trcancel'){tripNew=false;renderVales();return true}
   if(b.id==='trsave'){const n=document.getElementById('trn').value.trim();if(!n){document.getElementById('trn').focus();return true}const nt={id:uid('t'),n:n.charAt(0).toUpperCase()+n.slice(1),ini:document.getElementById('tri').value,fin:document.getElementById('trf').value,items:[]};trips().push(nt);tripNew=false;tripId=nt.id;tripSec='plan';save();renderVales();window.scrollTo(0,0);return true}
@@ -1472,7 +1479,7 @@ function viajesClick(b){
   if(b.id==='mbasic'){setMal(t,MALETA0.map(x=>({id:uid('m'),t:x,ok:false})));renderVales();return true}
   if(b.id==='mreset'){const M=getMal(t);for(const x of M)x.ok=false;setMal(t,M);renderVales();return true}
   if(d.mdel){setMal(t,getMal(t).filter(x=>x.id!==d.mdel));renderVales();return true}
-  if(b.id==='trupd'){const n=document.getElementById('tren').value.trim();if(n)t.n=n;t.ini=document.getElementById('trei').value;t.fin=document.getElementById('tref').value;save();renderVales();toast('Viaje guardado');return true}
+  if(b.id==='trupd'){const n=document.getElementById('tren').value.trim();if(n)t.n=n;t.ini=document.getElementById('trei').value;t.fin=document.getElementById('tref').value;t.nocd=!document.getElementById('trecd').checked;save();renderVales();toast('Viaje guardado');return true}
   if(b.id==='trdel'){if(trSure==='trip'){S.viajes=trips().filter(x=>x.id!==t.id);tripId=null;trSure=null;save()}else trSure='trip';renderVales();return true}
   return false;
 }
