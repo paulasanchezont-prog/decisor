@@ -1169,17 +1169,6 @@ function renderBuzon(){
   :`<textarea class="vin" id="pqa" placeholder="Tu respuesta…"></textarea><div class="row" style="margin-top:10px"><button class="solid" id="pqgo">Responder</button></div><p class="hint">${theirs?esc(el)+' ya ha contestado. Verás su respuesta cuando respondas tú.':'Verás la respuesta de '+esc(el)+' cuando contestéis los dos.'}</p>`}
   </div>
   ${past.length?`<details class="hist"><summary>Preguntas anteriores (${past.length})</summary>${past.map(d=>{const a=MY.preg[d],b=O.preg[d];return `<div class="li" style="display:block"><small>${esc(fdL(d))}</small><b>${esc((a||b).q)}</b>${a?`<p class="pa"><span>${esc(yo)}:</span> ${esc(a.a)}</p>`:''}${b?`<p class="pa"><span>${esc(el)}:</span> ${esc(b.a)}</p>`:''}</div>`}).join('')}</details>`:''}`;
-  // escribir notitas
-  const sent=MY.notas.slice().sort((a,b)=>b.ts-a.ts);
-  html+=`<h2 class="h2">Escribir notitas</h2>
-  <p class="sub" style="margin-top:-6px">${on?'Las notitas que te mandan se abren en el sobre de arriba.':'Conectad los móviles en Personalizar → Compartir para que las notitas lleguen. Mientras tanto se quedan guardadas.'}</p>
-  <div class="write"><textarea class="vin" id="ntx" placeholder="Escríbele una notita a ${esc(el)}…"></textarea>
-  <label class="tog" style="margin-top:8px"><input type="checkbox" id="ntlock"><span>Que se abra a partir de un día</span></label>
-  <input class="vin" type="date" id="ntdate" min="${addD(1)}" hidden style="margin-top:6px">
-  <div class="row" style="margin-top:10px"><button class="solid" id="ntgo">Enviar notita</button><button class="ghost" id="ntprev">Ver cómo queda</button></div></div>
-  ${sent.length?`<p class="fl">Enviadas</p>${sent.map(n=>{const r=O.reads[n.id];const st=n.open&&n.open>td?'Sellada hasta el '+fdL(n.open):r?'Leída':'Sin abrir';
-    if(ntEdit===n.id)return `<div class="write" style="margin-bottom:8px"><textarea class="vin" id="ntedit">${esc(n.t)}</textarea><label class="tog" style="margin-top:8px"><input type="checkbox" id="ntelock" ${n.open?'checked':''}><span>Que se abra a partir de un día</span></label><input class="vin" type="date" id="ntedate" value="${esc(n.open||'')}" ${n.open?'':'hidden'} style="margin-top:6px"><div class="row" style="margin-top:8px"><button class="solid" id="ntsave">Guardar</button><button class="link" id="ntcancel">Cancelar</button></div></div>`;
-    return `<div class="li"><div style="flex:1;min-width:0"><p style="margin:0;overflow-wrap:anywhere;white-space:pre-wrap">${esc(n.t)}</p><small>${esc(st)}${n.ed?' · editada':''}</small></div><button class="ghost sm" data-edn="${n.id}">Editar</button><button class="x" data-delnt="${n.id}" aria-label="Borrar notita">${bzSure===n.id?'?':'×'}</button></div>`}).join('')}`:''}`;
   // quiz
   const sd=qzDone(MY.quiz.self),od=qzDone(O.quiz.self),gd=qzDone(MY.quiz.guess),N=QZ.length;
   html+=`<h2 class="h2">Quiz de pareja</h2><p class="sub" style="margin-top:-6px">¿Quién conoce mejor a quién? Primero respondes sobre ti, y luego adivinas lo que ha elegido ${esc(el)}.</p>`;
@@ -1200,24 +1189,38 @@ function renderBuzon(){
 }
 
 /* ---------- El sobre de arriba: notitas recibidas ---------- */
+let mComp=false;
 function renderMail(){
   const box=document.getElementById('mbox');if(!box)return;
   let body;
   if(ME()===null)body=`<p class="sub">Para abrir el buzón, primero decid quiénes sois en la pestaña Nosotros.</p><div class="row"><button class="solid" id="gonos">Ir a Nosotros</button></div>`;
-  else{const O=OTH(),td=today(),el=OTHN(),forMe=O.notas.slice().sort((a,b)=>b.ts-a.ts);
-    body=forMe.length?`<div class="env">${forMe.map(n=>{const locked=n.open&&n.open>td,read=!!MY.reads[n.id];
+  else{const O=OTH(),td=today(),el=OTHN(),on=jOn(),forMe=O.notas.slice().sort((a,b)=>b.ts-a.ts),sent=MY.notas.slice().sort((a,b)=>b.ts-a.ts);
+    body=`${mComp?`<div class="write" style="margin-bottom:18px"><textarea class="vin" id="ntx" placeholder="Escríbele una notita a ${esc(el)}…"></textarea>
+      <label class="tog" style="margin-top:8px"><input type="checkbox" id="ntlock"><span>Que se abra a partir de un día</span></label>
+      <input class="vin" type="date" id="ntdate" min="${addD(1)}" hidden style="margin-top:6px">
+      <div class="row" style="margin-top:10px"><button class="solid" id="ntgo">Enviar notita</button><button class="ghost" id="ntprev">Ver cómo queda</button></div>
+      ${on?'':'<p class="hint">Conectad los móviles en Personalizar → Compartir para que las notitas lleguen. Mientras tanto se quedan guardadas.</p>'}</div>`:''}
+    <p class="fl" style="margin-top:0">Para ti</p>
+    ${forMe.length?`<div class="env">${forMe.map(n=>{const locked=n.open&&n.open>td,read=!!MY.reads[n.id];
       if(locked){const k=diff(n.open);return `<div class="envc lock"><svg viewBox="0 0 40 28" aria-hidden="true"><rect x="1" y="1" width="38" height="26" rx="4" fill="var(--a)"/><path d="m2 3 18 13L38 3" fill="none" stroke="var(--fix)" stroke-width="2" opacity=".5"/><circle cx="20" cy="17" r="5" fill="var(--fix)" opacity=".75"/></svg><div><b>Notita sellada de ${esc(n.fromName||el)}</b><small>Se abre el ${esc(fdL(n.open))} · ${k===1?'falta 1 día':'faltan '+k+' días'}</small></div></div>`}
       if(!read)return `<button class="envc new2" data-open="${n.id}"><svg viewBox="0 0 40 28" aria-hidden="true"><rect x="1" y="1" width="38" height="26" rx="4" fill="var(--a)"/><path d="m2 3 18 13L38 3" fill="none" stroke="var(--fix)" stroke-width="2"/></svg><div><b>Tienes una notita de ${esc(n.fromName||el)}</b><small>Toca para abrirla</small></div></button>`;
       return `<div class="paper"><p>${esc(n.t)}</p><small>${esc(n.fromName||el)} · ${esc(fdL(ymdS(new Date(n.ts||Date.now()))))}</small></div>`}).join('')}</div>`
       :`<p class="sub">Aún no tienes notitas. Cuando ${esc(el)} te escriba, aparecerán aquí.</p>`}
-  box.querySelector('.mbody').innerHTML=body;
+    ${sent.length?`<p class="fl">Enviadas</p>${sent.map(n=>{const r=O.reads[n.id];const st=n.open&&n.open>td?'Sellada hasta el '+fdL(n.open):r?'Leída':'Sin abrir';
+      if(ntEdit===n.id)return `<div class="write" style="margin-bottom:8px"><textarea class="vin" id="ntedit">${esc(n.t)}</textarea><label class="tog" style="margin-top:8px"><input type="checkbox" id="ntelock" ${n.open?'checked':''}><span>Que se abra a partir de un día</span></label><input class="vin" type="date" id="ntedate" value="${esc(n.open||'')}" ${n.open?'':'hidden'} style="margin-top:6px"><div class="row" style="margin-top:8px"><button class="solid" id="ntsave">Guardar</button><button class="link" id="ntcancel">Cancelar</button></div></div>`;
+      return `<div class="li"><div style="flex:1;min-width:0"><p style="margin:0;overflow-wrap:anywhere;white-space:pre-wrap">${esc(n.t)}</p><small>${esc(st)}${n.ed?' · editada':''}</small></div><button class="ghost sm" data-edn="${n.id}">Editar</button><button class="x" data-delnt="${n.id}" aria-label="Borrar notita">${bzSure===n.id?'?':'×'}</button></div>`}).join('')}`:''}`}
+  box.querySelector('.mwrap').innerHTML=`<div class="galhd"><b>Buzón</b><div style="display:flex;gap:8px">${ME()!==null?`<button class="icon srch ${mComp?'on':''}" id="mplus" aria-label="Escribir notita" aria-pressed="${mComp}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`:''}<button class="icon" id="mclose" aria-label="Cerrar buzón"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div style="max-width:640px;margin:0 auto">${body}</div>`;
 }
 function openMail(){let o=document.getElementById('mbox');if(!o){o=document.createElement('div');o.id='mbox';o.className='galov';o.setAttribute('role','dialog');o.setAttribute('aria-label','Buzón');
-  o.innerHTML='<div class="galhd"><b>Buzón</b><button class="x" id="mclose" aria-label="Cerrar">✕</button></div><div class="mbody" style="max-width:640px;margin:0 auto"></div>';document.body.appendChild(o);
+  o.innerHTML='<div class="mwrap"></div>';document.body.appendChild(o);mComp=false;ntEdit=null;
   o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.id==='mclose'){o.remove();return}
     if(b.id==='gonos'){o.remove();go('buzon');return}
-    if(b.dataset.open){MY.reads[b.dataset.open]=Date.now();saveMy();renderMail();updateBadge();if(view==='buzon')renderVales()}})}
+    if(b.id==='mplus'){mComp=!mComp;renderMail();if(mComp)document.getElementById('ntx').focus();return}
+    if(b.dataset.open){MY.reads[b.dataset.open]=Date.now();saveMy();renderMail();updateBadge();return}
+    if(b.id==='ntgo'){const before=MY.notas.length;buzonClick(b);if(MY.notas.length>before)mComp=false;renderMail();return}
+    if(buzonClick(b))renderMail()});
+  o.addEventListener('change',e=>{if(e.target.id==='ntlock')document.getElementById('ntdate').hidden=!e.target.checked;if(e.target.id==='ntelock')document.getElementById('ntedate').hidden=!e.target.checked})}
   renderMail()}
 document.getElementById('mailbtn').addEventListener('click',openMail);
 
