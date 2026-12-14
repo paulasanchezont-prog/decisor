@@ -95,11 +95,11 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .nav div{display:flex;background:var(--soft);border-radius:99px;padding:4px;gap:4px}
 .nav button{flex:1 1 auto;border:0;background:none;border-radius:99px;min-height:44px;font-weight:700;font-size:15px;padding:0 4px;position:relative}
 .nav button.dotb::after{content:"";position:absolute;top:8px;right:10%;width:9px;height:9px;border-radius:50%;background:#e8837a}
-@media(max-width:440px){.nav button{font-size:13px;white-space:nowrap;padding:0 2px}.nav div{gap:2px}}
+@media(max-width:440px){.nav button{font-size:12.5px;white-space:nowrap;padding:0 1px}.nav div{gap:0;padding:4px 3px}}
 [hidden]{display:none!important}
 .nav button.on{background:var(--card);box-shadow:0 1px 4px #0002}
 </style>
-<nav class="nav"><div id="nav"><button data-view="decidir" class="on">Decidir</button><button data-view="vales">Canjear vale</button><button data-view="recuerdos">Recuerdos</button><button data-view="buzon">Nosotros</button></div></nav>
+<nav class="nav"><div id="nav"><button data-view="decidir" class="on">Decidir</button><button data-view="vales">Canjear vale</button><button data-view="recuerdos">Recuerdos</button><button data-view="buzon">Nosotros</button><button data-view="viajes">Viajes</button></div></nav>
 <main><section class="card" id="app" aria-live="polite"></section><section class="card" id="vales" hidden></section></main>
 
 <style>
@@ -189,6 +189,33 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 <style>
 .h2{font-size:20px;margin:28px 0 12px}
 .cds{display:grid;gap:10px}
+.trips{display:grid;gap:12px}
+.trip{display:block;width:100%;text-align:left;border:0;border-radius:22px;padding:18px 18px 16px;color:#2b3640;font:inherit;position:relative;overflow:hidden;cursor:pointer}
+.trip::after{content:"";position:absolute;right:-28px;top:-28px;width:110px;height:110px;border-radius:50%;background:#ffffff55}
+.trip b{display:block;font:700 26px/1.1 Quicksand,sans-serif;margin-top:6px}
+.trip small{display:block;font-size:13px;opacity:.75;margin-top:4px}
+.trip .tw,.thero .tw{display:inline-block;white-space:nowrap;flex:none;background:#ffffffb0;border-radius:99px;padding:3px 10px;font:700 12px Nunito,sans-serif}
+.trip.c0{background:linear-gradient(150deg,#cfe4f4,#e7d9f2)}.trip.c1{background:linear-gradient(150deg,#ffe0e8,#fef1c8)}.trip.c2{background:linear-gradient(150deg,#d3eada,#cfe4f4)}.trip.c3{background:linear-gradient(150deg,#e9ddf7,#ffe0e8)}
+.trip.past{opacity:.6}
+.thero{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:linear-gradient(150deg,#cfe4f4,#e7d9f2);color:#2b3640;border-radius:22px;padding:16px 18px;margin:6px 0 12px}
+.thero b{display:block;font:700 28px/1.1 Quicksand,sans-serif}.thero small{display:block;font-size:13px;opacity:.75;margin-top:4px}
+.tsecs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.tsecs::-webkit-scrollbar{display:none}
+.tsecs button{flex:none;border:0;background:var(--soft);border-radius:99px;padding:8px 14px;font:700 14px Nunito,sans-serif;min-height:40px;color:var(--ink)}
+.tsecs button.on{background:var(--a);color:var(--fix)}
+.tit{display:flex;gap:12px;background:var(--bg);border-radius:18px;padding:12px;margin-bottom:10px}
+.tit b{display:block;font:700 17px/1.2 Quicksand,sans-serif;overflow-wrap:anywhere}.tit small{display:block;color:var(--mut);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.tnote{margin:6px 0 0;font-size:14px;white-space:pre-wrap}
+.tib{width:42px;height:42px;flex:none;border-radius:12px;background:var(--a);color:var(--fix);display:grid;place-items:center}
+.tib.sm{width:34px;height:34px;border-radius:10px}
+.tic{width:22px;height:22px}.tib.sm .tic{width:18px;height:18px}
+.addrow{width:100%;border:2px dashed var(--soft);background:none;border-radius:16px;min-height:52px;font:700 15px Nunito,sans-serif;color:var(--mut);margin-top:4px}
+.tform{margin-bottom:12px}
+.pday{margin-bottom:16px}
+.pdh{font:700 16px Quicksand,sans-serif;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--soft)}
+.pdh span{float:right;font:700 12px Nunito,sans-serif;color:var(--mut);margin-top:3px}
+.pev{display:flex;gap:10px;align-items:center;padding:6px 0}
+.pev b{display:block;font-size:15px}.pev small{display:block;color:var(--mut);font-size:13px}
 .tkc{display:flex;align-items:stretch;background:var(--soft);border-radius:18px;position:relative;overflow:hidden;min-height:74px}
 .tkc .stub{width:88px;flex:none;background:var(--a);color:var(--fix);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0;border-right:2px dashed color-mix(in srgb,#fff 70%,transparent)}
 .tkc .stub b{font:800 32px/1 Quicksand,sans-serif}
@@ -559,6 +586,7 @@ if(S.dv<30){const fix={'Tardeo':['lugar',['fuera']],'Antequera y el Torcal':['es
 if(S.dv<31){S.items=S.items.filter(i=>!(String(i.id).startsWith('d')&&REMOVED.includes(i.n)));for(const i of S.items)if(i.n==='Clase de cerámica'&&String(i.id).startsWith('d'))i.n='Cerámica';for(const nw of DEF().filter(i=>['Pintar cuadros','Juego de preguntas'].includes(i.n)))if(!S.items.some(i=>i.n===nw.n))S.items.push(nw);S.dv=31}
 if(S.dv<32){if(!Array.isArray(S.nombres))S.nombres=['',''];if(!Array.isArray(S.fechas))S.fechas=[];S.dv=32}
 if(S.dv<33){if(!(S.nombres||[]).some(x=>x&&x.trim()))S.nombres=['Pauli','Carlos'];S.dv=33}
+if(S.dv<34){if(!Array.isArray(S.viajes))S.viajes=[];S.dv=34}
 return S.dv!==before}
 migrate();
 let syncPush=null;
@@ -848,6 +876,7 @@ function upCard(c){
 }
 
 function renderVales(){
+  if(view==='viajes'){renderViajes();return}
   if(view==='buzon'){renderBuzon();return}
   if(view==='recuerdos'){renderRec();return}
   if(draft){renderForm();return}
@@ -865,8 +894,7 @@ function renderVales(){
    <div class="row"><button class="solid" id="vesave">Guardar</button><button class="ghost" id="vecancel">Cancelar</button><button class="link danger" id="vedel">${sure==='v:'+v.id?'¿Seguro?':'Borrar vale'}</button></div></div>`})():''}
   ${addingV?`<div class="form" style="background:var(--bg)"><p style="margin:0 0 8px;font-weight:700">Nuevo vale</p><label class="fl" for="vn2" style="margin-top:0">Vale por…</label><input class="vin" id="vn2" placeholder="Por ejemplo: Un masaje" data-enter="vnewsave">
    <p class="fl">¿Con qué se elige el plan?</p><div class="quick" id="vn2link">${['',...Object.keys(S.cats)].map(k=>`<button data-vl="${k}" class="${k===''?'on':''}">${k?esc(S.cats[k].label):'Con el Ninot completo'}</button>`).join('')}</div>
-   <div class="row"><button class="solid" id="vnewsave">Añadir vale</button><button class="link" id="vnewcancel">Cancelar</button></div></div>`:''}
-  ${deseosHTML()}`;
+   <div class="row"><button class="solid" id="vnewsave">Añadir vale</button><button class="link" id="vnewcancel">Cancelar</button></div></div>`:''}`;
   flash=null;flashRec=false;
   hydrate();
 }
@@ -1048,7 +1076,7 @@ function renderForm(){
 const syncDraft=()=>{if(!draft)return;const g=id=>document.getElementById(id);if(g('vdate')){draft.date=g('vdate').value;draft.time=g('vtime').value;draft.place=g('vplace').value.trim();draft.note=g('vnote').value.trim()}};
 
 V.addEventListener('click',e=>{
-  {const bb=e.target.closest('button');if(bb&&view==='buzon'&&buzonClick(bb))return}
+  {const bb=e.target.closest('button');if(bb&&view==='buzon'&&buzonClick(bb))return;if(bb&&view==='viajes'&&viajesClick(bb))return}
   const cl=e.target.closest('a[data-calcopy]');
   if(cl){const c=S.canjes.find(x=>x.id===cl.dataset.calcopy);try{navigator.clipboard.writeText(calText(c)).then(()=>toast('Datos copiados. En Calendario pulsa + y pégalos.'),()=>{})}catch(err){}return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -1185,12 +1213,12 @@ function whoForm(){return `<p class="sub">Primero, decidnos quiénes sois. Esto 
 /* ---------- Cuenta atrás (varias fechas) ---------- */
 function nextFecha(f){if(!f.date)return null;if(!f.anual)return f.date>=today()?f.date:null;const t=today(),y=+t.slice(0,4);let d=y+f.date.slice(4);if(d<t)d=(y+1)+f.date.slice(4);return d}
 function cuentaHTML(){
-  const F=(S.fechas||[]).map(f=>({...f,nx:nextFecha(f)})).sort((a,b)=>(a.nx||'9').localeCompare(b.nx||'9'));
+  const F=(S.fechas||[]).map(f=>({...f,nx:nextFecha(f)})).concat((S.viajes||[]).filter(t=>t.ini&&t.ini>=today()).map(t=>({id:'v'+t.id,n:'Viaje a '+t.n,date:t.ini,nx:t.ini,trip:t.id}))).sort((a,b)=>(a.nx||'9').localeCompare(b.nx||'9'));
   return `<div class="cmh" style="margin-top:8px"><h2 class="h2" style="margin:0">Cuenta atrás</h2><button class="icon srch ${cdAdd?'on':''}" id="cdplus" aria-label="${cdAdd?'Cerrar':'Añadir fecha'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="${cdAdd?'M6 6l12 12M18 6 6 18':'M12 5v14M5 12h14'}"/></svg></button></div>
   ${cdAdd?`<div class="write" style="margin-bottom:10px"><input class="vin" id="fn" placeholder="Por ejemplo: Viaje a Roma" data-enter="fadd"><input class="vin" type="date" id="fd" style="margin-top:8px">
   <label class="tog"><input type="checkbox" id="fa"><span>Se repite cada año (cumpleaños, aniversario…)</span></label><div class="row" style="margin-top:6px"><button class="solid" id="fadd">Añadir fecha</button></div></div>`:''}
   ${F.length?`<div class="cds">${F.map(f=>{const k=f.nx?diff(f.nx):null;
-    return `<div class="tkc ${k===0?'hoy':''} ${k===null?'past':''}"><div class="stub">${k===null?'<b>✓</b><span>pasó</span>':k===0?'<b style="font-size:22px">¡Hoy!</b>':`<b>${k}</b><span>${k===1?'día':'días'}</span>`}</div><div class="tbody"><b>${esc(f.n)}</b><small>${f.nx?esc(fdL(f.nx))+(f.anual?' · cada año':''):'Ya pasó · '+esc(fdL(f.date))}</small></div><button class="x" data-delf="${f.id}" aria-label="Borrar fecha">${cdSure===f.id?'?':'×'}</button></div>`}).join('')}</div>`:'<p class="sub" style="margin-top:-6px">Pulsa + para añadir las fechas que esperáis con ganas: un viaje, un concierto, vuestro aniversario…</p>'}`;
+    return `<div class="tkc ${k===0?'hoy':''} ${k===null?'past':''}"><div class="stub">${k===null?'<b>✓</b><span>pasó</span>':k===0?'<b style="font-size:22px">¡Hoy!</b>':`<b>${k}</b><span>${k===1?'día':'días'}</span>`}</div><div class="tbody"><b>${esc(f.n)}</b><small>${f.nx?esc(fdL(f.nx))+(f.anual?' · cada año':''):'Ya pasó · '+esc(fdL(f.date))}</small></div>${f.trip?'':`<button class="x" data-delf="${f.id}" aria-label="Borrar fecha">${cdSure===f.id?'?':'×'}</button>`}</div>`}).join('')}</div>`:'<p class="sub" style="margin-top:-6px">Pulsa + para añadir las fechas que esperáis con ganas: un viaje, un concierto, vuestro aniversario…</p>'}`;
 }
 
 /* ---------- Pestaña Nosotros ---------- */
@@ -1221,6 +1249,7 @@ function renderBuzon(){
     ${gd===N?'<button class="ghost" id="qzagain">Volver a adivinar</button>':''}${sd===N?'<button class="link" id="qzreself">Cambiar mis respuestas</button>':''}</div>
     ${gd===N&&od===N?`<details class="hist"><summary>Ver aciertos y fallos</summary>${QZ.map((q,i)=>{const ok=MY.quiz.guess[i]===O.quiz.self[i];return `<div class="li"><div style="flex:1"><b>${esc(q[0])}</b><small>${esc(el)}: ${esc(q[1+O.quiz.self[i]])} · Tú dijiste: ${esc(q[1+MY.quiz.guess[i]])}</small></div><span class="${ok?'okc':'koc'}">${ok?'✓':'✗'}</span></div>`}).join('')}</details>`:''}`;
   }
+  html+=deseosHTML();
   V.innerHTML=html;updateBadge();
 }
 
@@ -1312,6 +1341,126 @@ function nosotrosHTML(){
   <p class="fl">Este móvil es de</p><div class="seg"><button data-syo="0" class="${ME()===0?'on':''}">${esc(NM(0))}</button><button data-syo="1" class="${ME()===1?'on':''}">${esc(NM(1))}</button></div>`;
 }
 
+/* ---------- Viajes ---------- */
+let tripId=null,tripSec='plan',tripEdit=null,tripNew=false,trSure=null;
+const TICON={
+ avion:'<path d="M2 13.5 22 8l-1-2-8 1.5L8 3H6l3 5-4.5 1L3 7.5H1.5l1 3.5-1 3z" fill="currentColor"/>',
+ tren:'<rect x="5" y="3" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 10h14M8 21l2-4M16 21l-2-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="13.5" r="1.2" fill="currentColor"/><circle cx="15" cy="13.5" r="1.2" fill="currentColor"/>',
+ coche:'<path d="M3 15v-3l2-5h14l2 5v3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="16.5" r="2" fill="currentColor"/><circle cx="16.5" cy="16.5" r="2" fill="currentColor"/>',
+ bus:'<rect x="4" y="3" width="16" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 11h16M7 21v-3M17 21v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ barco:'<path d="M3 15h18l-3 5H6zM6 15V9h12v6M12 4v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+ cama:'<path d="M3 18V7M3 13h18v5M21 13v-2a3 3 0 0 0-3-3h-7v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="10.5" r="2" fill="currentColor"/>',
+ act:'<path d="M12 2.8l2.8 5.8 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3L2.8 9.4l6.4-.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+ otro:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>'};
+const tic=k=>`<svg viewBox="0 0 24 24" class="tic" aria-hidden="true">${TICON[k]||TICON.otro}</svg>`;
+const TTYPES=[['avion','Avión'],['tren','Tren'],['coche','Coche'],['bus','Autobús'],['barco','Barco'],['otro','Otro']];
+const ATYPES=[['hotel','Hotel'],['apartamento','Apartamento'],['casa','Casa rural'],['otro','Otro']];
+const TSEC={
+ trans:{t:'Transporte',add:'Añadir transporte',f:[['tipo','Tipo','sel',TTYPES],['desde','Desde','text','Málaga'],['hasta','Hasta','text','Roma'],['fecha','Fecha','date'],['hsal','Salida','time'],['hlleg','Llegada','time'],['codigo','Localizador o nº de vuelo','text','IB1234 · ABC12D'],['precio','Precio','text','120 €'],['url','Enlace','text','https://…'],['notas','Notas','area','Maleta facturada, asiento 12A…']]},
+ aloj:{t:'Alojamiento',add:'Añadir alojamiento',f:[['tipo','Tipo','sel',ATYPES],['nombre','Nombre','text','Hotel Roma Centro'],['dir','Dirección','text','Via del Corso, 1'],['ent','Entrada','date'],['hent','Hora de entrada','time'],['sal','Salida','date'],['hsal','Hora de salida','time'],['codigo','Código de reserva','text','Nº de reserva'],['precio','Precio','text','300 €'],['url','Enlace','text','https://…'],['notas','Notas','area','Desayuno incluido, llaves en…']]},
+ act:{t:'Actividades',add:'Añadir actividad',f:[['nombre','Qué','text','Coliseo'],['fecha','Fecha','date'],['hora','Hora','time'],['lugar','Dónde','text','Piazza del Colosseo'],['precio','Precio','text','18 €'],['reservado','Ya está reservado','chk'],['url','Enlace','text','https://…'],['notas','Notas','area','Llevar las entradas en el móvil…']]}};
+const MALETA0=['Documentación (DNI o pasaporte)','Cargador del móvil','Cepillo de dientes','Ropa interior','Pijama','Neceser','Medicinas','Gafas de sol','Auriculares','Batería externa'];
+const trips=()=>S.viajes||(S.viajes=[]);
+const tripOf=id=>trips().find(t=>t.id===id);
+const money=t=>{let s=0;for(const it of t.items||[]){const m=String(it.precio||'').replace(/\./g,'').replace(',','.').match(/-?\d+(\.\d+)?/);if(m)s+=+m[0]}return s};
+const fdS=x=>x?pd(x).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'';
+const fdW=x=>pd(x).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+function tripWhen(t){if(!t.ini)return 'Sin fechas';const k=diff(t.ini),kf=t.fin?diff(t.fin):k;return k>0?(k===1?'Mañana':'Faltan '+k+' días'):kf>=0?'¡Estáis de viaje!':'Ya fue'}
+function itemTitle(it){
+  if(it.sec==='trans')return `${esc((TTYPES.find(x=>x[0]===it.tipo)||['','Transporte'])[1])}${it.desde||it.hasta?' · '+esc(it.desde||'¿?')+' → '+esc(it.hasta||'¿?'):''}`;
+  if(it.sec==='aloj')return esc(it.nombre||(ATYPES.find(x=>x[0]===it.tipo)||['','Alojamiento'])[1]);
+  return esc(it.nombre||'Actividad')}
+function itemSub(it){const p=[];
+  if(it.sec==='trans'){if(it.fecha)p.push(fdS(it.fecha));if(it.hsal||it.hlleg)p.push((it.hsal||'')+(it.hlleg?' → '+it.hlleg:''));if(it.codigo)p.push(it.codigo)}
+  if(it.sec==='aloj'){if(it.ent||it.sal)p.push(fdS(it.ent)+(it.sal?' → '+fdS(it.sal):''));if(it.dir)p.push(it.dir);if(it.codigo)p.push('Reserva '+it.codigo)}
+  if(it.sec==='act'){if(it.fecha)p.push(fdS(it.fecha)+(it.hora?' · '+it.hora:''));if(it.lugar)p.push(it.lugar);p.push(it.reservado?'Reservado':'Sin reservar')}
+  if(it.precio)p.push(it.precio);return esc(p.join(' · '))}
+function itemCard(it){
+  const ic=it.sec==='trans'?(it.tipo||'otro'):it.sec==='aloj'?'cama':'act';
+  const where=it.sec==='aloj'?it.dir||it.nombre:it.sec==='act'?it.lugar:'';
+  return `<div class="tit"><span class="tib">${tic(ic)}</span><div style="flex:1;min-width:0"><b>${itemTitle(it)}</b><small>${itemSub(it)}</small>${it.notas?`<p class="tnote">${esc(it.notas)}</p>`:''}
+    <div class="acts" style="margin-top:6px">${where?`<a class="ghost" href="${maps(where)}" target="_blank" rel="noopener">Llévame</a>`:''}${/^https?:\/\//.test(it.url||'')?`<a class="ghost" href="${esc(it.url)}" target="_blank" rel="noopener">Abrir enlace</a>`:''}<button class="ghost" data-tie="${it.id}">Editar</button><button class="link" data-tid="${it.id}">${trSure===it.id?'¿Seguro?':'Borrar'}</button></div></div></div>`}
+function itemForm(sec,it){const F=TSEC[sec].f;it=it||{};
+  return `<div class="write tform" data-sec="${sec}"><p class="fl" style="margin-top:0">${it.id?'Editar':TSEC[sec].add}</p>${F.map(([k,l,ty,ph])=>{
+    if(ty==='sel')return `<label class="fl" for="tf_${k}">${l}</label><div class="quick" id="tf_${k}">${ph.map(o=>`<button type="button" data-tsel="${k}" data-v="${o[0]}" class="${(it[k]||ph[0][0])===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
+    if(ty==='chk')return `<label class="tog"><input type="checkbox" id="tf_${k}" ${it[k]?'checked':''}><span>${l}</span></label>`;
+    if(ty==='area')return `<label class="fl" for="tf_${k}">${l}</label><textarea class="vin" id="tf_${k}" placeholder="${esc(ph||'')}">${esc(it[k]||'')}</textarea>`;
+    const half=ty==='date'||ty==='time';
+    return `<label class="fl" for="tf_${k}">${l}</label><input class="vin" id="tf_${k}" type="${ty}" ${ph?`placeholder="${esc(ph)}"`:''} value="${esc(it[k]||'')}" ${k==='url'?'inputmode="url" autocapitalize="off"':''}>`}).join('')}
+  <div class="row"><button class="solid" id="tisave">Guardar</button><button class="link" id="ticancel">Cancelar</button></div></div>`}
+function readItemForm(sec){const o={};for(const [k,,ty,ph] of TSEC[sec].f){const el=document.getElementById('tf_'+k);if(!el)continue;
+  if(ty==='sel'){o[k]=(el.querySelector('.on')||{}).dataset?.v||ph[0][0]}else if(ty==='chk')o[k]=el.checked;else o[k]=el.value.trim()}return o}
+function planDays(t){
+  const ev=[];
+  for(const it of t.items||[]){
+    if(it.sec==='trans'&&it.fecha)ev.push({d:it.fecha,h:it.hsal||'',it,txt:itemTitle(it),sub:[it.hsal&&it.hlleg?it.hsal+' → '+it.hlleg:it.hsal,it.codigo].filter(Boolean).join(' · ')});
+    if(it.sec==='aloj'){if(it.ent)ev.push({d:it.ent,h:it.hent||'15:00',it,txt:'Entrada · '+itemTitle(it),sub:it.dir||''});if(it.sal)ev.push({d:it.sal,h:it.hsal||'11:00',it,txt:'Salida · '+itemTitle(it),sub:''})}
+    if(it.sec==='act'&&it.fecha)ev.push({d:it.fecha,h:it.hora||'',it,txt:itemTitle(it),sub:[it.hora,it.lugar,it.reservado?'Reservado':'Sin reservar'].filter(Boolean).join(' · ')});
+  }
+  const days={};for(const e of ev)(days[e.d]=days[e.d]||[]).push(e);
+  if(t.ini&&t.fin&&t.fin>=t.ini&&diff(t.fin)-diff(t.ini)<60){let d=pd(t.ini);const end=pd(t.fin);while(d<=end){const k=ymdS(d);days[k]=days[k]||[];d.setDate(d.getDate()+1)}}
+  return Object.keys(days).sort().map(d=>[d,days[d].sort((a,b)=>(a.h||'99').localeCompare(b.h||'99'))]);
+}
+function renderViajes(){
+  const L=trips().slice().sort((a,b)=>(a.ini||'9999').localeCompare(b.ini||'9999'));
+  if(!tripId||!tripOf(tripId)){tripId=null;
+    V.innerHTML=`<div class="cmh" style="margin-top:0"><h1 class="q" style="margin:0">Viajes</h1><button class="icon srch ${tripNew?'on':''}" id="trnew" aria-label="Nuevo viaje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    ${tripNew?`<div class="write" style="margin-bottom:16px"><label class="fl" for="trn" style="margin-top:0">¿Adónde vamos?</label><input class="vin" id="trn" placeholder="Por ejemplo: Roma" data-enter="trsave">
+      <div class="two"><div><label class="fl" for="tri">Ida</label><input class="vin" type="date" id="tri"></div><div><label class="fl" for="trf">Vuelta</label><input class="vin" type="date" id="trf"></div></div>
+      <div class="row"><button class="solid" id="trsave">Crear viaje</button><button class="link" id="trcancel">Cancelar</button></div></div>`:''}
+    ${L.length?`<div class="trips">${L.map((t,i)=>{const n=(t.items||[]).length,past=t.fin?diff(t.fin)<0:t.ini?diff(t.ini)<0:false;return `<button class="trip c${i%4} ${past?'past':''}" data-trip="${t.id}"><span class="tw">${esc(tripWhen(t))}</span><b>${esc(t.n)}</b><small>${t.ini?esc(fdS(t.ini))+(t.fin?' – '+esc(fdS(t.fin)):''):'Sin fechas'} · ${n?n+' '+(n===1?'cosa organizada':'cosas organizadas'):'Nada organizado todavía'}</small></button>`}).join('')}</div>`
+    :(tripNew?'':'<p class="sub">Pulsa + para crear vuestro primer viaje y organizar ahí los vuelos, el alojamiento, las actividades y la maleta.</p>')}`;
+    return}
+  const t=tripOf(tripId),secs=[['plan','Plan'],['trans','Transporte'],['aloj','Alojamiento'],['act','Actividades'],['maleta','Maleta']];
+  const tot=money(t);
+  let body='';
+  if(tripSec==='plan'){const D=planDays(t);
+    body=D.length?D.map(([d,ev])=>`<div class="pday"><p class="pdh">${esc(fdW(d).charAt(0).toUpperCase()+fdW(d).slice(1))}${t.ini?` <span>Día ${diff(d)-diff(t.ini)+1}</span>`:''}</p>${ev.length?ev.map(e=>`<div class="pev"><span class="tib sm">${tic(e.it.sec==='trans'?(e.it.tipo||'otro'):e.it.sec==='aloj'?'cama':'act')}</span><div><b>${e.txt}</b>${e.sub?`<small>${esc(e.sub)}</small>`:''}</div></div>`).join(''):'<p class="hint" style="margin:0">Día libre</p>'}</div>`).join('')
+      :'<p class="sub">Aquí saldrá el viaje día a día cuando añadáis transporte, alojamiento o actividades con fecha.</p>';
+    const nf=(t.items||[]).filter(it=>!(it.fecha||it.ent||it.sal));if(nf.length)body+=`<p class="fl">Sin fecha</p>${nf.map(itemCard).join('')}`}
+  else if(tripSec==='maleta'){const M=t.maleta||[];const ok=M.filter(x=>x.ok).length;
+    body=`${M.length?`<p class="sub" style="margin-top:0">${ok} de ${M.length} en la maleta</p><ul class="ulist">${M.map(x=>`<li class="li"><label class="tog" style="flex:1;margin:0"><input type="checkbox" data-mk="${x.id}" ${x.ok?'checked':''}><span style="${x.ok?'text-decoration:line-through;opacity:.6':''}">${esc(x.t)}</span></label><button class="x" data-mdel="${x.id}" aria-label="Quitar">×</button></li>`).join('')}</ul>`:'<p class="sub" style="margin-top:0">La lista de lo que hay que llevar.</p>'}
+    <div class="add2" style="margin-top:10px"><input class="vin" id="mnew" placeholder="Añadir a la maleta…" data-enter="madd"><button class="ghost" id="madd">Añadir</button></div>
+    <div class="row">${M.length?'':'<button class="ghost" id="mbasic">Añadir lo básico</button>'}${M.some(x=>x.ok)?'<button class="link" id="mreset">Desmarcar todo</button>':''}</div>`}
+  else{const items=(t.items||[]).filter(it=>it.sec===tripSec).sort((a,b)=>((a.fecha||a.ent||'9')+(a.hsal||a.hora||a.hent||'')).localeCompare((b.fecha||b.ent||'9')+(b.hsal||b.hora||b.hent||'')));
+    body=`${tripEdit==='new'?itemForm(tripSec):''}${items.map(it=>tripEdit===it.id?itemForm(tripSec,it):itemCard(it)).join('')}
+    ${tripEdit?'':`<button class="addrow" id="tiadd">+ ${TSEC[tripSec].add}</button>`}`}
+  V.innerHTML=`<button class="link" id="trback">← Todos los viajes</button>
+  <div class="thero"><div><b>${esc(t.n)}</b><small>${t.ini?esc(fdS(t.ini))+(t.fin?' – '+esc(fdS(t.fin)):''):'Sin fechas'}${tot?' · '+tot.toLocaleString('es-ES',{maximumFractionDigits:2})+' € en total':''}</small></div><span class="tw">${esc(tripWhen(t))}</span></div>
+  <div class="tsecs">${secs.map(([k,l])=>`<button data-tsec="${k}" class="${tripSec===k?'on':''}">${l}</button>`).join('')}</div>
+  ${body}
+  <details class="hist" style="margin-top:26px"><summary>Editar o borrar el viaje</summary><div class="write">
+   <label class="fl" for="tren" style="margin-top:0">Nombre</label><input class="vin" id="tren" value="${esc(t.n)}">
+   <div class="two"><div><label class="fl" for="trei">Ida</label><input class="vin" type="date" id="trei" value="${esc(t.ini||'')}"></div><div><label class="fl" for="tref">Vuelta</label><input class="vin" type="date" id="tref" value="${esc(t.fin||'')}"></div></div>
+   <div class="row"><button class="solid" id="trupd">Guardar</button><button class="link danger" id="trdel">${trSure==='trip'?'¿Seguro? Se borra todo':'Borrar viaje'}</button></div></div></details>`;
+}
+function viajesClick(b){
+  const d=b.dataset;const t=tripId&&tripOf(tripId);
+  if(b.id==='trnew'){tripNew=!tripNew;renderVales();if(tripNew)document.getElementById('trn').focus();return true}
+  if(b.id==='trcancel'){tripNew=false;renderVales();return true}
+  if(b.id==='trsave'){const n=document.getElementById('trn').value.trim();if(!n){document.getElementById('trn').focus();return true}const nt={id:uid('t'),n:n.charAt(0).toUpperCase()+n.slice(1),ini:document.getElementById('tri').value,fin:document.getElementById('trf').value,items:[],maleta:[]};trips().push(nt);tripNew=false;tripId=nt.id;tripSec='plan';save();renderVales();window.scrollTo(0,0);return true}
+  if(d.trip){tripId=d.trip;tripSec='plan';tripEdit=null;trSure=null;renderVales();window.scrollTo(0,0);return true}
+  if(b.id==='trback'){tripId=null;tripEdit=null;renderVales();return true}
+  if(!t)return false;
+  if(d.tsec){tripSec=d.tsec;tripEdit=null;trSure=null;renderVales();return true}
+  if(b.id==='tiadd'){tripEdit='new';renderVales();return true}
+  if(b.id==='ticancel'){tripEdit=null;renderVales();return true}
+  if(d.tsel){const box=b.parentElement;for(const x of box.children)x.classList.toggle('on',x===b);return true}
+  if(b.id==='tisave'){const sec=b.closest('.tform').dataset.sec,o=readItemForm(sec);
+    if(tripEdit==='new'){(t.items=t.items||[]).push({id:uid('i'),sec,...o})}else{Object.assign(t.items.find(x=>x.id===tripEdit),o)}
+    tripEdit=null;save();renderVales();return true}
+  if(d.tie){tripEdit=d.tie;trSure=null;renderVales();return true}
+  if(d.tid){if(trSure===d.tid){t.items=t.items.filter(x=>x.id!==d.tid);trSure=null;save()}else trSure=d.tid;renderVales();return true}
+  if(b.id==='madd'){const v=document.getElementById('mnew').value.trim();if(!v){document.getElementById('mnew').focus();return true}(t.maleta=t.maleta||[]).push({id:uid('m'),t:v,ok:false});save();renderVales();document.getElementById('mnew').focus();return true}
+  if(b.id==='mbasic'){t.maleta=MALETA0.map(x=>({id:uid('m'),t:x,ok:false}));save();renderVales();return true}
+  if(b.id==='mreset'){for(const x of t.maleta||[])x.ok=false;save();renderVales();return true}
+  if(d.mdel){t.maleta=t.maleta.filter(x=>x.id!==d.mdel);save();renderVales();return true}
+  if(b.id==='trupd'){const n=document.getElementById('tren').value.trim();if(n)t.n=n;t.ini=document.getElementById('trei').value;t.fin=document.getElementById('tref').value;save();renderVales();toast('Viaje guardado');return true}
+  if(b.id==='trdel'){if(trSure==='trip'){S.viajes=trips().filter(x=>x.id!==t.id);tripId=null;trSure=null;save()}else trSure='trip';renderVales();return true}
+  return false;
+}
+V.addEventListener('change',e=>{if(view!=='viajes'||!e.target.dataset.mk)return;const t=tripOf(tripId);const x=(t.maleta||[]).find(m=>m.id===e.target.dataset.mk);if(x){x.ok=e.target.checked;save();renderVales()}});
+
 /* ---------- Personalizar ---------- */
 const veil=document.getElementById('veil'),sbody=document.getElementById('sbody');
 let tab='comer',sub='items',editing=null,bulkTried=false,catSure=null;
@@ -1399,7 +1548,7 @@ veil.addEventListener('click',e=>{
   else if(b.id==='bkcp'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>bkMsg('Copiada. Pégala en una nota o mándatela por WhatsApp para guardarla.'),()=>bkMsg('No se pudo copiar en este navegador. Prueba con «Descargar copia».'));return}
   else if(b.id==='bkpaste'){restore(document.getElementById('bktxt').value);return}
   else if(d.syo!==undefined){lsSet('decisor.yo',d.syo);loadMy();mergeMine();saveMy()}
-  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:33,nombres:S.nombres||['',''],fechas:S.fechas||[],deseos:S.deseos||[],logros:S.logros||{},geo:S.geo||{},vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
+  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:34,viajes:S.viajes||[],nombres:S.nombres||['',''],fechas:S.fechas||[],deseos:S.deseos||[],logros:S.logros||{},geo:S.geo||{},vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
   else return;
   save();renderSet();
   if(d.addo)document.getElementById('no'+d.addo)?.focus();
@@ -1426,7 +1575,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- Sincronizar entre dos móviles (Firebase) ---------- */
-const SHARED=['cats','items','vales','canjes','dv','deseos','logros','geo','nombres','fechas'];
+const SHARED=['cats','items','vales','canjes','dv','deseos','logros','geo','nombres','fechas','viajes'];
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 const dev=ls('decisor.dev')||(()=>{const x=uid('d');ls('decisor.dev',x);return x})();
 const SY=window.SY={db:null,ref:null,unsub:null,code:ls('decisor.code'),state:'',timer:null,last:0,pending:false};
