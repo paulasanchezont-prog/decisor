@@ -1121,7 +1121,7 @@ const qzDone=o=>QZ.filter((_,i)=>i in (o||{})).length;
 const qzScore=(guess,self)=>QZ.reduce((a,_,i)=>a+((i in guess)&&(i in self)&&guess[i]===self[i]?1:0),0);
 
 /* ---------- Pestaña Buzón ---------- */
-let bzSure=null,ntEdit=null,cdSure=null;
+let bzSure=null,ntEdit=null,cdSure=null,cdAdd=false;
 const fdL=x=>pd(x).toLocaleDateString('es-ES',{day:'numeric',month:'long'});
 function unreadNotes(){if(ME()===null)return 0;const td=today();return OTH().notas.filter(x=>(!x.open||x.open<=td)&&!MY.reads[x.id]).length}
 function bzBadge(){if(ME()===null)return 0;return MY.preg[today()]?0:1}
@@ -1138,11 +1138,11 @@ function whoForm(){return `<p class="sub">Primero, decidnos quiénes sois. Esto 
 function nextFecha(f){if(!f.date)return null;if(!f.anual)return f.date>=today()?f.date:null;const t=today(),y=+t.slice(0,4);let d=y+f.date.slice(4);if(d<t)d=(y+1)+f.date.slice(4);return d}
 function cuentaHTML(){
   const F=(S.fechas||[]).map(f=>({...f,nx:nextFecha(f)})).sort((a,b)=>(a.nx||'9').localeCompare(b.nx||'9'));
-  return `<h2 class="h2" style="margin-top:8px">Cuenta atrás</h2>
+  return `<div class="cmh" style="margin-top:8px"><h2 class="h2" style="margin:0">Cuenta atrás</h2><button class="icon srch ${cdAdd?'on':''}" id="cdplus" aria-label="${cdAdd?'Cerrar':'Añadir fecha'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="${cdAdd?'M6 6l12 12M18 6 6 18':'M12 5v14M5 12h14'}"/></svg></button></div>
+  ${cdAdd?`<div class="write" style="margin-bottom:10px"><input class="vin" id="fn" placeholder="Por ejemplo: Viaje a Roma" data-enter="fadd"><input class="vin" type="date" id="fd" style="margin-top:8px">
+  <label class="tog"><input type="checkbox" id="fa"><span>Se repite cada año (cumpleaños, aniversario…)</span></label><div class="row" style="margin-top:6px"><button class="solid" id="fadd">Añadir fecha</button></div></div>`:''}
   ${F.length?`<div class="cds">${F.map(f=>{const k=f.nx?diff(f.nx):null;const big=k===null?'✓':k===0?'¡Hoy!':k;
-    return `<div class="cdc ${k===0?'hoy':''} ${k===null?'past':''}"><div class="cdn">${esc(String(big))}${k>1?'<small>días</small>':k===1?'<small>día</small>':''}</div><div style="flex:1;min-width:0"><b>${esc(f.n)}</b><small>${f.nx?esc(fdL(f.nx))+(f.anual?' · cada año':''):'Ya pasó · '+esc(fdL(f.date))}</small></div><button class="x" data-delf="${f.id}" aria-label="Borrar fecha">${cdSure===f.id?'?':'×'}</button></div>`}).join('')}</div>`:'<p class="sub" style="margin-top:-6px">Añade las fechas que esperáis con ganas: un viaje, un concierto, vuestro aniversario…</p>'}
-  <details class="addf" ${F.length?'':'open'}><summary>+ Añadir fecha</summary><div class="write" style="margin-top:8px"><input class="vin" id="fn" placeholder="Por ejemplo: Viaje a Roma" data-enter="fadd"><input class="vin" type="date" id="fd" style="margin-top:8px">
-  <label class="tog"><input type="checkbox" id="fa"><span>Se repite cada año (cumpleaños, aniversario…)</span></label><div class="row" style="margin-top:6px"><button class="solid" id="fadd">Añadir fecha</button></div></div></details>`;
+    return `<div class="cdc ${k===0?'hoy':''} ${k===null?'past':''}"><div class="cdn">${esc(String(big))}${k>1?'<small>días</small>':k===1?'<small>día</small>':''}</div><div style="flex:1;min-width:0"><b>${esc(f.n)}</b><small>${f.nx?esc(fdL(f.nx))+(f.anual?' · cada año':''):'Ya pasó · '+esc(fdL(f.date))}</small></div><button class="x" data-delf="${f.id}" aria-label="Borrar fecha">${cdSure===f.id?'?':'×'}</button></div>`}).join('')}</div>`:'<p class="sub" style="margin-top:-6px">Pulsa + para añadir las fechas que esperáis con ganas: un viaje, un concierto, vuestro aniversario…</p>'}`;
 }
 
 /* ---------- Pestaña Nosotros ---------- */
@@ -1164,7 +1164,7 @@ function renderBuzon(){
   <div class="write"><textarea class="vin" id="ntx" placeholder="Escríbele una notita a ${esc(el)}…"></textarea>
   <label class="tog" style="margin-top:8px"><input type="checkbox" id="ntlock"><span>Que se abra a partir de un día</span></label>
   <input class="vin" type="date" id="ntdate" min="${addD(1)}" hidden style="margin-top:6px">
-  <div class="row" style="margin-top:10px"><button class="solid" id="ntgo">Enviar notita</button></div></div>
+  <div class="row" style="margin-top:10px"><button class="solid" id="ntgo">Enviar notita</button><button class="ghost" id="ntprev">Ver cómo queda</button></div></div>
   ${sent.length?`<p class="fl">Enviadas</p>${sent.map(n=>{const r=O.reads[n.id];const st=n.open&&n.open>td?'Sellada hasta el '+fdL(n.open):r?'Leída':'Sin abrir';
     if(ntEdit===n.id)return `<div class="write" style="margin-bottom:8px"><textarea class="vin" id="ntedit">${esc(n.t)}</textarea><label class="tog" style="margin-top:8px"><input type="checkbox" id="ntelock" ${n.open?'checked':''}><span>Que se abra a partir de un día</span></label><input class="vin" type="date" id="ntedate" value="${esc(n.open||'')}" ${n.open?'':'hidden'} style="margin-top:6px"><div class="row" style="margin-top:8px"><button class="solid" id="ntsave">Guardar</button><button class="link" id="ntcancel">Cancelar</button></div></div>`;
     return `<div class="li"><div style="flex:1;min-width:0"><p style="margin:0;overflow-wrap:anywhere;white-space:pre-wrap">${esc(n.t)}</p><small>${esc(st)}${n.ed?' · editada':''}</small></div><button class="ghost sm" data-edn="${n.id}">Editar</button><button class="x" data-delnt="${n.id}" aria-label="Borrar notita">${bzSure===n.id?'?':'×'}</button></div>`}).join('')}`:''}`;
@@ -1215,13 +1215,22 @@ function buzonClick(b){
   if(b.id==='pqgo'){const v=document.getElementById('pqa').value.trim();if(!v){document.getElementById('pqa').focus();return true}const td=today();MY.preg[td]={q:pqOf(td),a:v,ts:Date.now()};saveMy();renderVales();return true}
   if(b.id==='ntgo'){const t=document.getElementById('ntx').value.trim();if(!t){document.getElementById('ntx').focus();return true}const lk=document.getElementById('ntlock').checked,od=document.getElementById('ntdate').value;
     if(lk&&!od){document.getElementById('ntdate').focus();return true}MY.notas.push({id:uid('n'),t,open:lk?od:null,ts:Date.now(),fromName:NM(ME())});saveMy();renderVales();toast(jOn()?'Notita enviada':'Notita guardada. Llegará cuando conectéis los móviles.');return true}
+  if(b.id==='ntprev'){const t=document.getElementById('ntx').value.trim()||'Aquí saldrá lo que escribas ❤';const lk=document.getElementById('ntlock').checked,od=document.getElementById('ntdate').value;
+    const me=NM(ME()),env=s=>`<svg viewBox="0 0 40 28" aria-hidden="true"><rect x="1" y="1" width="38" height="26" rx="4" fill="var(--a)"/><path d="m2 3 18 13L38 3" fill="none" stroke="var(--fix)" stroke-width="2" ${s?'opacity=".5"':''}/>${s?'<circle cx="20" cy="17" r="5" fill="var(--fix)" opacity=".75"/>':''}</svg>`;
+    const o=document.createElement('div');o.className='galov';o.innerHTML=`<div class="galhd"><b>Vista previa</b><button class="x" aria-label="Cerrar">✕</button></div><div style="max-width:640px;margin:0 auto"><p class="sub">Así le llegará a ${esc(OTHN())} en su buzón. Toca el sobre para ver cómo se abre.</p><div class="env">
+    ${lk&&od?`<div class="envc lock">${env(1)}<div><b>Notita sellada de ${esc(me)}</b><small>Se abre el ${esc(fdL(od))} · faltan ${diff(od)} días</small></div></div><p class="hint">Hasta ese día solo verá esto. Cuando llegue:</p>`:''}
+    <button class="envc new2" id="pvopen">${env(0)}<div><b>Tienes una notita de ${esc(me)}</b><small>Toca para abrirla</small></div></button></div></div>`;
+    o.querySelector('.x').onclick=()=>o.remove();
+    o.querySelector('#pvopen').onclick=e=>{const p=document.createElement('div');p.className='paper';p.innerHTML='<p></p><small></small>';p.querySelector('p').textContent=t;p.querySelector('small').textContent=me+' · '+fdL(today());e.currentTarget.replaceWith(p)};
+    document.body.appendChild(o);return true}
   if(d.edn){ntEdit=d.edn;bzSure=null;renderVales();const t=document.getElementById('ntedit');if(t)t.focus();return true}
   if(b.id==='ntcancel'){ntEdit=null;renderVales();return true}
   if(b.id==='ntsave'){const n=MY.notas.find(x=>x.id===ntEdit);const t=document.getElementById('ntedit').value.trim();if(!t){document.getElementById('ntedit').focus();return true}const lk=document.getElementById('ntelock').checked,od=document.getElementById('ntedate').value;if(lk&&!od){document.getElementById('ntedate').focus();return true}
     n.t=t;n.open=lk?od:null;n.ed=Date.now();ntEdit=null;saveMy();renderVales();toast('Notita cambiada');return true}
   if(d.delnt){if(bzSure===d.delnt){MY.notas=MY.notas.filter(n=>n.id!==d.delnt);bzSure=null;saveMy()}else bzSure=d.delnt;renderVales();return true}
   if(d.delf){if(cdSure===d.delf){S.fechas=(S.fechas||[]).filter(f=>f.id!==d.delf);cdSure=null;save()}else cdSure=d.delf;renderVales();return true}
-  if(b.id==='fadd'){const n=document.getElementById('fn').value.trim(),dt=document.getElementById('fd').value;if(!n){document.getElementById('fn').focus();return true}if(!dt){document.getElementById('fd').focus();return true}(S.fechas=S.fechas||[]).push({id:uid('f'),n,date:dt,anual:document.getElementById('fa').checked});save();renderVales();return true}
+  if(b.id==='cdplus'){cdAdd=!cdAdd;renderVales();if(cdAdd)document.getElementById('fn').focus();return true}
+  if(b.id==='fadd'){const n=document.getElementById('fn').value.trim(),dt=document.getElementById('fd').value;if(!n){document.getElementById('fn').focus();return true}if(!dt){document.getElementById('fd').focus();return true}(S.fechas=S.fechas||[]).push({id:uid('f'),n,date:dt,anual:document.getElementById('fa').checked});cdAdd=false;save();renderVales();return true}
   if(b.id==='qzself'){quizMode='self';renderVales();return true}
   if(b.id==='qzguess'){quizMode='guess';renderVales();return true}
   if(b.id==='qzpause'){quizMode=null;renderVales();return true}
