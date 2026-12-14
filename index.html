@@ -225,6 +225,15 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .env{display:grid;gap:8px}
 .envc{display:flex;gap:12px;align-items:center;background:var(--bg);border:0;border-radius:16px;padding:12px 14px;text-align:left;color:inherit;font:inherit;width:100%}
 .envc svg{width:44px;height:32px;flex:none}
+.sig{display:flex;gap:12px;align-items:center;background:#ffe3ea;color:#4a2f36;border:0;border-radius:16px;padding:12px 14px;text-align:left;font:inherit;width:100%}
+.sig b{display:block;font:700 17px/1.2 Quicksand,sans-serif}.sig small{display:block;font-size:13px;opacity:.7}
+.sig .hrt{width:40px;height:40px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center;color:#e8758c}
+.sig .hrt svg{width:22px;height:22px}
+.sig.new2{cursor:pointer;animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{0%,70%,100%{transform:none}80%{transform:scale(1.03)}90%{transform:scale(.99)}}
+.sigs{display:flex;flex-wrap:wrap;gap:8px}
+.sigb{border:0;background:#ffe3ea;color:#4a2f36;border-radius:99px;padding:10px 14px;font:700 14px Nunito,sans-serif;min-height:42px}
+.icon.hb{color:#e8758c}.icon.hb svg{width:20px;height:20px}.icon.hb.on{background:#ffd3de;color:#e8758c}
 .envc b{display:block;font-size:15px}.envc small{display:block;color:var(--mut);font-size:13px}
 .envc.new2{background:var(--soft);cursor:pointer;animation:wig 2.4s ease-in-out infinite}
 .envc.lock{opacity:.85}
@@ -408,7 +417,7 @@ details.hist summary{cursor:pointer;font-weight:700;min-height:44px;display:flex
     <details class="ps"><summary>¿Cuántas respuestas quieres?</summary><div class="psb"><div class="seg" id="seg"></div></div></details>
     <details class="ps"><summary>Categorías, sitios y preguntas</summary><div class="psb"><div class="seg" id="tabs"></div><div class="sub2" id="sub2"></div><div id="sbody"></div></div></details>
     <details class="ps"><summary>Vales</summary><div class="psb" id="vset"></div></details>
-    <details class="ps"><summary>Al decidir</summary><div class="psb" id="pdec"></div></details>
+    <details class="ps"><summary>Al decidir y al tocar</summary><div class="psb" id="pdec"></div></details>
     <details class="ps"><summary>Nosotros</summary><div class="psb" id="pnos"></div></details>
     <details class="ps"><summary>Calendario</summary><div class="psb" id="pcal"></div></details>
     <details class="ps"><summary>Compartir con otra persona</summary><div class="psb"><div id="share"></div></div></details>
@@ -652,7 +661,7 @@ function renderJuntos(){
     <div class="res solo"><div class="pick"><div><h3>${esc(wn)}</h3>${s.cat!=='plan'?`<a class="go" href="${maps(wn)}" target="_blank" rel="noopener">Llévame →</a>`:''}</div></div></div>
     <div class="row"><button class="ghost" id="jvnew">Nueva votación</button></div>`;return}
 }
-function jVote(val){const s=jSess('jm');let my=jMine('jmv_');if(!my||my.sid!==s.id)my={sid:s.id,v:{}};const next=s.items.find(n=>!(n in my.v));if(!next)return;my.v[next]=+val;jWrite('jmv_'+dev,my);renderJuntos()}
+function jVote(val){if(typeof haptic==='function')haptic();const s=jSess('jm');let my=jMine('jmv_');if(!my||my.sid!==s.id)my={sid:s.id,v:{}};const next=s.items.find(n=>!(n in my.v));if(!next)return;my.v[next]=+val;jWrite('jmv_'+dev,my);renderJuntos()}
 function swipeInit(){const c=document.getElementById('swc');if(!c)return;let x0=null,dx=0;
   c.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;c.setPointerCapture(e.pointerId);c.style.transition='none'});
   c.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;c.classList.toggle('lyes',dx>40);c.classList.toggle('lno',dx<-40)});
@@ -727,7 +736,7 @@ function spin(chips){
   app.innerHTML=forBanner()+`<div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>${chips}<div class="reel" aria-hidden="true"><span id="reel"></span></div><p class="sub" style="text-align:center">Girando…</p>`;
   const el=document.getElementById('reel');let k=0,d=45;
   const tick=()=>{el.textContent=p[k%p.length].n;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');k++;d*=1.16;
-    if(d<330)spinT=setTimeout(tick,d);else spinT=setTimeout(()=>{spinDone=true;render()},380)};
+    if(d<330)spinT=setTimeout(tick,d);else spinT=setTimeout(()=>{spinDone=true;render();if(typeof haptic==='function')haptic()},380)};
   tick();
 }
 
@@ -1198,13 +1207,16 @@ function renderBuzon(){
 }
 
 /* ---------- El sobre de arriba: notitas recibidas ---------- */
-let mComp=false;
+let mComp=false,mHeart=false;
+const SIGS=['Necesito un abrazo','Necesito un beso','Necesito verte','Necesito espacio','Te echo de menos','Perdón','Estoy orgulloso de ti','Me apetece un plan contigo','Pienso en ti','Gracias'];
+function sendSig(t){MY.notas.push({id:uid('n'),k:'s',t,open:null,ts:Date.now(),fromName:NM(ME())});saveMy();mHeart=false;renderMail();toast(jOn()?'Enviado':'Guardado. Llegará cuando conectéis los móviles.')}
 function renderMail(){
   const box=document.getElementById('mbox');if(!box)return;
   let body;
   if(ME()===null)body=`<p class="sub">Para abrir el buzón, primero decid quiénes sois en la pestaña Nosotros.</p><div class="row"><button class="solid" id="gonos">Ir a Nosotros</button></div>`;
   else{const O=OTH(),td=today(),el=OTHN(),on=jOn(),forMe=O.notas.slice().sort((a,b)=>b.ts-a.ts),sent=MY.notas.slice().sort((a,b)=>b.ts-a.ts);
-    body=`${mComp?`<div class="write" style="margin-bottom:18px"><textarea class="vin" id="ntx" placeholder="Escríbele una notita a ${esc(el)}…"></textarea>
+    body=`${mHeart?`<div class="write" style="margin-bottom:18px"><p class="fl" style="margin-top:0">¿Qué le mandas a ${esc(el)}?</p><div class="sigs">${SIGS.map((t,i)=>`<button class="sigb" data-sig="${i}">${esc(t)}</button>`).join('')}</div>
+      <div class="add2" style="margin-top:10px"><input class="vin" id="sigown" placeholder="O escribe el tuyo…" data-enter="sigsend"><button class="ghost" id="sigsend">Enviar</button></div></div>`:''}${mComp?`<div class="write" style="margin-bottom:18px"><textarea class="vin" id="ntx" placeholder="Escríbele una notita a ${esc(el)}…"></textarea>
       <label class="tog" style="margin-top:8px"><input type="checkbox" id="ntlock"><span>Que se abra a partir de un día</span></label>
       <input class="vin" type="date" id="ntdate" min="${addD(1)}" hidden style="margin-top:6px">
       <div class="row" style="margin-top:10px"><button class="solid" id="ntgo">Enviar notita</button><button class="ghost" id="ntprev">Ver cómo queda</button></div>
@@ -1212,20 +1224,25 @@ function renderMail(){
     <p class="fl" style="margin-top:0">Para ti</p>
     ${forMe.length?`<div class="env">${forMe.map(n=>{const locked=n.open&&n.open>td,read=!!MY.reads[n.id];
       if(locked){const k=diff(n.open);return `<div class="envc lock"><svg viewBox="0 0 40 28" aria-hidden="true"><rect x="1" y="1" width="38" height="26" rx="4" fill="var(--a)"/><path d="m2 3 18 13L38 3" fill="none" stroke="var(--fix)" stroke-width="2" opacity=".5"/><circle cx="20" cy="17" r="5" fill="var(--fix)" opacity=".75"/></svg><div><b>Notita sellada de ${esc(n.fromName||el)}</b><small>Se abre el ${esc(fdL(n.open))} · ${k===1?'falta 1 día':'faltan '+k+' días'}</small></div></div>`}
+      if(n.k==='s'){return read?`<div class="sig"><span class="hrt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="currentColor"/></svg></span><div><b>${esc(n.t)}</b><small>${esc(n.fromName||el)} · ${esc(fdL(ymdS(new Date(n.ts||Date.now()))))}</small></div></div>`
+        :`<button class="sig new2" data-open="${n.id}"><span class="hrt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="currentColor"/></svg></span><div><b>${esc(n.fromName||el)} te ha mandado algo</b><small>Toca para verlo</small></div></button>`}
       if(!read)return `<button class="envc new2" data-open="${n.id}"><svg viewBox="0 0 40 28" aria-hidden="true"><rect x="1" y="1" width="38" height="26" rx="4" fill="var(--a)"/><path d="m2 3 18 13L38 3" fill="none" stroke="var(--fix)" stroke-width="2"/></svg><div><b>Tienes una notita de ${esc(n.fromName||el)}</b><small>Toca para abrirla</small></div></button>`;
       return `<div class="paper"><p>${esc(n.t)}</p><small>${esc(n.fromName||el)} · ${esc(fdL(ymdS(new Date(n.ts||Date.now()))))}</small></div>`}).join('')}</div>`
       :`<p class="sub">Aún no tienes notitas. Cuando ${esc(el)} te escriba, aparecerán aquí.</p>`}
     ${sent.length?`<p class="fl">Enviadas</p>${sent.map(n=>{const r=O.reads[n.id];const st=n.open&&n.open>td?'Sellada hasta el '+fdL(n.open):r?'Leída':'Sin abrir';
       if(ntEdit===n.id)return `<div class="write" style="margin-bottom:8px"><textarea class="vin" id="ntedit">${esc(n.t)}</textarea><label class="tog" style="margin-top:8px"><input type="checkbox" id="ntelock" ${n.open?'checked':''}><span>Que se abra a partir de un día</span></label><input class="vin" type="date" id="ntedate" value="${esc(n.open||'')}" ${n.open?'':'hidden'} style="margin-top:6px"><div class="row" style="margin-top:8px"><button class="solid" id="ntsave">Guardar</button><button class="link" id="ntcancel">Cancelar</button></div></div>`;
-      return `<div class="li"><div style="flex:1;min-width:0"><p style="margin:0;overflow-wrap:anywhere;white-space:pre-wrap">${esc(n.t)}</p><small>${esc(st)}${n.ed?' · editada':''}</small></div><button class="ghost sm" data-edn="${n.id}">Editar</button><button class="x" data-delnt="${n.id}" aria-label="Borrar notita">${bzSure===n.id?'?':'×'}</button></div>`}).join('')}`:''}`}
-  box.querySelector('.mwrap').innerHTML=`<div class="galhd"><b>Buzón</b><div style="display:flex;gap:8px">${ME()!==null?`<button class="icon srch ${mComp?'on':''}" id="mplus" aria-label="Escribir notita" aria-pressed="${mComp}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`:''}<button class="icon" id="mclose" aria-label="Cerrar buzón"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div style="max-width:640px;margin:0 auto">${body}</div>`;
+      return `<div class="li"><div style="flex:1;min-width:0"><p style="margin:0;overflow-wrap:anywhere;white-space:pre-wrap">${n.k==='s'?'♥ ':''}${esc(n.t)}</p><small>${esc(st)}${n.ed?' · editada':''}</small></div>${n.k==='s'?'':`<button class="ghost sm" data-edn="${n.id}">Editar</button>`}<button class="x" data-delnt="${n.id}" aria-label="Borrar notita">${bzSure===n.id?'?':'×'}</button></div>`}).join('')}`:''}`}
+  box.querySelector('.mwrap').innerHTML=`<div class="galhd"><b>Buzón</b><div style="display:flex;gap:8px">${ME()!==null?`<button class="icon srch hb ${mHeart?'on':''}" id="mheart" aria-label="Mandar un mensaje rápido" aria-pressed="${mHeart}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="currentColor"/></svg></button><button class="icon srch ${mComp?'on':''}" id="mplus" aria-label="Escribir notita" aria-pressed="${mComp}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`:''}<button class="icon" id="mclose" aria-label="Cerrar buzón"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div style="max-width:640px;margin:0 auto">${body}</div>`;
 }
 function openMail(){let o=document.getElementById('mbox');if(!o){o=document.createElement('div');o.id='mbox';o.className='galov';o.setAttribute('role','dialog');o.setAttribute('aria-label','Buzón');
-  o.innerHTML='<div class="mwrap"></div>';document.body.appendChild(o);mComp=false;ntEdit=null;
+  o.innerHTML='<div class="mwrap"></div>';document.body.appendChild(o);mComp=false;mHeart=false;ntEdit=null;
   o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.id==='mclose'){o.remove();return}
     if(b.id==='gonos'){o.remove();go('buzon');return}
-    if(b.id==='mplus'){mComp=!mComp;renderMail();if(mComp)document.getElementById('ntx').focus();return}
+    if(b.id==='mheart'){mHeart=!mHeart;mComp=false;renderMail();return}
+    if(b.dataset.sig!==undefined){sendSig(SIGS[+b.dataset.sig]);return}
+    if(b.id==='sigsend'){const v=document.getElementById('sigown').value.trim();if(!v){document.getElementById('sigown').focus();return}sendSig(v);return}
+    if(b.id==='mplus'){mHeart=false;mComp=!mComp;renderMail();if(mComp)document.getElementById('ntx').focus();return}
     if(b.dataset.open){MY.reads[b.dataset.open]=Date.now();saveMy();renderMail();updateBadge();return}
     if(b.id==='ntgo'){const before=MY.notas.length;buzonClick(b);if(MY.notas.length>before)mComp=false;renderMail();return}
     if(buzonClick(b))renderMail()});
@@ -1287,7 +1304,7 @@ function renderSet(){
    <div class="form"><p style="margin:0 0 8px;font-weight:700">Nuevo vale</p><div class="add2"><input type="text" id="vnew" placeholder="Vale por… (p. ej. un masaje)" data-enter="vadd"></div>
    <div class="grp"><p>¿Con qué categoría del Ninot se elige?</p><div class="tags">${['',...Object.keys(S.cats)].map(k=>`<label><input type="radio" name="vlink" value="${k}" ${k===''?'checked':''}>${k?esc(S.cats[k].label):'Cualquiera'}</label>`).join('')}</div></div>
    <div class="row"><button class="solid" id="vadd">Añadir vale</button></div></div>`;
-  document.getElementById('pdec').innerHTML=`   <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="ruleta" ${ruletaOn()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Ruleta antes del resultado</b><br><span class="hint" style="margin:0">Los nombres van pasando hasta que se para en uno. Es solo para este móvil.</span></span></label>`;
+  document.getElementById('pdec').innerHTML=`   <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0;margin-bottom:10px"><input type="checkbox" id="haptic" ${hapOn()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Vibración al tocar</b><br><span class="hint" style="margin:0">Un toque suave en el iPhone al pulsar botones. Es solo para este móvil.</span></span></label>`+`   <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="ruleta" ${ruletaOn()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Ruleta antes del resultado</b><br><span class="hint" style="margin:0">Los nombres van pasando hasta que se para en uno. Es solo para este móvil.</span></span></label>`;
   document.getElementById('pnos').innerHTML=nosotrosHTML();
   document.getElementById('pcal').innerHTML=`   <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="atajo" ${atajo()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Tengo el atajo «Vale al calendario»</b><br><span class="hint" style="margin:0">Así el botón crea el evento solo, con su hora. Es solo para este móvil.</span></span></label>`;
   document.getElementById('pbk').innerHTML=`   <p class="hint" style="margin-top:0">Guarda todo (tus listas, preguntas, colores, vales y recuerdos) por si cambias de móvil o borras la app.</p>
@@ -1369,6 +1386,7 @@ function restore(txt){try{const o=JSON.parse(txt);if(!o||!o.cats||!Array.isArray
 veil.addEventListener('change',e=>{
   if(e.target.id==='snm0'||e.target.id==='snm1'){S.nombres=[document.getElementById('snm0').value.trim(),document.getElementById('snm1').value.trim()];save();renderSet();return}
   if(e.target.dataset.tried){const it=S.items.find(i=>i.id===e.target.dataset.tried);if(e.target.checked)it.tried=true;else delete it.tried;save();return}
+  if(e.target.id==='haptic'){lsSet('decisor.haptic',e.target.checked?'1':'0');if(e.target.checked)haptic();return}
   if(e.target.id==='ruleta'){lsSet('decisor.ruleta',e.target.checked?'1':'0');return}
   if(e.target.id==='atajo'){try{localStorage.setItem('decisor.atajo',e.target.checked?'1':'0')}catch(err){}return}
   if(e.target.id==='bkfile'){const f=e.target.files[0];if(f)f.text().then(restore);return}
@@ -1432,6 +1450,14 @@ try{
   const C=window.FB_CONFIG;
   if(window.firebase&&C&&C.apiKey&&C.projectId){firebase.initializeApp(C);SY.db=firebase.firestore();if(SY.code)connect(SY.code,false)}
 }catch(e){SY.db=null}
+
+/* ---------- Toque (vibración ligera) ---------- */
+const hapOn=()=>lsGet('decisor.haptic')!=='0';
+const hapL=document.createElement('label');hapL.setAttribute('aria-hidden','true');hapL.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+hapL.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(hapL);
+let hapBusy=false;
+function haptic(){if(!hapOn()||hapBusy)return;try{if(navigator.vibrate&&!/iP(hone|ad|od)/.test(navigator.userAgent)){navigator.vibrate(8);return}hapBusy=true;hapL.click();hapBusy=false}catch(e){hapBusy=false}}
+document.addEventListener('click',e=>{if(hapBusy||hapL.contains(e.target))return;if(e.target.closest('button,a,.tog,.tags label,summary'))haptic()},true);
 
 applyCol();render();updateBadge();
 }
