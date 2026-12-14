@@ -1343,7 +1343,7 @@ function nosotrosHTML(){
 }
 
 /* ---------- Viajes ---------- */
-let tripId=null,tripSec='plan',tripEdit=null,tripNew=false,trSure=null;
+let tripId=null,tripSec='plan',tripEdit=null,tripNew=false,trSure=null,tfEdit=false,tfBusy=false;
 const TICON={
  plato:'<circle cx="12" cy="13" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 4v5M1.5 4v3a1 1 0 0 0 2 0V4M2.5 9v11M21.5 4c-1.6 1-1.6 4 0 5v11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>',
  avion:'<path d="M2 13.5 22 8l-1-2-8 1.5L8 3H6l3 5-4.5 1L3 7.5H1.5l1 3.5-1 3z" fill="currentColor"/>',
@@ -1419,13 +1419,19 @@ function renderViajes(){
     ${L.length?`<div class="trips">${L.map((t,i)=>{const n=(t.items||[]).length,past=t.fin?diff(t.fin)<0:t.ini?diff(t.ini)<0:false;return `<button class="trip c${i%4} ${past?'past':''}" data-trip="${t.id}"><span class="tw">${esc(tripWhen(t))}</span><b>${esc(t.n)}</b><small>${t.ini?esc(fdS(t.ini))+(t.fin?' – '+esc(fdS(t.fin)):''):'Sin fechas'} · ${n?n+' '+(n===1?'cosa organizada':'cosas organizadas'):'Nada organizado todavía'}</small></button>`}).join('')}</div>`
     :(tripNew?'':'<p class="sub">Pulsa + para crear vuestro primer viaje y organizar ahí los vuelos, el alojamiento, las actividades y la maleta.</p>')}`;
     return}
-  const t=tripOf(tripId),secs=[['plan','Plan'],['trans','Transporte'],['aloj','Alojamiento'],['rest','Restaurantes'],['act','Actividades'],['maleta','Maleta']];
+  const t=tripOf(tripId),secs=[['plan','Plan'],['trans','Transporte'],['aloj','Alojamiento'],['rest','Restaurantes'],['act','Actividades'],['fotos','Fotos'],['maleta','Maleta']];
   const tot=money(t);
   let body='';
   if(tripSec==='plan'){const D=planDays(t);
     body=D.length?D.map(([d,ev])=>`<div class="pday"><p class="pdh">${esc(fdW(d).charAt(0).toUpperCase()+fdW(d).slice(1))}${t.ini?` <span>Día ${diff(d)-diff(t.ini)+1}</span>`:''}</p>${ev.length?ev.map(e=>`<div class="pev"><span class="tib sm">${tic(e.it.sec==='trans'?(e.it.tipo||'otro'):e.it.sec==='aloj'?'cama':e.it.sec==='rest'?'plato':'act')}</span><div><b>${e.txt}</b>${e.sub?`<small>${esc(e.sub)}</small>`:''}</div></div>`).join(''):'<p class="hint" style="margin:0">Día libre</p>'}</div>`).join('')
       :'<p class="sub">Aquí saldrá el viaje día a día cuando añadáis transporte, alojamiento o actividades con fecha.</p>';
     const nf=(t.items||[]).filter(it=>!(it.fecha||it.ent||it.sal));if(nf.length)body+=`<p class="fl">Sin fecha</p>${nf.map(itemCard).join('')}`}
+  else if(tripSec==='fotos'){const F=(t.fotos||[]).slice().sort((a,b)=>a.ts-b.ts);const started=!t.ini||diff(t.ini)<=0;
+    if(!started)body=`<p class="sub" style="margin-top:0">Podréis añadir las fotos cuando empiece el viaje. Faltan ${diff(t.ini)} días.</p>`;
+    else{const byDay={};for(const f of F){const d=ymdS(new Date(f.ts));(byDay[d]=byDay[d]||[]).push(f)}
+      body=`<div class="row" style="margin-top:0;justify-content:space-between"><label class="solid" style="display:inline-flex;align-items:center;cursor:pointer">${tfBusy?'Subiendo…':'+ Añadir fotos'}<input type="file" id="tphin" accept="image/*" multiple hidden></label>${F.length?`<button class="link" id="tfedit">${tfEdit?'Listo':'Borrar fotos'}</button>`:''}</div>
+      ${F.length?Object.keys(byDay).sort().map(d=>`<p class="fl">${t.ini?'Día '+(diff(d)-diff(t.ini)+1)+' · ':''}${esc(fdS(d))}</p><div class="gal">${byDay[d].map(f=>`<div class="ph">${tfEdit?`<img data-ph="${esc(f.id)}" alt=""><button class="rm" data-tfdel="${esc(f.id)}" aria-label="Borrar foto">×</button>`:`<button class="ph" style="width:100%;height:100%" data-big="${esc(f.id)}" data-cap="${esc(t.n+' · '+fdS(d)+(f.by?' · '+f.by:''))}" aria-label="Ver foto"><img data-ph="${esc(f.id)}" alt=""></button>`}</div>`).join('')}</div>`).join('')
+        :'<p class="sub">Aún no hay fotos de este viaje. Las que subáis las veréis los dos.</p>'}`}}
   else if(tripSec==='maleta'){const M=getMal(t);const ok=M.filter(x=>x.ok).length;
     body=`${M.length?`<p class="sub" style="margin-top:0">${ok} de ${M.length} en tu maleta · esta lista es solo tuya</p><ul class="ulist">${M.map(x=>`<li class="li"><label class="tog" style="flex:1;margin:0"><input type="checkbox" data-mk="${x.id}" ${x.ok?'checked':''}><span style="${x.ok?'text-decoration:line-through;opacity:.6':''}">${esc(x.t)}</span></label><button class="x" data-mdel="${x.id}" aria-label="Quitar">×</button></li>`).join('')}</ul>`:'<p class="sub" style="margin-top:0">Tu lista de lo que hay que llevar. Es solo tuya: cada uno tiene la suya en su móvil.</p>'}
     <div class="add2" style="margin-top:10px"><input class="vin" id="mnew" placeholder="Añadir a la maleta…" data-enter="madd"><button class="ghost" id="madd">Añadir</button></div>
@@ -1441,6 +1447,7 @@ function renderViajes(){
    <label class="fl" for="tren" style="margin-top:0">Nombre</label><input class="vin" id="tren" value="${esc(t.n)}">
    <div class="two"><div><label class="fl" for="trei">Ida</label><input class="vin" type="date" id="trei" value="${esc(t.ini||'')}"></div><div><label class="fl" for="tref">Vuelta</label><input class="vin" type="date" id="tref" value="${esc(t.fin||'')}"></div></div>
    <div class="row"><button class="solid" id="trupd">Guardar</button><button class="link danger" id="trdel">${trSure==='trip'?'¿Seguro? Se borra todo':'Borrar viaje'}</button></div></div></details>`;
+  hydrate();
 }
 function viajesClick(b){
   const d=b.dataset;const t=tripId&&tripOf(tripId);
@@ -1450,7 +1457,9 @@ function viajesClick(b){
   if(d.trip){tripId=d.trip;tripSec='plan';tripEdit=null;trSure=null;renderVales();window.scrollTo(0,0);return true}
   if(b.id==='trback'){tripId=null;tripEdit=null;renderVales();return true}
   if(!t)return false;
-  if(d.tsec){tripSec=d.tsec;tripEdit=null;trSure=null;renderVales();return true}
+  if(b.id==='tfedit'){tfEdit=!tfEdit;renderVales();return true}
+  if(d.tfdel){phDel(d.tfdel);t.fotos=(t.fotos||[]).filter(f=>f.id!==d.tfdel);save();renderVales();return true}
+  if(d.tsec){tfEdit=false;tripSec=d.tsec;tripEdit=null;trSure=null;renderVales();return true}
   if(b.id==='tiadd'){tripEdit='new';renderVales();return true}
   if(b.id==='ticancel'){tripEdit=null;renderVales();return true}
   if(d.tsel){const box=b.parentElement;for(const x of box.children)x.classList.toggle('on',x===b);return true}
@@ -1467,6 +1476,10 @@ function viajesClick(b){
   if(b.id==='trdel'){if(trSure==='trip'){S.viajes=trips().filter(x=>x.id!==t.id);tripId=null;trSure=null;save()}else trSure='trip';renderVales();return true}
   return false;
 }
+V.addEventListener('change',async e=>{if(view!=='viajes'||e.target.id!=='tphin')return;const t=tripOf(tripId);const fs=[...e.target.files];if(!t||!fs.length)return;
+  tfBusy=true;renderVales();
+  for(const f of fs){try{const d=await shrink(f),id=uid('f');await phPutLocal(id,d);phUp(id,d);(t.fotos=t.fotos||[]).push({id,ts:Date.now(),by:ME()!==null?NM(ME()):''});save()}catch(err){}}
+  tfBusy=false;renderVales();toast(fs.length>1?'Fotos añadidas':'Foto añadida')});
 V.addEventListener('change',e=>{if(view!=='viajes'||!e.target.dataset.mk)return;const t=tripOf(tripId);const M=getMal(t);const x=M.find(m=>m.id===e.target.dataset.mk);if(x){x.ok=e.target.checked;setMal(t,M);renderVales()}});
 
 /* ---------- Personalizar ---------- */
