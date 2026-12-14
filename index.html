@@ -425,6 +425,8 @@ try{
   else{const o=JSON.parse(localStorage.getItem('decisor.v1'));if(o){if(OLD[o.pal])S.col={a:OLD[o.pal],bg:null};S.n=o.n||S.n;if(Array.isArray(o.items))S.items=S.items.concat(o.items.filter(i=>String(i.id).startsWith('u')))}}
 }catch(e){}
 if(!S.col){S.col={a:OLD[S.pal]||'#BCD8EC',bg:null};delete S.pal}
+/* data updates for lists saved with older versions (also run on data that arrives from the other phone) */
+function migrate(){const before=S.dv;
 /* one-off: apply the corrected prices to lists saved before this change */
 if((S.dv||0)<3){const P={'Mya':'eco','La colina beach':'eco','Sushi Carlos Haya':'eco','La piazza':'eco','Taberna Mari Pili':'medio','Bendito bocado':'medio','Kudamm':'capricho','Los mellizos':'capricho'};for(const i of S.items)if(i.c==='comer'&&String(i.id).startsWith('d')&&P[i.n])i.t.precio=[P[i.n]];S.dv=3}
 if(S.dv<4){for(const i of S.items)if(i.c==='comer'&&String(i.id).startsWith('d')&&i.n==='Niccia')i.t.tipo=['espanola'];S.dv=4}
@@ -456,6 +458,8 @@ if(S.dv<27){const tq=S.cats.comer?.qs.find(q=>q.k==='tipo');if(tq&&!tq.o.some(o=
   for(const nw of DEF().filter(i=>['La Canasta','Madre de Dios'].includes(i.n)))if(!S.items.some(i=>i.n===nw.n))S.items.push(nw);S.dv=27}
 if(S.dv<28){const pq=S.cats.plan?.qs.find(q=>q.k==='precio');if(pq)for(const o of pq.o)if(o[0]==='poco'&&o[1]==='Poco')o[1]='Barato';S.dv=28}
 if(S.dv<29){const aq=S.cats.comer?.qs.find(q=>q.k==='ambiente');if(aq&&!aq.when)aq.when={momento:['almuerzo','cena']};for(const nw of DEF().filter(i=>['Terra mia','Portofino trattoria'].includes(i.n)))if(!S.items.some(i=>i.n===nw.n))S.items.push(nw);S.dv=29}
+return S.dv!==before}
+migrate();
 let syncPush=null;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(syncPush)syncPush()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1147,7 +1151,7 @@ function connect(code,isNew){
     if(view==='decidir'&&listCat===null&&(jv||!cat))render();
     if(snap.metadata.hasPendingWrites||r.writer===dev&&r.ts===SY.last||r.ts===SY.applied){shareMsg('Sincronizado');return}
     SY.applied=r.ts;
-    try{const o=JSON.parse(r.json);for(const k of SHARED)if(o[k]!==undefined)S[k]=o[k];try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}shareMsg('Sincronizado');rerender();if(view==='vales')hydrate()}catch(e){shareMsg('No se pudieron leer los datos compartidos.')}
+    try{const o=JSON.parse(r.json);for(const k of SHARED)if(o[k]!==undefined)S[k]=o[k];if(migrate())setTimeout(save,0);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}shareMsg('Sincronizado');rerender();if(view==='vales')hydrate()}catch(e){shareMsg('No se pudieron leer los datos compartidos.')}
   },err=>shareMsg('No se puede conectar ahora. Lo intentaré cuando vuelva internet.'));
 }
 function push(){if(!SY.ref)return;const o={};for(const k of SHARED)o[k]=S[k];SY.last=Date.now();SY.ref.set({json:JSON.stringify(o),ts:SY.last,writer:dev},{merge:true}).then(()=>shareMsg('Sincronizado'),()=>shareMsg('No se pudo guardar en la nube. Se reintentará al cambiar algo con internet.'))}
