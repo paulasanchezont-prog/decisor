@@ -463,6 +463,7 @@ details.hist summary{cursor:pointer;font-weight:700;min-height:44px;display:flex
     <details class="ps"><summary>Categorías, sitios y preguntas</summary><div class="psb"><div class="seg" id="tabs"></div><div class="sub2" id="sub2"></div><div id="sbody"></div></div></details>
     <details class="ps"><summary>Vales</summary><div class="psb" id="vset"></div></details>
     <details class="ps"><summary>Al decidir y al tocar</summary><div class="psb" id="pdec"></div></details>
+    <details class="ps"><summary>Recuerdos</summary><div class="psb" id="prec"></div></details>
     <details class="ps"><summary>Nosotros</summary><div class="psb" id="pnos"></div></details>
     <details class="ps"><summary>Calendario</summary><div class="psb" id="pcal"></div></details>
     <details class="ps"><summary>Compartir con otra persona</summary><div class="psb"><div id="share"></div></div></details>
@@ -606,6 +607,7 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const triedSet=()=>new Set(S.canjes.filter(c=>c.status==='hecho'&&c.place).map(c=>c.place.trim().toLowerCase()));
 const isTried=(i,ts)=>!!i.tried||(ts||triedSet()).has(i.n.toLowerCase());
 let onlyNew=lsGet('decisor.nuevos')==='1';
+const recCalOn=()=>lsGet('decisor.rcal')!=='0',recMapOn=()=>lsGet('decisor.rmap')!=='0';
 const ruletaOn=()=>lsGet('decisor.ruleta')!=='0';
 const pool=(c,a)=>{const ts=onlyNew?triedSet():null;return pool0(c,a).filter(i=>!onlyNew||!isTried(i,ts))};
 const pool0=(c,a)=>{const qm=Object.fromEntries((S.cats[c]?.qs||[]).map(q=>[q.k,q]));return S.items.filter(i=>i.c===c&&Object.entries(a).every(([k,v])=>{const t=i.t[k]||[];if(v==='*'||!t.length)return true;const q=qm[k];if(q?.type==='max')return +t[0]<=+v;if(q?.cum){const ix=x=>q.o.findIndex(o=>o[0]===x);const lim=ix(v);return lim<0?t.includes(v):t.some(x=>{const j=ix(x);return j>=0&&j<=lim})}return t.includes(v)}))};
@@ -931,8 +933,8 @@ function renderRec(){
     ${best?`<div class="st wide">${allPh(best)[0]?`<img data-ph="${esc(allPh(best)[0])}" alt="">`:''}<div><span>El mejor plan</span><b style="font-size:20px">${esc(best.n)}${best.place&&!best.trip?' en '+esc(best.place):''}</b><span>${stars(best.rating)} · ${esc(fmt(best.date))}</span></div></div>`:''}
   </div></details>
   ${logrosHTML()}
-  <div class="cmh"><h2 class="h2" style="margin:0">${calView==='map'?'Mapa':'Calendario'}</h2><div class="seg cmseg"><button data-cv="cal" class="${calView==='cal'?'on':''}">Calendario</button><button data-cv="map" class="${calView==='map'?'on':''}">Mapa</button></div></div>
-  ${calView==='cal'?calHTML():'<div id="mapbox"></div>'}
+  ${(()=>{const cO=recCalOn(),mO=recMapOn();if(!cO&&!mO)return '';const cv=cO&&mO?calView:(cO?'cal':'map');return `  <div class="cmh"><h2 class="h2" style="margin:0">${cv==='map'?'Mapa':'Calendario'}</h2>${cO&&mO?`<div class="seg cmseg"><button data-cv="cal" class="${cv==='cal'?'on':''}">Calendario</button><button data-cv="map" class="${cv==='map'?'on':''}">Mapa</button></div>`:''}</div>
+  ${cv==='cal'?calHTML():'<div id="mapbox"></div>'}`})()}
   <div class="cmh"><h2 class="h2" style="margin:0">Todos los recuerdos</h2><button class="icon srch ${recS?'on':''}" id="recsrch" aria-label="Buscar recuerdos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button></div>
   ${recS?`<input class="vin" id="recq" type="search" placeholder="Busca por vale, sitio, reseñita o fecha…" autocomplete="off" value="${esc(recQ)}" style="margin-bottom:10px"><p class="sub" id="recn" hidden>No hay recuerdos con eso.</p>`:''}
   <div class="quick" style="margin-bottom:12px"><button data-hs="fecha" class="${histSort==='fecha'?'on':''}">Por fecha</button><button data-hs="nota" class="${histSort==='nota'?'on':''}">Por puntuación</button></div>
@@ -985,7 +987,7 @@ function deseosHTML(){
   <p class="sub" style="margin:4px 0 14px">Planes que queremos hacer algún día.</p>
   <div class="board">${L.map((x,i)=>`<div class="note n${i%4}"><i class="tape"></i><p class="nt2">${esc(x.t)}</p>${x.d?`<small>Apuntado el ${esc(fd(x.d))}</small>`:''}
     <div class="nact"><button class="nbtn" data-mkvale="${x.id}">Hacer vale</button><button class="nx" data-delwish="${x.id}" aria-label="Quitar deseo">${sure==='w:'+x.id?'¿Seguro?':'×'}</button></div></div>`).join('')}
-    <div class="note nadd"><p class="nt2" style="margin-bottom:8px">Nuevo deseo</p><textarea id="wishin" rows="2" placeholder="Ver la aurora boreal…"></textarea><button class="nbtn" id="wishadd">Pegar en el tablero</button></div>
+    <div class="note nadd"><p class="nt2" style="margin-bottom:8px">Nuevo deseo</p><textarea id="wishin" rows="2" placeholder="Viajar a Londres…"></textarea><button class="nbtn" id="wishadd">Pegar en el tablero</button></div>
   </div>`;
 }
 
@@ -1209,7 +1211,7 @@ function updateBadge(){
   const b=document.querySelector('#nav [data-view="buzon"]');if(b)b.classList.toggle('dotb',bzBadge()>0);
   const m=document.getElementById('mailbtn');if(m){const n=unreadNotes();m.classList.toggle('dotb',n>0);m.setAttribute('aria-label',n?'Buzón, '+n+(n>1?' notitas nuevas':' notita nueva'):'Buzón')}
 }
-function whoForm(){return `<p class="sub">Primero, decidnos quiénes sois. Esto se elige una vez en cada móvil.</p>
+function whoForm(){return `<p class="sub">Primero, establecer quiénes somos.</p>
     <div class="form" style="background:var(--bg)"><label class="fl" for="nm0" style="margin-top:0">Nombre 1</label><input class="vin" id="nm0" value="${esc((S.nombres||[])[0]||'')}" placeholder="Por ejemplo: Pauli">
     <label class="fl" for="nm1">Nombre 2</label><input class="vin" id="nm1" value="${esc((S.nombres||[])[1]||'')}" placeholder="Por ejemplo: Carlos">
     <p class="fl">¿De quién es este móvil?</p><div class="quick"><button data-yo="0">Soy el nombre 1</button><button data-yo="1">Soy el nombre 2</button></div></div>`}
@@ -1219,10 +1221,10 @@ function nextFecha(f){if(!f.date)return null;if(!f.anual)return f.date>=today()?
 function cuentaHTML(){
   const F=(S.fechas||[]).map(f=>({...f,nx:nextFecha(f)})).concat((S.viajes||[]).filter(t=>t.ini&&t.ini>=today()&&!t.nocd).map(t=>({id:'v'+t.id,n:'Viaje a '+t.n,date:t.ini,nx:t.ini,trip:t.id}))).sort((a,b)=>(a.nx||'9').localeCompare(b.nx||'9'));
   return `<div class="cmh" style="margin-top:8px"><h2 class="h2" style="margin:0">Cuenta atrás</h2><button class="icon srch ${cdAdd?'on':''}" id="cdplus" aria-label="${cdAdd?'Cerrar':'Añadir fecha'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="${cdAdd?'M6 6l12 12M18 6 6 18':'M12 5v14M5 12h14'}"/></svg></button></div>
-  ${cdAdd?`<div class="write" style="margin-bottom:10px"><input class="vin" id="fn" placeholder="Por ejemplo: Viaje a Roma" data-enter="fadd"><input class="vin" type="date" id="fd" style="margin-top:8px">
+  ${cdAdd?`<div class="write" style="margin-bottom:10px"><input class="vin" id="fn" placeholder="Por ejemplo: Viaje a Londres" data-enter="fadd"><input class="vin" type="date" id="fd" style="margin-top:8px">
   <label class="tog"><input type="checkbox" id="fa"><span>Se repite cada año (cumpleaños, aniversario…)</span></label><div class="row" style="margin-top:6px"><button class="solid" id="fadd">Añadir fecha</button></div></div>`:''}
   ${F.length?`<div class="cds">${F.map(f=>{const k=f.nx?diff(f.nx):null;
-    return `<div class="tkc ${k===0?'hoy':''} ${k===null?'past':''}"><div class="stub">${k===null?'<b>✓</b><span>pasó</span>':k===0?'<b style="font-size:22px">¡Hoy!</b>':`<b>${k}</b><span>${k===1?'día':'días'}</span>`}</div><div class="tbody"><b>${esc(f.n)}</b><small>${f.nx?esc(fdL(f.nx))+(f.anual?' · cada año':''):'Ya pasó · '+esc(fdL(f.date))}</small></div>${`<button class="x" ${f.trip?`data-delt="${f.trip}"`:`data-delf="${f.id}"`} aria-label="Quitar de la cuenta atrás">${cdSure===f.id?'?':'×'}</button>`}</div>`}).join('')}</div>`:'<p class="sub" style="margin-top:-6px">Pulsa + para añadir las fechas que esperáis con ganas: un viaje, un concierto, vuestro aniversario…</p>'}`;
+    return `<div class="tkc ${k===0?'hoy':''} ${k===null?'past':''}"><div class="stub">${k===null?'<b>✓</b><span>terminado</span>':k===0?'<b style="font-size:22px">¡Hoy!</b>':`<b>${k}</b><span>${k===1?'día':'días'}</span>`}</div><div class="tbody"><b>${esc(f.n)}</b><small>${f.nx?esc(fdL(f.nx))+(f.anual?' · cada año':''):'Terminado · '+esc(fdL(f.date))}</small></div>${`<button class="x" ${f.trip?`data-delt="${f.trip}"`:`data-delf="${f.id}"`} aria-label="Quitar de la cuenta atrás">${cdSure===f.id?'?':'×'}</button>`}</div>`}).join('')}</div>`:'<p class="sub" style="margin-top:-6px">Pulsa + para añadir las fechas que esperamos con ganas: un viaje, un concierto, nuestro aniversario…</p>'}`;
 }
 
 /* ---------- Pestaña Nosotros ---------- */
@@ -1234,7 +1236,7 @@ function renderBuzon(){
   let html=`<h1 class="q">Nosotros</h1>${cuentaHTML()}
   <h2 class="h2">Pregunta del día</h2><div class="pqc"><h2 style="margin-top:0">${esc(q)}</h2>
   ${mine?`<div class="ans"><b>${esc(yo)}</b><p>${esc(mine.a)}</p></div>${theirs?`<div class="ans"><b>${esc(el)}</b><p>${esc(theirs.a)}</p></div>`:`<p class="hint">${on?esc(el)+' todavía no ha contestado.':'Conectad los móviles para ver la respuesta de '+esc(el)+'.'}</p>`}`
-  :`<textarea class="vin" id="pqa" placeholder="Tu respuesta…"></textarea><div class="row" style="margin-top:10px"><button class="solid" id="pqgo">Responder</button></div><p class="hint">${theirs?esc(el)+' ya ha contestado. Verás su respuesta cuando respondas tú.':'Verás la respuesta de '+esc(el)+' cuando contestéis los dos.'}</p>`}
+  :`<textarea class="vin" id="pqa" placeholder="Tu respuesta…"></textarea><div class="row" style="margin-top:10px"><button class="solid" id="pqgo">Responder</button></div><p class="hint">${theirs?esc(el)+' ya ha contestado. Verás su respuesta cuando respondas tú.':'Verás la respuesta de '+esc(el)+' cuando conteste.'}</p>`}
   </div>
   ${past.length?`<details class="hist"><summary>Preguntas anteriores (${past.length})</summary>${past.map(d=>{const a=MY.preg[d],b=O.preg[d];return `<div class="li" style="display:block"><small>${esc(fdL(d))}</small><b>${esc((a||b).q)}</b>${a?`<p class="pa"><span>${esc(yo)}:</span> ${esc(a.a)}</p>`:''}${b?`<p class="pa"><span>${esc(el)}:</span> ${esc(b.a)}</p>`:''}</div>`}).join('')}</details>`:''}`;
   // quiz
@@ -1506,6 +1508,7 @@ function renderSet(){
    <div class="grp"><p>¿Con qué categoría del Ninot se elige?</p><div class="tags">${['',...Object.keys(S.cats)].map(k=>`<label><input type="radio" name="vlink" value="${k}" ${k===''?'checked':''}>${k?esc(S.cats[k].label):'Cualquiera'}</label>`).join('')}</div></div>
    <div class="row"><button class="solid" id="vadd">Añadir vale</button></div></div>`;
   document.getElementById('pdec').innerHTML=`   <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0;margin-bottom:10px"><input type="checkbox" id="haptic" ${hapOn()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Vibración al tocar</b><br><span class="hint" style="margin:0">Un toque suave en el iPhone al pulsar botones. Es solo para este móvil.</span></span></label>`+`   <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="ruleta" ${ruletaOn()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Ruleta antes del resultado</b><br><span class="hint" style="margin:0">Los nombres van pasando hasta que se para en uno. Es solo para este móvil.</span></span></label>`;
+  document.getElementById('prec').innerHTML=`<label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0;margin-bottom:10px"><input type="checkbox" id="rcal" ${recCalOn()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Calendario</b><br><span class="hint" style="margin:0">Los recuerdos de cada mes en un calendario. Es solo para este móvil.</span></span></label><label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="rmap" ${recMapOn()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Mapa</b><br><span class="hint" style="margin:0">Una estrella en cada sitio donde hemos estado. Es solo para este móvil.</span></span></label>`;
   document.getElementById('pnos').innerHTML=nosotrosHTML();
   document.getElementById('pcal').innerHTML=`   <label class="form" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-top:0"><input type="checkbox" id="atajo" ${atajo()?'checked':''} style="width:22px;height:22px;accent-color:var(--a)"><span><b>Tengo el atajo «Vale al calendario»</b><br><span class="hint" style="margin:0">Así el botón crea el evento solo, con su hora. Es solo para este móvil.</span></span></label>`;
   document.getElementById('pbk').innerHTML=`   <p class="hint" style="margin-top:0">Guarda todo (tus listas, preguntas, colores, vales y recuerdos) por si cambias de móvil o borras la app.</p>
@@ -1588,6 +1591,7 @@ veil.addEventListener('change',e=>{
   if(e.target.id==='snm0'||e.target.id==='snm1'){S.nombres=[document.getElementById('snm0').value.trim(),document.getElementById('snm1').value.trim()];save();renderSet();return}
   if(e.target.dataset.tried){const it=S.items.find(i=>i.id===e.target.dataset.tried);if(e.target.checked)it.tried=true;else delete it.tried;save();return}
   if(e.target.id==='haptic'){lsSet('decisor.haptic',e.target.checked?'1':'0');if(e.target.checked)haptic();return}
+  if(e.target.id==='rcal'||e.target.id==='rmap'){lsSet('decisor.'+e.target.id,e.target.checked?'1':'0');if(view==='recuerdos')renderVales();return}
   if(e.target.id==='ruleta'){lsSet('decisor.ruleta',e.target.checked?'1':'0');return}
   if(e.target.id==='atajo'){try{localStorage.setItem('decisor.atajo',e.target.checked?'1':'0')}catch(err){}return}
   if(e.target.id==='bkfile'){const f=e.target.files[0];if(f)f.text().then(restore);return}
