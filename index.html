@@ -269,6 +269,12 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;background:none;color:var(--mut);font:700 14px Nunito,sans-serif;min-height:44px;margin-top:4px}
 .more svg{width:20px;height:20px;transition:transform .2s}
 .more[aria-expanded=true] svg{transform:rotate(180deg)}
+.up{position:relative}
+.up .cd,.up .nt{padding-right:44px}
+.upx{position:absolute;right:8px;bottom:8px;width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);display:grid;place-items:center}
+.upx svg{width:20px;height:20px;transition:transform .2s}
+.upx[aria-expanded=true] svg{transform:rotate(180deg)}
+.up .acts:not([hidden]){padding-right:44px}
 .srch{width:40px;height:40px;flex:none}
 .srch.on{background:var(--a);color:var(--fix)}
 .srch svg{width:20px;height:20px}
@@ -383,7 +389,7 @@ input.vin::-webkit-datetime-edit{padding:0}
 .up .cd{color:var(--ink);font-weight:700}
 .up .nt{font-style:italic}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.acts a,.acts button{font-size:14px;min-height:40px;padding:8px 14px;display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.acts a,.acts button{white-space:nowrap;font-size:14px;min-height:40px;padding:8px 14px;display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .okmsg{background:var(--a);color:var(--fix);border-radius:16px;padding:12px 16px;font-weight:700;margin-bottom:14px}
 .forv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:16px;padding:10px 12px 10px 16px;margin-bottom:18px;font-weight:600}
 .pick .use{margin-left:auto;flex:none}
@@ -695,8 +701,8 @@ function render(){
     <h1 class="q">¿Qué hacemos hoy?</h1><p class="sub">Elige que no te oigo.</p>
     <div class="opts">${Object.entries(S.cats).map(([k,c])=>`<button class="opt big" data-cat="${k}">${ICONS[k]||ICONS.otra}<b>${esc(c.label)}</b><small>${esc(c.sub||'')}</small></button>`).join('')}</div>
     <label class="tog"><input type="checkbox" id="onlynew" ${onlyNew?'checked':''}><span>Solo sitios que no hemos probado</span></label>
-    <div class="row"><button class="ghost" id="seelist">Ver la lista de todos</button></div>
-    ${juntosHome()}`;
+    ${juntosHome()}
+    <div class="row" style="margin-top:26px"><button class="ghost" id="seelist">Ver la lista de todos</button></div>`;
     return;
   }
   const C=S.cats[cat],q=nextQ();
@@ -763,6 +769,7 @@ app.addEventListener('click',e=>{
 
 /* ---------- Vales ---------- */
 const V=document.getElementById('vales');
+const upOpen=new Set();
 let flashRec=false,memPh=[],memDraft=null,phBusy=false,histSort='fecha',editV=false,editingV=null,addingV=false,view='decidir',draft=null,forVale=false,flash=null,doneId=null,sure=null;
 const p2=n=>String(n).padStart(2,'0');
 const ymdS=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
@@ -809,7 +816,8 @@ function upCard(c){
     <h3>Vale por ${esc(c.n.toLowerCase())}</h3>
     <p>${esc(fmt(c.date))}${c.time?' · '+esc(c.time):''}${c.place?' · '+esc(c.place):''}</p>
     <p class="cd">${countdown(c.date)}</p>${c.note?`<p class="nt">${esc(c.note)}</p>`:''}
-    <div class="acts">${past||diff(c.date)===0?`<button class="solid" data-done="${c.id}">Hecho</button>`:''}<a class="ghost" href="${wa(c)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>${c.place?`<a class="ghost" href="${maps(c.place)}" target="_blank" rel="noopener">Llévame</a>`:''}${atajo()?`<a class="ghost" href="${shortcut(c)}">Al calendario</a>`:`<a class="ghost" href="${calshow(c)}" data-calcopy="${c.id}">Abrir Calendario</a>`}${past||diff(c.date)===0?'':`<button class="link" data-done="${c.id}">Hecho</button>`}<button class="link" data-editc="${c.id}">Cambiar</button><button class="link" data-cancelc="${c.id}">${sure===c.id?'¿Seguro?':'Anular'}</button></div></div></div>`;
+    <button class="upx" data-upx="${c.id}" aria-expanded="${upOpen.has(c.id)}" aria-label="${upOpen.has(c.id)?'Ocultar opciones':'Ver opciones'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="acts" ${upOpen.has(c.id)?'':'hidden'}>${past||diff(c.date)===0?`<button class="solid" data-done="${c.id}">Hecho</button>`:''}<a class="ghost" href="${wa(c)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>${c.place?`<a class="ghost" href="${maps(c.place)}" target="_blank" rel="noopener">Llévame</a>`:''}${atajo()?`<a class="ghost" href="${shortcut(c)}">Al calendario</a>`:`<a class="ghost" href="${calshow(c)}" data-calcopy="${c.id}">Abrir Calendario</a>`}${past||diff(c.date)===0?'':`<button class="link" data-done="${c.id}">Hecho</button>`}<button class="link" data-editc="${c.id}">Cambiar</button><button class="link" data-cancelc="${c.id}">${sure===c.id?'¿Seguro?':'Anular'}</button></div></div></div>`;
 }
 
 function renderVales(){
@@ -1020,6 +1028,7 @@ V.addEventListener('click',e=>{
   if(b.id==='opengal'){const o=document.createElement('div');o.className='galov';o.innerHTML='<div class="galhd"><b>Galería</b><button class="x" aria-label="Cerrar">✕</button></div>'+galHTML;o.querySelector('.x').onclick=()=>o.remove();
     o.addEventListener('click',ev=>{const t=ev.target.closest('[data-big]');if(!t)return;const im=t.querySelector('img');if(!im||!im.src)return;const lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img alt=""><button aria-label="Cerrar">✕</button><figcaption></figcaption>';lb.querySelector('img').src=im.src;lb.querySelector('figcaption').textContent=t.dataset.cap||'';lb.onclick=()=>lb.remove();document.body.appendChild(lb)});
     document.body.appendChild(o);for(const im of o.querySelectorAll('img[data-ph]'))phGet(im.dataset.ph).then(x=>{if(x)im.src=x});return}
+  if(d.upx){upOpen.has(d.upx)?upOpen.delete(d.upx):upOpen.add(d.upx);renderVales();return}
   if(d.hs){histSort=d.hs;renderVales();return}
   if(b.id==='wishadd'){const inp=document.getElementById('wishin'),v=inp.value.trim();if(!v){inp.focus();return}(S.deseos=S.deseos||[]).push({id:uid('w'),t:v,d:today()});save();renderVales();document.getElementById('wishin').focus();return}
   if(d.delwish){if(sure==='w:'+d.delwish){S.deseos=S.deseos.filter(x=>x.id!==d.delwish);sure=null;save()}else sure='w:'+d.delwish;renderVales();return}
