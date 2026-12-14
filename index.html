@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="azul-180.png">
 <link rel="icon" href="azul-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, calm, a little playful
    IDEA a soft paper fortune card that asks you questions and deals an answer
@@ -188,14 +188,14 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .note:hover{transform:rotate(0) scale(1.02)}
 .n0{background:#FFE5EC}.n1{background:#FEF1C8}.n2{background:#D3EADA}.n3{background:#E9DDF7}
 .tape{position:absolute;top:-9px;left:50%;width:56px;height:18px;margin-left:-28px;background:color-mix(in srgb,var(--a) 70%,#fff);opacity:.85;transform:rotate(-3deg);border-radius:2px}
-.nt2{margin:0;font:700 23px/1.15 Caveat,'Comic Sans MS',cursive;overflow-wrap:anywhere}
+.nt2{margin:0;font:700 17px/1.25 Quicksand,Nunito,sans-serif;overflow-wrap:anywhere}
 .note small{display:block;margin-top:6px;font-size:12px;opacity:.6;font-weight:600}
 .nact{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:12px}
 .nbtn{white-space:nowrap;border:0;background:#ffffffb3;color:#3b3233;border-radius:99px;padding:7px 12px;font:700 13px Nunito,sans-serif;min-height:34px}
 .nx{border:0;background:none;color:#3b3233;opacity:.6;font:700 16px Nunito,sans-serif;min-width:34px;min-height:34px;border-radius:99px}
 .nx:hover{background:#ffffff80;opacity:1}
 .nadd{background:var(--card);color:var(--ink);border:2px dashed color-mix(in srgb,var(--a) 80%,var(--mut));box-shadow:none;transform:rotate(0)!important}
-.nadd textarea{width:100%;border:0;background:transparent;color:var(--ink);font:700 22px/1.15 Caveat,cursive;resize:none;padding:0;min-height:52px}
+.nadd textarea{width:100%;border:0;background:transparent;color:var(--ink);font:600 16px/1.3 Nunito,sans-serif;resize:none;padding:0;min-height:52px}
 .nadd textarea:focus{outline:none}
 .nadd .nbtn{background:var(--a);color:var(--fix);margin-top:auto;align-self:flex-start}
 .opt.jt{position:relative}
@@ -369,7 +369,7 @@ const DEFCATS=()=>({
  plan:{label:'Plan chill',sub:'',qs:[
   {k:'lugar',q:'¿Dentro o fuera?',sub:'Jsjsjs buena pregunta',o:[['dentro','Bajo techo'],['fuera','Al aire libre']]},
   {k:'energia',q:'¿Cuánta energía tenemos?',o:[['tranqui','Chill de cojones'],['marcha','Full de energía']]},
-  {k:'precio',cum:true,q:'¿Presupuesto?',o:[['gratis','Gratis'],['poco','Poco'],['medio','Normal']]}]},
+  {k:'precio',cum:true,q:'¿Presupuesto?',o:[['gratis','Gratis'],['poco','Barato'],['medio','Normal']]}]},
  escapada:{label:'Escapada',sub:'',qs:[
   {k:'tiempo',q:'¿Qué nivel de escapamiento?',o:[['dia','Un día'],['finde','Fin de semana']]},
   {k:'estilo',q:'¿Qué nos apetece ver?',o:[['ciudad','Ciudad'],['pueblo','Pueblo'],['naturaleza','Naturaleza'],['playa','Playa']]}]}
@@ -453,6 +453,7 @@ if(S.dv<27){const tq=S.cats.comer?.qs.find(q=>q.k==='tipo');if(tq&&!tq.o.some(o=
   for(const c of ['comer','plan']){const pq=S.cats[c]?.qs.find(q=>q.k==='precio');if(pq)pq.cum=true}
   for(const i of S.items){if(i.c!=='comer')continue;if(i.n==='Kebab'&&String(i.id).startsWith('d')){i.n='Kebab Turk';i.t.tipo=['kebab'];i.t.ambiente=[];i.t.precio=['medio'];i.url=LINKS['Kebab Turk']}if(i.n==='Kudamm'&&String(i.id).startsWith('d'))i.t.ambiente=['calma']}
   for(const nw of DEF().filter(i=>['La Canasta','Madre de Dios'].includes(i.n)))if(!S.items.some(i=>i.n===nw.n))S.items.push(nw);S.dv=27}
+if(S.dv<28){const pq=S.cats.plan?.qs.find(q=>q.k==='precio');if(pq)for(const o of pq.o)if(o[0]==='poco'&&o[1]==='Poco')o[1]='Barato';S.dv=28}
 let syncPush=null;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(syncPush)syncPush()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -509,8 +510,8 @@ function juntosHome(){
   return `<h2 class="h2">Decidir juntos</h2>
   ${jOn()?'':'<p class="sub" style="margin-top:-6px">Para usar esto, conectad vuestros móviles en Personalizar → Compartir con otra persona.</p>'}
   <div class="opts">
-    <button class="opt jt" data-j="match" ${jOn()?'':'disabled'}><b>Match</b><small>Cada uno desliza sitios en su móvil y veis en cuáles coincidís</small>${p.m?'<span class="new">Te toca votar</span>':''}</button>
-    <button class="opt jt" data-j="vote" ${jOn()?'':'disabled'}><b>Votación rápida</b><small>3 opciones, votáis los dos y gana la más votada</small>${p.v?'<span class="new">Te toca votar</span>':''}</button>
+    <button class="opt jt" data-j="match" ${jOn()?'':'disabled'}><b>Match</b><small>Cada uno desliza sitios en su móvil y vemos en cuál coincidimos</small>${p.m?'<span class="new">Te toca votar</span>':''}</button>
+    <button class="opt jt" data-j="vote" ${jOn()?'':'disabled'}><b>Votación rápida</b><small>3 opciones, votamos los dos y gana la más votada</small>${p.v?'<span class="new">Te toca votar</span>':''}</button>
   </div>`;
 }
 function jPicker(kind){
@@ -524,7 +525,7 @@ function renderJuntos(){
   const back='<button class="link" id="jback">← Volver</button>';
   if(jv==='match-new'||jv==='vote-new'){
     const isM=jv==='match-new',MAX=isM?5:3,P=jPool();
-    const head=isM?'<h1 class="q">Nuevo Match</h1><p class="sub">Os saldrán los mismos sitios a los dos. Al final veréis en cuáles habéis coincidido.</p>':'<h1 class="q">Votación rápida</h1><p class="sub">Elegid entre 3 opciones. Votáis los dos y gana la más votada.</p>';
+    const head=isM?'<h1 class="q">Nuevo Match</h1><p class="sub">Nos saldrán los mismos sitios a los dos. Al final veremos en cuáles hemos coincidido.</p>':'<h1 class="q">Votación rápida</h1><p class="sub">Elegid entre 3 opciones. Votáis los dos y gana la más votada.</p>';
     let body='';
     if(jSel.cat&&P.length){
       body+=`<p class="fl">¿Quién elige las opciones?</p><div class="quick"><button data-jmode="auto" class="${jSel.mode!=='manual'?'on':''}">Que elija el Ninot</button><button data-jmode="manual" class="${jSel.mode==='manual'?'on':''}">Las elijo yo</button></div>`;
@@ -569,7 +570,7 @@ function renderJuntos(){
     if(ov===null){app.innerHTML=`${head}<p class="sub">Has votado <b>${esc(s.opts[mv])}</b>. Esperando el voto de la otra persona…</p><div class="row"><button class="ghost" id="jvnew">Nueva votación</button></div>`;return}
     let win=mv;const tie=mv!==ov;if(tie){let h=0;for(const ch of s.id)h=(h*31+ch.charCodeAt(0))>>>0;win=[mv,ov].sort((x,y)=>x-y)[h%2]}
     const wn=s.opts[win];
-    app.innerHTML=`${head}<p class="sub">${tie?'Empate: habéis votado distinto, así que lo ha decidido el Ninot.':'¡Habéis votado lo mismo!'}</p>
+    app.innerHTML=`${head}<p class="sub">${tie?'Empate: hemos votado distinto, así que lo ha decidido el Ninot.':'No vea hemos votado lo mismo'}</p>
     <div class="res solo"><div class="pick"><div><h3>${esc(wn)}</h3>${s.cat!=='plan'?`<a class="go" href="${maps(wn)}" target="_blank" rel="noopener">Llévame →</a>`:''}</div></div></div>
     <div class="row"><button class="ghost" id="jvnew">Nueva votación</button></div>`;return}
 }
@@ -591,7 +592,7 @@ function jClick(b){
   if(d.jmode){jSel.mode=d.jmode;renderJuntos();return true}
   if(d.jpk!==undefined){const k=jSel.picked.indexOf(d.jpk);if(k>=0)jSel.picked.splice(k,1);else jSel.picked.push(d.jpk);renderJuntos();return true}
   if(b.id==='jvre'){jOpts=shuffle(jPool()).slice(0,3).map(i=>i.n);renderJuntos();return true}
-  if(b.id==='jmgo'){const items=jSel.mode==='manual'?shuffle(jSel.picked):shuffle(jPool()).slice(0,5).map(i=>i.n);if(items.length<1)return true;const s={id:uid('m'),cat:jSel.cat,label:S.cats[jSel.cat].label,items,by:dev,ts:Date.now()};jWrite('jm',s);jWrite('jmv_'+dev,{sid:s.id,v:{}});jv='match';renderJuntos();toast('Match enviado. Avisa a tu pareja para que entre a votar.');return true}
+  if(b.id==='jmgo'){const items=jSel.mode==='manual'?shuffle(jSel.picked):shuffle(jPool()).slice(0,5).map(i=>i.n);if(items.length<1)return true;const s={id:uid('m'),cat:jSel.cat,label:S.cats[jSel.cat].label,items,by:dev,ts:Date.now()};jWrite('jm',s);jWrite('jmv_'+dev,{sid:s.id,v:{}});jv='match';renderJuntos();toast('Match enviado. Avisa a tu papita para que entre a votar.');return true}
   if(b.id==='jvgo'){const opts=jSel.mode==='manual'?jSel.picked.slice():jOpts;if(opts.length<2)return true;const s={id:uid('v'),cat:jSel.cat,opts,by:dev,ts:Date.now()};jWrite('jv',s);jv='vote';renderJuntos();toast('Votación enviada');return true}
   if(d.jvote!==undefined){jVote(d.jvote);return true}
   if(d.jpick!==undefined){const s=jSess('jv');jWrite('jvv_'+dev,{sid:s.id,i:+d.jpick});renderJuntos();return true}
@@ -736,7 +737,7 @@ function upCard(c){
     <h3>Vale por ${esc(c.n.toLowerCase())}</h3>
     <p>${esc(fmt(c.date))}${c.time?' · '+esc(c.time):''}${c.place?' · '+esc(c.place):''}</p>
     <p class="cd">${countdown(c.date)}</p>${c.note?`<p class="nt">${esc(c.note)}</p>`:''}
-    <div class="acts">${past||diff(c.date)===0?`<button class="solid" data-done="${c.id}">Hecho</button>`:''}<a class="ghost" href="${wa(c)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>${c.place?`<a class="ghost" href="${maps(c.place)}" target="_blank" rel="noopener">Llévame</a>`:''}${atajo()?`<a class="ghost" href="${shortcut(c)}">Al calendario</a>`:`<a class="ghost" href="${calshow(c)}" data-calcopy="${c.id}">Abrir Calendario</a>`}${past||diff(c.date)===0?'':`<button class="link" data-done="${c.id}">Hecho</button>`}<button class="link" data-editc="${c.id}">Cambiar</button><button class="link" data-cancelc="${c.id}">${sure===c.id?'¿Seguro? Cuidadito no la líes':'Anular'}</button></div></div></div>`;
+    <div class="acts">${past||diff(c.date)===0?`<button class="solid" data-done="${c.id}">Hecho</button>`:''}<a class="ghost" href="${wa(c)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>${c.place?`<a class="ghost" href="${maps(c.place)}" target="_blank" rel="noopener">Llévame</a>`:''}${atajo()?`<a class="ghost" href="${shortcut(c)}">Al calendario</a>`:`<a class="ghost" href="${calshow(c)}" data-calcopy="${c.id}">Abrir Calendario</a>`}${past||diff(c.date)===0?'':`<button class="link" data-done="${c.id}">Hecho</button>`}<button class="link" data-editc="${c.id}">Cambiar</button><button class="link" data-cancelc="${c.id}">${sure===c.id?'¿Seguro?':'Anular'}</button></div></div></div>`;
 }
 
 function renderVales(){
@@ -753,7 +754,7 @@ function renderVales(){
   <div class="tix">${S.vales.map(v=>{const t=times(v.id);if(editingV===v.id)return '';return `<button class="tk ${editV?'editing':''}" data-${editV?'ev':'vale'}="${v.id}"><span class="vp">Vale por</span><b>${esc(v.n)}</b><small>${t?'Usado '+t+(t>1?' veces':' vez'):'Aún sin estrenar'}</small></button>`}).join('')}${addingV?'':'<button class="tk addtk" id="vnewopen"><b>+ Añadir vale</b><small>Crea uno nuevo</small></button>'}</div>
   ${editingV?(()=>{const v=S.vales.find(x=>x.id===editingV);const lk=v.link&&S.cats[v.link.cat]?v.link.cat:'';return `<div class="form" style="background:var(--bg)"><p style="margin:0 0 8px;font-weight:700">Editar vale</p><label class="fl" for="ve2" style="margin-top:0">Vale por…</label><input class="vin" id="ve2" value="${esc(v.n)}" data-enter="vesave">
    <p class="fl">¿Con qué se elige el plan?</p><div class="quick" id="ve2link">${['',...Object.keys(S.cats)].map(k=>`<button data-vl2="${k}" class="${k===lk?'on':''}">${k?esc(S.cats[k].label):'Con el Ninot completo'}</button>`).join('')}</div>
-   <div class="row"><button class="solid" id="vesave">Guardar</button><button class="ghost" id="vecancel">Cancelar</button><button class="link danger" id="vedel">${sure==='v:'+v.id?'¿Seguro? Cuidadito no la líes':'Borrar vale'}</button></div></div>`})():''}
+   <div class="row"><button class="solid" id="vesave">Guardar</button><button class="ghost" id="vecancel">Cancelar</button><button class="link danger" id="vedel">${sure==='v:'+v.id?'¿Seguro?':'Borrar vale'}</button></div></div>`})():''}
   ${addingV?`<div class="form" style="background:var(--bg)"><p style="margin:0 0 8px;font-weight:700">Nuevo vale</p><label class="fl" for="vn2" style="margin-top:0">Vale por…</label><input class="vin" id="vn2" placeholder="Por ejemplo: Un masaje" data-enter="vnewsave">
    <p class="fl">¿Con qué se elige el plan?</p><div class="quick" id="vn2link">${['',...Object.keys(S.cats)].map(k=>`<button data-vl="${k}" class="${k===''?'on':''}">${k?esc(S.cats[k].label):'Con el Ninot completo'}</button>`).join('')}</div>
    <div class="row"><button class="solid" id="vnewsave">Añadir vale</button><button class="link" id="vnewcancel">Cancelar</button></div></div>`:''}
@@ -763,7 +764,7 @@ function renderVales(){
 }
 
 let recYear='todo',sumOpen=false,galHTML='';
-const memCard=c=>doneId===c.id?upCard(c):`<div class="up"><div class="cal" style="opacity:.75"><b>${pd(c.date).getDate()}</b><span>${pd(c.date).toLocaleDateString('es-ES',{month:'short',year:'2-digit'})}</span></div><div style="flex:1;min-width:0"><h3>Vale por ${esc(c.n.toLowerCase())}</h3><p>${esc(fmt(c.date))}${c.place?' · '+esc(c.place):''}</p>${c.rating?`<p class="cd" aria-label="${c.rating} de 5">${stars(c.rating)}</p>`:''}${c.memory?`<p class="nt">${esc(c.memory)}</p>`:''}${(c.photos||[]).length?`<div class="phs">${c.photos.map(id=>`<button class="ph" data-big="${esc(id)}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:''}<div class="acts"><button class="link" data-done="${c.id}">Editar recuerdo</button><button class="link danger" data-delmem="${c.id}">${sure==='r:'+c.id?'¿Seguro? Cuidadito no la líes':'Borrar recuerdo'}</button></div></div></div>`;
+const memCard=c=>doneId===c.id?upCard(c):`<div class="up"><div class="cal" style="opacity:.75"><b>${pd(c.date).getDate()}</b><span>${pd(c.date).toLocaleDateString('es-ES',{month:'short',year:'2-digit'})}</span></div><div style="flex:1;min-width:0"><h3>Vale por ${esc(c.n.toLowerCase())}</h3><p>${esc(fmt(c.date))}${c.place?' · '+esc(c.place):''}</p>${c.rating?`<p class="cd" aria-label="${c.rating} de 5">${stars(c.rating)}</p>`:''}${c.memory?`<p class="nt">${esc(c.memory)}</p>`:''}${(c.photos||[]).length?`<div class="phs">${c.photos.map(id=>`<button class="ph" data-big="${esc(id)}" aria-label="Ver foto"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:''}<div class="acts"><button class="link" data-done="${c.id}">Editar recuerdo</button><button class="link danger" data-delmem="${c.id}">${sure==='r:'+c.id?'¿Seguro?':'Borrar recuerdo'}</button></div></div></div>`;
 function renderRec(){
   const all=S.canjes.filter(c=>c.status==='hecho');
   const years=[...new Set(all.map(c=>c.date.slice(0,4)))].sort().reverse();
@@ -816,7 +817,7 @@ function runGeo(){if(geoBusy||!geoQ.length)return;geoBusy=true;const {name,res}=
 function drawMap(list){
   const box=document.getElementById('mapbox');if(!box)return;
   const P={};for(const c of list){if(!c.place)continue;const k=gkey(c.place);const x=P[k]||(P[k]={name:c.place,n:0,best:0});x.n++;x.best=Math.max(x.best,c.rating||0)}
-  const places=Object.values(P);if(!places.length){box.innerHTML='<p class="sub">Cuando guardéis recuerdos con sitio, aparecerán aquí con una estrellita.</p>';return}
+  const places=Object.values(P);if(!places.length){box.innerHTML='<p class="sub">Cuando guardemos recuerdos con sitio, aparecerán aquí con una estrellita.</p>';return}
   box.innerHTML=(mapOK()?'<div id="map" class="map"></div><p class="hint" id="maphint"></p>':'<p class="sub">El mapa se ve en la app instalada en el móvil.</p>');
   if(!mapOK())return;
   loadLeaflet().then(L=>{
@@ -943,7 +944,7 @@ V.addEventListener('click',e=>{
   if(d.hs){histSort=d.hs;renderVales();return}
   if(b.id==='wishadd'){const inp=document.getElementById('wishin'),v=inp.value.trim();if(!v){inp.focus();return}(S.deseos=S.deseos||[]).push({id:uid('w'),t:v,d:today()});save();renderVales();document.getElementById('wishin').focus();return}
   if(d.delwish){if(sure==='w:'+d.delwish){S.deseos=S.deseos.filter(x=>x.id!==d.delwish);sure=null;save()}else sure='w:'+d.delwish;renderVales();return}
-  if(d.mkvale){const w=S.deseos.find(x=>x.id===d.mkvale);let n=w.t.replace(/^vale por\s+/i,'');n=n.charAt(0).toUpperCase()+n.slice(1);S.vales.push({id:uid('v'),n});S.deseos=S.deseos.filter(x=>x.id!==w.id);save();renderVales();toast('Ya tenéis el vale por «'+n+'»');return}
+  if(d.mkvale){const w=S.deseos.find(x=>x.id===d.mkvale);let n=w.t.replace(/^vale por\s+/i,'');n=n.charAt(0).toUpperCase()+n.slice(1);S.vales.push({id:uid('v'),n});S.deseos=S.deseos.filter(x=>x.id!==w.id);save();renderVales();toast('Ya tenemos el vale por «'+n+'»');return}
   if(d.cv){calView=d.cv;renderVales();return}
   if(d.cnav){const [y,m]=calM.split('-').map(Number);const dt=new Date(y,m-1+(+d.cnav),1);calM=dt.getFullYear()+'-'+p2(dt.getMonth()+1);calDay=null;renderVales();return}
   if(d.cday){calDay=calDay===d.cday?null:d.cday;renderVales();return}
@@ -1090,7 +1091,7 @@ veil.addEventListener('click',e=>{
   else if(b.id==='bkdl'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ninot-copia-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();bkMsg('Copia descargada. Si no ves el archivo, usa «Copiar al portapapeles».');return}
   else if(b.id==='bkcp'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>bkMsg('Copiada. Pégala en una nota o mándatela por WhatsApp para guardarla.'),()=>bkMsg('No se pudo copiar en este navegador. Prueba con «Descargar copia».'));return}
   else if(b.id==='bkpaste'){restore(document.getElementById('bktxt').value);return}
-  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:27,deseos:S.deseos||[],logros:S.logros||{},geo:S.geo||{},vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
+  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:28,deseos:S.deseos||[],logros:S.logros||{},geo:S.geo||{},vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
   else return;
   save();renderSet();
   if(d.addo)document.getElementById('no'+d.addo)?.focus();
@@ -1157,7 +1158,7 @@ veil.addEventListener('click',e=>{
   if(b.id==='shnew'){const A='abcdefghjkmnpqrstuvwxyz23456789';let c='';const r=new Uint32Array(12);crypto.getRandomValues(r);for(let i=0;i<12;i++){c+=A[r[i]%A.length];if(i===3||i===7)c+='-'}connect(c,true);renderShare()}
   else if(b.id==='shjoin'){const v=(document.getElementById('shcode').value||'').trim().toLowerCase().replace(/\s+/g,'');if(v.length<12){shareMsg('El código tiene 14 caracteres, con guiones.');return}connect(v,false);renderShare()}
   else if(b.id==='shcopy'){navigator.clipboard.writeText(SY.code).then(()=>shareMsg('Código copiado'),()=>shareMsg('Cópialo a mano: '+SY.code))}
-  else if(b.id==='shoff'){if(SY.sure){SY.sure=false;disconnect()}else{SY.sure=true;b.textContent='¿Seguro? Cuidadito no la líes'}}
+  else if(b.id==='shoff'){if(SY.sure){SY.sure=false;disconnect()}else{SY.sure=true;b.textContent='¿Seguro?'}}
 });
 try{
   const C=window.FB_CONFIG;
