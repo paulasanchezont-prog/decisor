@@ -225,6 +225,17 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 .env{display:grid;gap:8px}
 .envc{display:flex;gap:12px;align-items:center;background:var(--bg);border:0;border-radius:16px;padding:12px 14px;text-align:left;color:inherit;font:inherit;width:100%}
 .envc svg{width:44px;height:32px;flex:none}
+.bq{display:flex;gap:8px;align-items:flex-end;margin:4px 0 10px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;width:100%}
+.bq .av{width:34px;height:34px;flex:none;border-radius:50%;background:#f7a8bb;color:#fff;display:grid;place-items:center;font:800 15px Quicksand,sans-serif}
+.bq .bub{background:var(--card);border-radius:18px 18px 18px 4px;padding:10px 14px;box-shadow:0 2px 8px -4px #0003;max-width:78%}
+.bq .bub b{display:flex;gap:6px;align-items:center;font:700 17px/1.25 Quicksand,sans-serif;overflow-wrap:anywhere}
+.bq .bub small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
+.bq .hs{width:16px;height:16px;flex:none;color:#e8758c}
+.bq.new2{cursor:pointer;animation:beat 1.6s ease-in-out infinite;transform-origin:left bottom}
+.bq.new2 .bub{background:#ffe3ea}
+.bq.me{justify-content:flex-end;align-items:center;padding-right:2px}
+.bq.me .bub{background:var(--a);color:var(--fix);border-radius:18px 18px 4px 18px}
+.bq.me .bub small{color:inherit;opacity:.7}
 .sig{display:flex;gap:12px;align-items:center;background:#ffe3ea;color:#4a2f36;border:0;border-radius:16px;padding:12px 14px;text-align:left;font:inherit;width:100%}
 .sig b{display:block;font:700 17px/1.2 Quicksand,sans-serif}.sig small{display:block;font-size:13px;opacity:.7}
 .sig .hrt{width:40px;height:40px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center;color:#e8758c}
@@ -498,7 +509,7 @@ const DEFVALES=()=>[
  {id:'v4',n:'Una tarde de bolos'},{id:'v5',n:'Una tarde de cine'},{id:'v6',n:'Una quedada de emergencia',urgent:1},
  {id:'v7',n:'Un día de sí a todo'},{id:'v8',n:'Un tardeo'},{id:'v9',n:'Un día de compras'},
  {id:'v10',n:'Un desayuno',link:{cat:'comer',ans:{momento:'desayuno'}}},{id:'v11',n:'Una escapada',ex:1,link:{cat:'escapada',ans:{}}},{id:'v12',n:'Un tatuaje juntos'},{id:'v13',n:'Una ruta'},{id:'v14',n:'Ver el atardecer juntos'}];
-let S={deseos:[],logros:{},geo:{},vales:DEFVALES(),canjes:[],col:{a:'#BCD8EC',bg:null},n:3,cats:DEFCATS(),items:DEF()};
+let S={nombres:['Pauli','Carlos'],deseos:[],logros:{},geo:{},vales:DEFVALES(),canjes:[],col:{a:'#BCD8EC',bg:null},n:3,cats:DEFCATS(),items:DEF()};
 try{
   const s=JSON.parse(localStorage.getItem(K));
   if(s&&s.cats&&Array.isArray(s.items))S=s;
@@ -541,6 +552,7 @@ if(S.dv<29){const aq=S.cats.comer?.qs.find(q=>q.k==='ambiente');if(aq&&!aq.when)
 if(S.dv<30){const fix={'Tardeo':['lugar',['fuera']],'Antequera y el Torcal':['estilo',['pueblo','naturaleza']],'Nerja':['estilo',['playa']]};for(const i of S.items){const f=fix[i.n];if(f&&String(i.id).startsWith('d'))i.t[f[0]]=f[1]}const nn=["Karaoke", "Picnic en el parque", "Ruta en bici", "Kayak o paddle surf", "Spa", "Juegos de mesa en un bar", "Concierto", "Teatro o monólogo", "Senderismo", "Minigolf", "Bioparc o acuario", "Clase de cerámica", "Setenil de las Bodegas", "Mijas Pueblo", "Júzcar", "Grazalema", "Córdoba", "Sevilla", "Cádiz", "Tarifa", "Las Alpujarras", "Cabo de Gata", "Gibraltar", "Tánger"];for(const nw of DEF().filter(i=>nn.includes(i.n)))if(!S.items.some(i=>i.n===nw.n))S.items.push(nw);S.dv=30}
 if(S.dv<31){S.items=S.items.filter(i=>!(String(i.id).startsWith('d')&&REMOVED.includes(i.n)));for(const i of S.items)if(i.n==='Clase de cerámica'&&String(i.id).startsWith('d'))i.n='Cerámica';for(const nw of DEF().filter(i=>['Pintar cuadros','Juego de preguntas'].includes(i.n)))if(!S.items.some(i=>i.n===nw.n))S.items.push(nw);S.dv=31}
 if(S.dv<32){if(!Array.isArray(S.nombres))S.nombres=['',''];if(!Array.isArray(S.fechas))S.fechas=[];S.dv=32}
+if(S.dv<33){if(!(S.nombres||[]).some(x=>x&&x.trim()))S.nombres=['Pauli','Carlos'];S.dv=33}
 return S.dv!==before}
 migrate();
 let syncPush=null;
@@ -679,7 +691,7 @@ function jClick(b){
   if(d.jmode){jSel.mode=d.jmode;renderJuntos();return true}
   if(d.jpk!==undefined){const k=jSel.picked.indexOf(d.jpk);if(k>=0)jSel.picked.splice(k,1);else jSel.picked.push(d.jpk);renderJuntos();return true}
   if(b.id==='jvre'){jOpts=shuffle(jPool()).slice(0,3).map(i=>i.n);renderJuntos();return true}
-  if(b.id==='jmgo'){const items=jSel.mode==='manual'?shuffle(jSel.picked):shuffle(jPool()).slice(0,5).map(i=>i.n);if(items.length<1)return true;const s={id:uid('m'),cat:jSel.cat,label:S.cats[jSel.cat].label,items,by:dev,ts:Date.now()};jWrite('jm',s);jWrite('jmv_'+dev,{sid:s.id,v:{}});jv='match';renderJuntos();toast('Match enviado. Avisa a tu papita para que entre a votar.');return true}
+  if(b.id==='jmgo'){const items=jSel.mode==='manual'?shuffle(jSel.picked):shuffle(jPool()).slice(0,5).map(i=>i.n);if(items.length<1)return true;const s={id:uid('m'),cat:jSel.cat,label:S.cats[jSel.cat].label,items,by:dev,ts:Date.now()};jWrite('jm',s);jWrite('jmv_'+dev,{sid:s.id,v:{}});jv='match';renderJuntos();toast('Match enviado. Avisa a '+OTHN()+' para que entre a votar.');return true}
   if(b.id==='jvgo'){const opts=jSel.mode==='manual'?jSel.picked.slice():jOpts;if(opts.length<2)return true;const s={id:uid('v'),cat:jSel.cat,opts,by:dev,ts:Date.now()};jWrite('jv',s);jv='vote';renderJuntos();toast('Votación enviada');return true}
   if(d.jvote!==undefined){jVote(d.jvote);return true}
   if(d.jpick!==undefined){const s=jSess('jv');jWrite('jvv_'+dev,{sid:s.id,i:+d.jpick});renderJuntos();return true}
@@ -1160,8 +1172,8 @@ function updateBadge(){
   const m=document.getElementById('mailbtn');if(m){const n=unreadNotes();m.classList.toggle('dotb',n>0);m.setAttribute('aria-label',n?'Buzón, '+n+(n>1?' notitas nuevas':' notita nueva'):'Buzón')}
 }
 function whoForm(){return `<p class="sub">Primero, decidnos quiénes sois. Esto se elige una vez en cada móvil.</p>
-    <div class="form" style="background:var(--bg)"><label class="fl" for="nm0" style="margin-top:0">Nombre 1</label><input class="vin" id="nm0" value="${esc((S.nombres||[])[0]||'')}" placeholder="Por ejemplo: Paula">
-    <label class="fl" for="nm1">Nombre 2</label><input class="vin" id="nm1" value="${esc((S.nombres||[])[1]||'')}" placeholder="Por ejemplo: Tu papita">
+    <div class="form" style="background:var(--bg)"><label class="fl" for="nm0" style="margin-top:0">Nombre 1</label><input class="vin" id="nm0" value="${esc((S.nombres||[])[0]||'')}" placeholder="Por ejemplo: Pauli">
+    <label class="fl" for="nm1">Nombre 2</label><input class="vin" id="nm1" value="${esc((S.nombres||[])[1]||'')}" placeholder="Por ejemplo: Carlos">
     <p class="fl">¿De quién es este móvil?</p><div class="quick"><button data-yo="0">Soy el nombre 1</button><button data-yo="1">Soy el nombre 2</button></div></div>`}
 
 /* ---------- Cuenta atrás (varias fechas) ---------- */
@@ -1207,9 +1219,11 @@ function renderBuzon(){
 }
 
 /* ---------- El sobre de arriba: notitas recibidas ---------- */
-let mComp=false,mHeart=false;
+let mComp=false,mHeart=false,mTab='in';
+const HRT='<svg class="hs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="currentColor"/></svg>';
+const tAgo=ts=>{const d=new Date(ts||Date.now()),k=diff(ymdS(d)),h=p2(d.getHours())+':'+p2(d.getMinutes());return (k===0?'hoy':k===-1?'ayer':d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}))+', '+h};
 const SIGS=['Necesito un abrazo','Necesito un beso','Necesito verte','Necesito espacio','Te echo de menos','Perdón','Estoy orgulloso de ti','Me apetece un plan contigo','Pienso en ti','Gracias'];
-function sendSig(t){MY.notas.push({id:uid('n'),k:'s',t,open:null,ts:Date.now(),fromName:NM(ME())});saveMy();mHeart=false;renderMail();toast(jOn()?'Enviado':'Guardado. Llegará cuando conectéis los móviles.')}
+function sendSig(t){mTab='out';MY.notas.push({id:uid('n'),k:'s',t,open:null,ts:Date.now(),fromName:NM(ME())});saveMy();mHeart=false;renderMail();toast(jOn()?'Enviado':'Guardado. Llegará cuando conectéis los móviles.')}
 function renderMail(){
   const box=document.getElementById('mbox');if(!box)return;
   let body;
@@ -1221,17 +1235,18 @@ function renderMail(){
       <input class="vin" type="date" id="ntdate" min="${addD(1)}" hidden style="margin-top:6px">
       <div class="row" style="margin-top:10px"><button class="solid" id="ntgo">Enviar notita</button><button class="ghost" id="ntprev">Ver cómo queda</button></div>
       ${on?'':'<p class="hint">Conectad los móviles en Personalizar → Compartir para que las notitas lleguen. Mientras tanto se quedan guardadas.</p>'}</div>`:''}
-    <p class="fl" style="margin-top:0">Para ti</p>
-    ${forMe.length?`<div class="env">${forMe.map(n=>{const locked=n.open&&n.open>td,read=!!MY.reads[n.id];
+    <div class="seg" style="margin-bottom:14px"><button data-mt="in" class="${mTab==='in'?'on':''}">Recibidos ${forMe.length?'· '+forMe.length:''}</button><button data-mt="out" class="${mTab==='out'?'on':''}">Enviados ${sent.length?'· '+sent.length:''}</button></div>
+    ${mTab!=='in'?'':forMe.length?`<div class="env">${forMe.map(n=>{const locked=n.open&&n.open>td,read=!!MY.reads[n.id];
       if(locked){const k=diff(n.open);return `<div class="envc lock"><svg viewBox="0 0 40 28" aria-hidden="true"><rect x="1" y="1" width="38" height="26" rx="4" fill="var(--a)"/><path d="m2 3 18 13L38 3" fill="none" stroke="var(--fix)" stroke-width="2" opacity=".5"/><circle cx="20" cy="17" r="5" fill="var(--fix)" opacity=".75"/></svg><div><b>Notita sellada de ${esc(n.fromName||el)}</b><small>Se abre el ${esc(fdL(n.open))} · ${k===1?'falta 1 día':'faltan '+k+' días'}</small></div></div>`}
-      if(n.k==='s'){return read?`<div class="sig"><span class="hrt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="currentColor"/></svg></span><div><b>${esc(n.t)}</b><small>${esc(n.fromName||el)} · ${esc(fdL(ymdS(new Date(n.ts||Date.now()))))}</small></div></div>`
-        :`<button class="sig new2" data-open="${n.id}"><span class="hrt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="currentColor"/></svg></span><div><b>${esc(n.fromName||el)} te ha mandado algo</b><small>Toca para verlo</small></div></button>`}
+      if(n.k==='s'){const ini=esc((n.fromName||el).trim().charAt(0).toUpperCase());return read?`<div class="bq"><span class="av">${ini}</span><div class="bub"><b>${HRT}${esc(n.t)}</b><small>${esc(n.fromName||el)} · ${esc(tAgo(n.ts))}</small></div></div>`
+        :`<button class="bq new2" data-open="${n.id}"><span class="av">${ini}</span><div class="bub"><b>${HRT}${esc(n.fromName||el)} te ha mandado algo</b><small>Toca para verlo</small></div></button>`}
       if(!read)return `<button class="envc new2" data-open="${n.id}"><svg viewBox="0 0 40 28" aria-hidden="true"><rect x="1" y="1" width="38" height="26" rx="4" fill="var(--a)"/><path d="m2 3 18 13L38 3" fill="none" stroke="var(--fix)" stroke-width="2"/></svg><div><b>Tienes una notita de ${esc(n.fromName||el)}</b><small>Toca para abrirla</small></div></button>`;
       return `<div class="paper"><p>${esc(n.t)}</p><small>${esc(n.fromName||el)} · ${esc(fdL(ymdS(new Date(n.ts||Date.now()))))}</small></div>`}).join('')}</div>`
       :`<p class="sub">Aún no tienes notitas. Cuando ${esc(el)} te escriba, aparecerán aquí.</p>`}
-    ${sent.length?`<p class="fl">Enviadas</p>${sent.map(n=>{const r=O.reads[n.id];const st=n.open&&n.open>td?'Sellada hasta el '+fdL(n.open):r?'Leída':'Sin abrir';
+    ${mTab!=='out'?'':!sent.length?'<p class="sub">Todavía no has enviado nada. Pulsa + para escribir una notita o el corazón para un mensaje rápido.</p>':`${sent.map(n=>{const r=O.reads[n.id];const st=n.open&&n.open>td?'Sellada hasta el '+fdL(n.open):r?'Leída':'Sin abrir';
       if(ntEdit===n.id)return `<div class="write" style="margin-bottom:8px"><textarea class="vin" id="ntedit">${esc(n.t)}</textarea><label class="tog" style="margin-top:8px"><input type="checkbox" id="ntelock" ${n.open?'checked':''}><span>Que se abra a partir de un día</span></label><input class="vin" type="date" id="ntedate" value="${esc(n.open||'')}" ${n.open?'':'hidden'} style="margin-top:6px"><div class="row" style="margin-top:8px"><button class="solid" id="ntsave">Guardar</button><button class="link" id="ntcancel">Cancelar</button></div></div>`;
-      return `<div class="li"><div style="flex:1;min-width:0"><p style="margin:0;overflow-wrap:anywhere;white-space:pre-wrap">${n.k==='s'?'♥ ':''}${esc(n.t)}</p><small>${esc(st)}${n.ed?' · editada':''}</small></div>${n.k==='s'?'':`<button class="ghost sm" data-edn="${n.id}">Editar</button>`}<button class="x" data-delnt="${n.id}" aria-label="Borrar notita">${bzSure===n.id?'?':'×'}</button></div>`}).join('')}`:''}`}
+      if(n.k==='s')return `<div class="bq me"><button class="x" data-delnt="${n.id}" aria-label="Borrar mensaje">${bzSure===n.id?'?':'×'}</button><div class="bub"><b>${esc(n.t)}</b><small>${esc(tAgo(n.ts))} · ${r?'Visto':'Sin ver'}</small></div></div>`;
+      return `<div class="li"><div style="flex:1;min-width:0"><p style="margin:0;overflow-wrap:anywhere;white-space:pre-wrap">${esc(n.t)}</p><small>${esc(st)}${n.ed?' · editada':''}</small></div>${n.k==='s'?'':`<button class="ghost sm" data-edn="${n.id}">Editar</button>`}<button class="x" data-delnt="${n.id}" aria-label="Borrar notita">${bzSure===n.id?'?':'×'}</button></div>`}).join('')}`}`}
   box.querySelector('.mwrap').innerHTML=`<div class="galhd"><b>Buzón</b><div style="display:flex;gap:8px">${ME()!==null?`<button class="icon srch hb ${mHeart?'on':''}" id="mheart" aria-label="Mandar un mensaje rápido" aria-pressed="${mHeart}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="currentColor"/></svg></button><button class="icon srch ${mComp?'on':''}" id="mplus" aria-label="Escribir notita" aria-pressed="${mComp}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`:''}<button class="icon" id="mclose" aria-label="Cerrar buzón"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div style="max-width:640px;margin:0 auto">${body}</div>`;
 }
 function openMail(){let o=document.getElementById('mbox');if(!o){o=document.createElement('div');o.id='mbox';o.className='galov';o.setAttribute('role','dialog');o.setAttribute('aria-label','Buzón');
@@ -1239,12 +1254,13 @@ function openMail(){let o=document.getElementById('mbox');if(!o){o=document.crea
   o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.id==='mclose'){o.remove();return}
     if(b.id==='gonos'){o.remove();go('buzon');return}
+    if(b.dataset.mt){mTab=b.dataset.mt;renderMail();return}
     if(b.id==='mheart'){mHeart=!mHeart;mComp=false;renderMail();return}
     if(b.dataset.sig!==undefined){sendSig(SIGS[+b.dataset.sig]);return}
     if(b.id==='sigsend'){const v=document.getElementById('sigown').value.trim();if(!v){document.getElementById('sigown').focus();return}sendSig(v);return}
     if(b.id==='mplus'){mHeart=false;mComp=!mComp;renderMail();if(mComp)document.getElementById('ntx').focus();return}
     if(b.dataset.open){MY.reads[b.dataset.open]=Date.now();saveMy();renderMail();updateBadge();return}
-    if(b.id==='ntgo'){const before=MY.notas.length;buzonClick(b);if(MY.notas.length>before)mComp=false;renderMail();return}
+    if(b.id==='ntgo'){const before=MY.notas.length;buzonClick(b);if(MY.notas.length>before){mComp=false;mTab='out'}renderMail();return}
     if(buzonClick(b))renderMail()});
   o.addEventListener('change',e=>{if(e.target.id==='ntlock')document.getElementById('ntdate').hidden=!e.target.checked;if(e.target.id==='ntelock')document.getElementById('ntedate').hidden=!e.target.checked})}
   renderMail()}
@@ -1375,7 +1391,7 @@ veil.addEventListener('click',e=>{
   else if(b.id==='bkcp'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>bkMsg('Copiada. Pégala en una nota o mándatela por WhatsApp para guardarla.'),()=>bkMsg('No se pudo copiar en este navegador. Prueba con «Descargar copia».'));return}
   else if(b.id==='bkpaste'){restore(document.getElementById('bktxt').value);return}
   else if(d.syo!==undefined){lsSet('decisor.yo',d.syo);loadMy();mergeMine();saveMy()}
-  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:32,nombres:S.nombres||['',''],fechas:S.fechas||[],deseos:S.deseos||[],logros:S.logros||{},geo:S.geo||{},vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
+  else if(b.id==='reset'){const p=S.col,n=S.n;S={col:p,n,dv:33,nombres:S.nombres||['',''],fechas:S.fechas||[],deseos:S.deseos||[],logros:S.logros||{},geo:S.geo||{},vales:DEFVALES(),canjes:S.canjes,cats:DEFCATS(),items:DEF()};tab='comer';sub='items';editing=null}
   else return;
   save();renderSet();
   if(d.addo)document.getElementById('no'+d.addo)?.focus();
